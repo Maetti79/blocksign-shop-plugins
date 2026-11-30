@@ -39,7 +39,7 @@ Der Anwendungsport bleibt im internen Netz. API-Keys, Proxy-Header und signierte
 
 ## Ablauf
 
-1. Datensatztyp und interne numerische Propstack-ID eingeben. Ein direkter Link sieht beispielsweise so aus: `/propstack?case=property&record=42`. Die Typen sind `client` für einen Kontakt, `property` für eine Immobilie und `project` für ein Projekt.
+1. Datensatztyp und interne numerische Propstack-ID eingeben. Ein Direktlink kann beispielsweise `/propstack?case=property&record=42` lauten. Die Typen sind `client` für einen Kontakt, `property` für eine Immobilie und `project` für ein Projekt.
 2. PDF bis 10 MiB auswählen, Empfänger-E-Mail und Verfahren festlegen. Bei Signatur die Seite und X/Y-Koordinaten des Signaturfelds angeben.
 3. Einladung senden. Unter **Meine Vorgänge** den Status aktualisieren. Nach Bestätigung steht das PDF zum Download bereit. Der Audit-Trail zu elektronischen Signaturen ist separat als JSON verfügbar.
 4. **Privat in Propstack ablegen** erstellt eine PDF-Datei in der Akte mit dem Tag **BlockSign**. Die Ablage setzt das Dokument auf privat und schaltet die Nutzung als Exposé oder Landing-Page-Datei aus.

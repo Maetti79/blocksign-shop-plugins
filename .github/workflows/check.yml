@@ -1,5 +1,9 @@
 name: Check packages
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]*']
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -77,3 +81,38 @@ jobs:
         with:
           name: blocksign-esign-propstack
           path: build/blocksign-esign-propstack.zip
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-packages
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BLOCKSIGN_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mapfile -t filenames < <(rg -o 'releases/latest/download/[A-Za-z0-9._-]+\.zip' README.md | sed 's@.*/@@' | sort -u)
+          test "${#filenames[@]}" -gt 0
+          assets=()
+          for name in "${filenames[@]}"; do
+            unzip -tq "release-packages/$name"
+            assets+=("release-packages/$name")
+          done
+          if draft="$(gh release view "$BLOCKSIGN_TAG" --json isDraft --jq .isDraft)"; then
+            if [[ "$draft" != true ]]; then
+              printf 'Release %s is already published.\n' "$BLOCKSIGN_TAG" >&2
+              exit 1
+            fi
+          else
+            gh release create "$BLOCKSIGN_TAG" --verify-tag --draft --generate-notes
+          fi
+          gh release upload "$BLOCKSIGN_TAG" "${assets[@]}" --clobber
+          test "$(gh release view "$BLOCKSIGN_TAG" --json assets --jq '.assets[].name' | sort)" = "$(printf '%s\n' "${filenames[@]}")"
+          gh release edit "$BLOCKSIGN_TAG" --draft=false --latest

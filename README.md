@@ -44,7 +44,7 @@ In WooCommerce, PrestaShop und Shopware können Dokumente desselben Warenkorbs z
 
 Die Einrichtung steht in den Shop-READMEs. [WooCommerce](plugins/woocommerce/README.md) · [PrestaShop 9](plugins/prestashop/README.md) · [Shopware 6.7](plugins/shopware/README.md) · [Shopify](plugins/shopify/README.md) · [JTL-Shop 5.5+](plugins/jtl-shop/README.md)
 
-Die installierbaren ZIP-Pakete stehen in GitHub Releases. GitHub Actions prüft die Pakete vor der Veröffentlichung. [Downloads](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest) · [Testläufe](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
+Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit Präfix `v` startet den Pakettest und veröffentlicht die geprüften ZIPs. [Downloads](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest) · [Testläufe](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
 ## CRM-Integrationen
 
