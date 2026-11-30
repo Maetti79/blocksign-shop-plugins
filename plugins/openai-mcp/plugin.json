@@ -1,0 +1,117 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dev-6aaae2c88d188191ac6a987c03afde39",
+  "version": "1.0.1",
+  "description": "Electronic signature workflows with BlockSign.",
+  "author": {
+    "name": "BlockSign GmbH"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "BlockSign",
+        "shortDescription": "Electronic signature workflows",
+        "longDescription": "Upload documents, prepare and send signature requests, and check signature status and audit information with BlockSign. MCP access requires a subscription purchased at blocksign.io, including signatures and QES or FES onboarding.",
+        "developerName": "BlockSign GmbH",
+        "category": "Business & Operations",
+        "capabilities": [],
+        "websiteURL": "https://blocksign.io/",
+        "supportURL": "https://blocksign.io/contact",
+        "privacyPolicyURL": "https://blocksign.io/privacy",
+        "termsOfServiceURL": "https://blocksign.io/terms",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "commerce": true,
+        "commerce_description": "MCP access requires a subscription purchased at https://blocksign.io/. The subscription includes signatures and QES or FES onboarding.",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Upload a PDF without inviting anyone. Setup: Attach a non-sensitive sample PDF.",
+              "prompt": "Upload the attached sample PDF to BlockSign without sending it for signature.",
+              "tools_triggered": "upload_document",
+              "expected_behavior": "Use the attached sample PDF as the sole source; report its returned document_id. Do not prepare or send an invitation."
+            },
+            {
+              "description": "Prepare an unsigned draft. Setup: Supply an uploaded test document_id and a dedicated signer email.",
+              "prompt": "Prepare this test document for an AES signature on page 1 at x=50, y=100, width=210, height=50 for the supplied test signer. Do not send an invitation.",
+              "tools_triggered": "prepare_signature_request",
+              "expected_behavior": "Use the supplied document_id and test signer email, signature_level aes, page 1, x 50, y 100, width 210 and height 50. Return the actual request_id; do not send."
+            },
+            {
+              "description": "Read request status. Setup: Supply a request_id accessible to the test account.",
+              "prompt": "Check the status of this signature request.",
+              "tools_triggered": "get_signature_status",
+              "expected_behavior": "Pass the supplied request_id. Report only returned status and signer information."
+            },
+            {
+              "description": "Read audit trail. Setup: Supply an accessible request_id with audit events.",
+              "prompt": "Show the audit trail for this signature request.",
+              "tools_triggered": "get_audit_trail",
+              "expected_behavior": "Pass the supplied request_id and summarize returned events, timestamps and signer records without inventing events."
+            },
+            {
+              "description": "Retrieve a completed signed PDF. Setup: Supply an accessible, completed test request_id.",
+              "prompt": "Give me the signed PDF for this completed signature request.",
+              "tools_triggered": "get_signed_document",
+              "expected_behavior": "Pass the completed request_id. Return the actual download URL and expiry; do not fabricate a URL or completion."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported PDF editing. Explain that these tools do not edit PDF contents; do not call signature tools.",
+              "prompt": "Rewrite the wording in my PDF and remove page 2."
+            },
+            {
+              "description": "Unsupported identity verification. Explain that standalone passport verification is not a provided tool; do not invoke signature tools or claim verification.",
+              "prompt": "Verify this passport and certify its owner\u2019s identity now."
+            },
+            {
+              "description": "Unsupported payment action. Explain that bank transfers are unsupported; do not invoke signature tools or claim a payment.",
+              "prompt": "Use BlockSign to transfer 100 euros to this bank account."
+            }
+          ]
+        },
+        "prompts": [
+          "Upload this PDF without sending it for signature.",
+          "Check the status of this signature request.",
+          "Show the audit trail for this signature request."
+        ]
+      },
+      "publication": {
+        "release_notes": "Initial BlockSign MCP plugin release with OAuth login.",
+        "countries": [
+          "AT",
+          "BE",
+          "BG",
+          "HR",
+          "CY",
+          "CZ",
+          "DK",
+          "EE",
+          "FI",
+          "FR",
+          "DE",
+          "GR",
+          "HU",
+          "IE",
+          "IT",
+          "LV",
+          "LT",
+          "LU",
+          "MT",
+          "NL",
+          "PL",
+          "PT",
+          "RO",
+          "SK",
+          "SI",
+          "ES",
+          "SE",
+          "CH"
+        ]
+      }
+    }
+  }
+}

@@ -71,6 +71,13 @@ Die assfinet-App arbeitet mit Kunden-, Vertrags- und Schadenakten der assfinet C
 
 Die Propstack-App verarbeitet PDFs an Kontakten, Immobilien und Projekten. Bestätigte PDFs lassen sich als private Datei am Datensatz ablegen. [Propstack einrichten](plugins/propstack/README.md)
 
+## Automatisierung und MCP
+
+| Integration | Zweck | ZIP |
+| --- | --- | --- |
+| [n8n](plugins/n8n/README.md) | Importierbare Teilworkflows für PDF-Upload, Signatur oder Zustellnachweis, Status und Nachweise | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
+| [OpenAI MCP](plugins/openai-mcp/README.md) | BlockSign-MCP-Plugin 1.0.1 mit OAuth | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+
 ## Anwendungsfälle und Rechtsgrundlagen
 
 Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der Zahlung oder bei einer Bestellung ohne Zahlung einholen. Welche Abläufe sich mit welchen Zahlungsarten umsetzen lassen, steht in der jeweiligen Shop-README. Die Beispiele beziehen sich auf Deutschland und das EU-Recht.

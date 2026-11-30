@@ -81,6 +81,17 @@ jobs:
         with:
           name: blocksign-esign-propstack
           path: build/blocksign-esign-propstack.zip
+      - run: scripts/build-n8n.sh
+      - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-n8n
+          path: build/blocksign-esign-n8n.zip
+      - run: scripts/build-openai-mcp.sh && unzip -tq build/blocksign-mcp-openai.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-mcp-openai
+          path: build/blocksign-mcp-openai.zip
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: test

@@ -1,0 +1,132 @@
+{
+  "name": "BlockSign · Vorgang weiterführen",
+  "nodes": [
+    {
+      "name": "Eingang",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "02198e58-0b29-4006-89b6-0f297908214b"
+    },
+    {
+      "name": "Schritt planen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction settings(value) {\n  const submittedLevel = value.level ?? \"aes\";\n  const level = submittedLevel === \"ees\" ? \"aes\" : submittedLevel;\n  const email = typeof value.email === \"string\" ? value.email.trim() : \"\";\n  const { page = 1, x = 50, y = 50, reference } = value;\n  if (![\"aes\", \"fes\", \"qes\", \"pod\"].includes(level)\n      || email.length > 254 || !/^[^\\s@<>]+@[^\\s@<>.]+(?:\\.[^\\s@<>.]+)+$/.test(email)\n      || (reference !== undefined && (typeof reference !== \"string\" || reference.length > 120))) {\n    throw new Error(\"BlockSign benötigt level, eine gültige E-Mail-Adresse und optional reference (maximal 120 Zeichen).\");\n  }\n  if (level !== \"pod\" && (!Number.isSafeInteger(page) || page < 1\n      || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0))) {\n    throw new Error(\"Signaturposition ungültig. Seite ab 1 und X/Y als Zahlen ab 0 angeben.\");\n  }\n  return {\n    level, email, ...(level !== \"pod\" && { page, x, y }),\n    ...(reference !== undefined && { reference }),\n  };\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nfunction getState(value, evidence) {\n  if (!value || typeof value !== \"object\" || Array.isArray(value)) throw new Error(\"state aus dem vorherigen Ergebnis fehlt.\");\n  const state = settings(value);\n  const { phase } = value;\n  const delivery = state.level === \"pod\";\n  const phases = delivery ? [\"delivery_invite\", \"delivery_status\"] : [\"prepare\", \"send\", \"status\"];\n  const statusPhases = delivery ? [\"delivery_status\", \"completed\", \"review\"] : [\"status\", \"completed\", \"review\"];\n  if (!(evidence ? statusPhases : phases).includes(phase)) throw new Error(\"Für diesen Schritt ist die BlockSign-Phase ungültig.\");\n  const documentId = uuid(value.documentId);\n  const requestId = uuid(value.requestId);\n  if (!documentId || (!delivery && phase !== \"prepare\" && !requestId)) throw new Error(\"BlockSign-Vorgangs-ID fehlt oder ist ungültig.\");\n  return { ...state, phase, documentId, ...(!delivery && requestId && { requestId }) };\n}\n\nfunction statusPath(state) {\n  return state.level === \"pod\"\n    ? \"/api/documents/signed_status?uuid=\" + state.documentId + \"&email=\" + encodeURIComponent(state.email)\n    : \"/api/v1/signature-requests/\" + state.requestId;\n}\n\nreturn await (async function planStep() {\n  if ($input.all().length !== 1) throw new Error(\"Je Aufruf genau einen BlockSign-Vorgang übergeben.\");\n  const state = getState($input.first().json.state, false);\n  const requestPath = \"/api/v1/signature-requests\";\n  const { phase, documentId, requestId, email, level, page, x, y } = state;\n  if (phase === \"prepare\") {\n    return [{ json: { state, method: \"POST\", url: ORIGIN + requestPath, body: {\n      document_id: documentId, signer_email: email, signature_level: level, page, x, y,\n    } } }];\n  }\n  if (phase === \"send\") return [{ json: { state, method: \"POST\", url: ORIGIN + requestPath + \"/\" + requestId + \"/send\" } }];\n  if (phase === \"delivery_invite\") {\n    return [{ json: { state, method: \"POST\", url: ORIGIN + \"/api/invite-for-sign\", body: { uuid: documentId, email, type: \"pod\" } } }];\n  }\n  return [{ json: { state, method: \"GET\", url: ORIGIN + statusPath(state) } }];\n}).call(this);"
+      },
+      "id": "4b9ffff1-b3fd-48ce-81b3-22223a66c27d"
+    },
+    {
+      "name": "BlockSign-Schritt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": "={{ $json.body !== undefined }}",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "onError": "continueRegularOutput",
+      "id": "13e1396a-d4f6-4ea3-85b5-d3ed4c2fb17d"
+    },
+    {
+      "name": "Schritt auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction result(state, status, extra = {}) {\n  return { state, status, ...extra };\n}\n\nfunction pending(state, retryAfterSeconds, extra = {}) {\n  return result(state, \"pending\", { retryAfterSeconds, ...extra });\n}\n\nfunction review(state, reason, httpStatus) {\n  return result({ ...state, phase: \"review\" }, \"review_required\", { reason, ...(httpStatus ? { httpStatus } : {}) });\n}\n\nfunction responseError(state, httpStatus, write) {\n  if (httpStatus === 401 || httpStatus === 403) return result(state, \"blocked\", { reason: \"api_access\", httpStatus });\n  if (httpStatus === 402) return result(state, \"blocked\", { reason: \"payment_required\", httpStatus });\n  if (write) return review(state, \"unconfirmed_write\", httpStatus);\n  if (!httpStatus || httpStatus === 429 || httpStatus >= 500) {\n    return pending(state, 60, { reason: \"api_unavailable\", ...(httpStatus ? { httpStatus } : {}) });\n  }\n  return result(state, \"blocked\", { reason: \"api_response\", httpStatus });\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nfunction signatureMatches(state, body, checkRequest = true) {\n  return uuid(body?.document_id) === state.documentId\n    && (!checkRequest || uuid(body?.request_id) === state.requestId)\n    && body?.signature_level === state.level\n    && Array.isArray(body.signers) && body.signers.some((signer) => typeof signer?.email === \"string\"\n      && signer.email.toLowerCase() === state.email.toLowerCase()\n      && (body.completed !== true || Boolean(signer.signed_at)));\n}\n\nfunction statusResult(state, response) {\n  const { statusCode: httpStatus, body } = response;\n  const delivery = state.level === \"pod\";\n  if (delivery && httpStatus === 404) return pending(state, 60);\n  if (httpStatus !== 200) return responseError(state, httpStatus, false);\n  if (delivery) {\n    if (body?.success === \"Document is signed\") return result({ ...state, phase: \"completed\" }, \"completed\");\n    return result(state, \"blocked\", { reason: \"unexpected_status\" });\n  }\n  if (!signatureMatches(state, body)) return result(state, \"blocked\", { reason: \"status_mismatch\" });\n  if (body.completed === true) return result({ ...state, phase: \"completed\" }, \"completed\");\n  if ([\"canceled\", \"cancelled\", \"declined\", \"expired\"].includes(String(body.status))) {\n    return result({ ...state, phase: \"closed\" }, \"closed\", { reason: body.status });\n  }\n  return pending(state, 60);\n}\n\nreturn await (async function stepResult() {\n  const { state, method } = $(\"Schritt planen\").first().json;\n  const response = $input.first().json;\n  if (method === \"GET\") return [{ json: statusResult(state, response) }];\n  const { statusCode: httpStatus, body } = response;\n  const { phase } = state;\n  if (httpStatus === 409 && phase !== \"send\") return [{ json: pending(state, 15, { httpStatus }) }];\n  if ((phase === \"prepare\" && httpStatus === 422) || (phase === \"delivery_invite\" && [400, 404].includes(httpStatus))) {\n    return [{ json: result(state, \"blocked\", { reason: \"request_rejected\", httpStatus }) }];\n  }\n  if (phase === \"prepare\" && httpStatus === 201) {\n    const requestId = uuid(body?.request_id);\n    if (!requestId || !signatureMatches(state, body, false)) return [{ json: review(state, \"draft_mismatch\", httpStatus) }];\n    return [{ json: pending({ ...state, phase: \"send\", requestId }, 0) }];\n  }\n  if (phase === \"send\" && httpStatus === 200) {\n    if (!signatureMatches(state, body) || (!body.sent_at && body.completed !== true)) {\n      return [{ json: review(state, \"send_not_confirmed\", httpStatus) }];\n    }\n    return [{ json: pending({ ...state, phase: \"status\" }, 60) }];\n  }\n  if (phase === \"delivery_invite\" && httpStatus === 200) {\n    if (uuid(body?.uuid) !== state.documentId || typeof body.email !== \"string\"\n        || body.email.toLowerCase() !== state.email.toLowerCase() || body.success !== \"invitation email sent\") {\n      return [{ json: review(state, \"invitation_not_confirmed\", httpStatus) }];\n    }\n    return [{ json: pending({ ...state, phase: \"delivery_status\" }, 60) }];\n  }\n  return [{ json: responseError(state, httpStatus, true) }];\n}).call(this);"
+      },
+      "id": "df2e3375-2889-4333-8cb2-fb1e7eecd763"
+    }
+  ],
+  "connections": {
+    "Eingang": {
+      "main": [
+        [
+          {
+            "node": "Schritt planen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schritt planen": {
+      "main": [
+        [
+          {
+            "node": "BlockSign-Schritt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BlockSign-Schritt": {
+      "main": [
+        [
+          {
+            "node": "Schritt auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

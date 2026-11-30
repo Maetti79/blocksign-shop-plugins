@@ -1,0 +1,140 @@
+{
+  "name": "BlockSign · PDF hochladen",
+  "nodes": [
+    {
+      "name": "Eingang",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "bf7e854d-1df5-4fc4-8c79-185260fb8b6c"
+    },
+    {
+      "name": "Upload vorbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction settings(value) {\n  const submittedLevel = value.level ?? \"aes\";\n  const level = submittedLevel === \"ees\" ? \"aes\" : submittedLevel;\n  const email = typeof value.email === \"string\" ? value.email.trim() : \"\";\n  const { page = 1, x = 50, y = 50, reference } = value;\n  if (![\"aes\", \"fes\", \"qes\", \"pod\"].includes(level)\n      || email.length > 254 || !/^[^\\s@<>]+@[^\\s@<>.]+(?:\\.[^\\s@<>.]+)+$/.test(email)\n      || (reference !== undefined && (typeof reference !== \"string\" || reference.length > 120))) {\n    throw new Error(\"BlockSign benötigt level, eine gültige E-Mail-Adresse und optional reference (maximal 120 Zeichen).\");\n  }\n  if (level !== \"pod\" && (!Number.isSafeInteger(page) || page < 1\n      || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0))) {\n    throw new Error(\"Signaturposition ungültig. Seite ab 1 und X/Y als Zahlen ab 0 angeben.\");\n  }\n  return {\n    level, email, ...(level !== \"pod\" && { page, x, y }),\n    ...(reference !== undefined && { reference }),\n  };\n}\n\nfunction pdfValid(bytes, limit) {\n  return bytes.length <= limit && bytes.subarray(0, 5).toString() === \"%PDF-\"\n    && /%%EOF[\\x00\\x09\\x0a\\x0c\\x0d\\x20]*$/.test(bytes.subarray(-1024).toString(\"latin1\"));\n}\n\nreturn await (async function uploadInput() {\n  const items = $input.all();\n  if (items.length !== 1 || !items[0].binary?.file) throw new Error(\"Je Aufruf genau ein PDF in binary.file übergeben.\");\n  const state = { ...settings(items[0].json), phase: \"upload\" };\n  const pdf = await this.helpers.getBinaryDataBuffer(0, \"file\");\n  if (!pdfValid(pdf, 10 * 1024 * 1024)) throw new Error(\"Ein vollständiges PDF bis 10 MiB ist erforderlich.\");\n  const path = state.level === \"pod\" ? \"/api/upload-document\" : \"/api/v1/documents\";\n  return [{ json: { state, url: ORIGIN + path }, binary: {\n    file: { ...items[0].binary.file, fileName: \"document.pdf\", mimeType: \"application/pdf\" },\n  } }];\n}).call(this);"
+      },
+      "id": "37b24147-f415-42e8-8660-8368a3126232"
+    },
+    {
+      "name": "PDF zu BlockSign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "35341434-0cea-44a4-8f6b-abd710380fea"
+    },
+    {
+      "name": "Upload auswerten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction result(state, status, extra = {}) {\n  return { state, status, ...extra };\n}\n\nfunction pending(state, retryAfterSeconds, extra = {}) {\n  return result(state, \"pending\", { retryAfterSeconds, ...extra });\n}\n\nfunction review(state, reason, httpStatus) {\n  return result({ ...state, phase: \"review\" }, \"review_required\", { reason, ...(httpStatus ? { httpStatus } : {}) });\n}\n\nfunction responseError(state, httpStatus, write) {\n  if (httpStatus === 401 || httpStatus === 403) return result(state, \"blocked\", { reason: \"api_access\", httpStatus });\n  if (httpStatus === 402) return result(state, \"blocked\", { reason: \"payment_required\", httpStatus });\n  if (write) return review(state, \"unconfirmed_write\", httpStatus);\n  if (!httpStatus || httpStatus === 429 || httpStatus >= 500) {\n    return pending(state, 60, { reason: \"api_unavailable\", ...(httpStatus ? { httpStatus } : {}) });\n  }\n  return result(state, \"blocked\", { reason: \"api_response\", httpStatus });\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nreturn await (async function uploadResult() {\n  const { state } = $(\"Upload vorbereiten\").first().json;\n  const { statusCode: httpStatus, body } = $input.first().json;\n  if ([400, 401, 403, 415, 422].includes(httpStatus)) {\n    return [{ json: result(state, \"blocked\", { reason: \"upload_rejected\", httpStatus }) }];\n  }\n  if (httpStatus !== 202) return [{ json: responseError(state, httpStatus, true) }];\n  const delivery = state.level === \"pod\";\n  const documentId = uuid(body?.[delivery ? \"uuid\" : \"document_id\"]);\n  if (!documentId) return [{ json: review(state, \"missing_document_id\", httpStatus) }];\n  return [{ json: pending({ ...state, phase: delivery ? \"delivery_invite\" : \"prepare\", documentId }, 0) }];\n}).call(this);"
+      },
+      "id": "02a4475c-e2ca-459d-8d36-f025f27e5cd5"
+    }
+  ],
+  "connections": {
+    "Eingang": {
+      "main": [
+        [
+          {
+            "node": "Upload vorbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload vorbereiten": {
+      "main": [
+        [
+          {
+            "node": "PDF zu BlockSign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF zu BlockSign": {
+      "main": [
+        [
+          {
+            "node": "Upload auswerten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}

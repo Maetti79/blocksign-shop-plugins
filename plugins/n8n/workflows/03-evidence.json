@@ -1,0 +1,388 @@
+{
+  "name": "BlockSign · Nachweis abrufen",
+  "nodes": [
+    {
+      "name": "Eingang",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "f094226c-5456-4db2-82bc-8540263cb44b"
+    },
+    {
+      "name": "Abfrage planen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction settings(value) {\n  const submittedLevel = value.level ?? \"aes\";\n  const level = submittedLevel === \"ees\" ? \"aes\" : submittedLevel;\n  const email = typeof value.email === \"string\" ? value.email.trim() : \"\";\n  const { page = 1, x = 50, y = 50, reference } = value;\n  if (![\"aes\", \"fes\", \"qes\", \"pod\"].includes(level)\n      || email.length > 254 || !/^[^\\s@<>]+@[^\\s@<>.]+(?:\\.[^\\s@<>.]+)+$/.test(email)\n      || (reference !== undefined && (typeof reference !== \"string\" || reference.length > 120))) {\n    throw new Error(\"BlockSign benötigt level, eine gültige E-Mail-Adresse und optional reference (maximal 120 Zeichen).\");\n  }\n  if (level !== \"pod\" && (!Number.isSafeInteger(page) || page < 1\n      || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0))) {\n    throw new Error(\"Signaturposition ungültig. Seite ab 1 und X/Y als Zahlen ab 0 angeben.\");\n  }\n  return {\n    level, email, ...(level !== \"pod\" && { page, x, y }),\n    ...(reference !== undefined && { reference }),\n  };\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nfunction getState(value, evidence) {\n  if (!value || typeof value !== \"object\" || Array.isArray(value)) throw new Error(\"state aus dem vorherigen Ergebnis fehlt.\");\n  const state = settings(value);\n  const { phase } = value;\n  const delivery = state.level === \"pod\";\n  const phases = delivery ? [\"delivery_invite\", \"delivery_status\"] : [\"prepare\", \"send\", \"status\"];\n  const statusPhases = delivery ? [\"delivery_status\", \"completed\", \"review\"] : [\"status\", \"completed\", \"review\"];\n  if (!(evidence ? statusPhases : phases).includes(phase)) throw new Error(\"Für diesen Schritt ist die BlockSign-Phase ungültig.\");\n  const documentId = uuid(value.documentId);\n  const requestId = uuid(value.requestId);\n  if (!documentId || (!delivery && phase !== \"prepare\" && !requestId)) throw new Error(\"BlockSign-Vorgangs-ID fehlt oder ist ungültig.\");\n  return { ...state, phase, documentId, ...(!delivery && requestId && { requestId }) };\n}\n\nfunction statusPath(state) {\n  return state.level === \"pod\"\n    ? \"/api/documents/signed_status?uuid=\" + state.documentId + \"&email=\" + encodeURIComponent(state.email)\n    : \"/api/v1/signature-requests/\" + state.requestId;\n}\n\nreturn await (async function planEvidence() {\n  if ($input.all().length !== 1) throw new Error(\"Je Aufruf genau einen BlockSign-Vorgang übergeben.\");\n  const input = $input.first().json;\n  const state = getState(input.state, true);\n  const artifact = input.artifact ?? \"pdf\";\n  if (![\"pdf\", \"audit\"].includes(artifact) || (artifact === \"audit\" && state.level === \"pod\")) {\n    throw new Error(\"Verfügbar ist pdf sowie audit für elektronische Signaturen.\");\n  }\n  return [{ json: { state, artifact, url: ORIGIN + statusPath(state) } }];\n}).call(this);"
+      },
+      "id": "cdaf95ee-049a-427d-89a2-1828e720e05a"
+    },
+    {
+      "name": "Status von BlockSign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "0f5938ee-51f8-4ebb-8aef-79f475be9fd3"
+    },
+    {
+      "name": "Bestätigung prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction result(state, status, extra = {}) {\n  return { state, status, ...extra };\n}\n\nfunction pending(state, retryAfterSeconds, extra = {}) {\n  return result(state, \"pending\", { retryAfterSeconds, ...extra });\n}\n\nfunction review(state, reason, httpStatus) {\n  return result({ ...state, phase: \"review\" }, \"review_required\", { reason, ...(httpStatus ? { httpStatus } : {}) });\n}\n\nfunction responseError(state, httpStatus, write) {\n  if (httpStatus === 401 || httpStatus === 403) return result(state, \"blocked\", { reason: \"api_access\", httpStatus });\n  if (httpStatus === 402) return result(state, \"blocked\", { reason: \"payment_required\", httpStatus });\n  if (write) return review(state, \"unconfirmed_write\", httpStatus);\n  if (!httpStatus || httpStatus === 429 || httpStatus >= 500) {\n    return pending(state, 60, { reason: \"api_unavailable\", ...(httpStatus ? { httpStatus } : {}) });\n  }\n  return result(state, \"blocked\", { reason: \"api_response\", httpStatus });\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nfunction signatureMatches(state, body, checkRequest = true) {\n  return uuid(body?.document_id) === state.documentId\n    && (!checkRequest || uuid(body?.request_id) === state.requestId)\n    && body?.signature_level === state.level\n    && Array.isArray(body.signers) && body.signers.some((signer) => typeof signer?.email === \"string\"\n      && signer.email.toLowerCase() === state.email.toLowerCase()\n      && (body.completed !== true || Boolean(signer.signed_at)));\n}\n\nfunction statusResult(state, response) {\n  const { statusCode: httpStatus, body } = response;\n  const delivery = state.level === \"pod\";\n  if (delivery && httpStatus === 404) return pending(state, 60);\n  if (httpStatus !== 200) return responseError(state, httpStatus, false);\n  if (delivery) {\n    if (body?.success === \"Document is signed\") return result({ ...state, phase: \"completed\" }, \"completed\");\n    return result(state, \"blocked\", { reason: \"unexpected_status\" });\n  }\n  if (!signatureMatches(state, body)) return result(state, \"blocked\", { reason: \"status_mismatch\" });\n  if (body.completed === true) return result({ ...state, phase: \"completed\" }, \"completed\");\n  if ([\"canceled\", \"cancelled\", \"declined\", \"expired\"].includes(String(body.status))) {\n    return result({ ...state, phase: \"closed\" }, \"closed\", { reason: body.status });\n  }\n  return pending(state, 60);\n}\n\nreturn await (async function verifyEvidence() {\n  const { state, artifact } = $(\"Abfrage planen\").first().json;\n  const checked = statusResult(state, $input.first().json);\n  if (checked.status !== \"completed\") return [{ json: { ...checked, fetch: false } }];\n  const isPdf = artifact === \"pdf\";\n  const path = state.level === \"pod\" ? \"/api/download-document?uuid=\" + state.documentId\n    : \"/api/v1/signature-requests/\" + state.requestId + (isPdf ? \"/document\" : \"/audit-trail\");\n  return [{ json: { ...checked, fetch: true, isPdf, url: ORIGIN + path } }];\n}).call(this);"
+      },
+      "id": "ac839dc0-a2f6-4d5c-8160-c6aa0db5e7e8"
+    },
+    {
+      "name": "Bestätigt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e0f12276-4917-4ce7-805d-6bce5e7e2e00",
+              "leftValue": "={{ $json.fetch === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2d3e1a76-119a-4688-8585-c0fe9f74b71e"
+    },
+    {
+      "name": "Status zurückgeben",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nreturn await (async function noEvidence() {\n  const { fetch, ...output } = $input.first().json;\n  return [{ json: output }];\n}).call(this);"
+      },
+      "id": "78c50968-2a32-4f34-8156-3e26320240eb"
+    },
+    {
+      "name": "PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fe50802f-a5ae-4305-88fd-ba746283cdce",
+              "leftValue": "={{ $json.isPdf === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2024527-4548-40e2-8b38-08260cf80841"
+    },
+    {
+      "name": "PDF herunterladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        -220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/pdf"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "file",
+              "outputPropertyName": "file"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "c9adb9d5-f532-4b19-886e-fdcf22420f0f"
+    },
+    {
+      "name": "PDF zurückgeben",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction result(state, status, extra = {}) {\n  return { state, status, ...extra };\n}\n\nfunction pending(state, retryAfterSeconds, extra = {}) {\n  return result(state, \"pending\", { retryAfterSeconds, ...extra });\n}\n\nfunction review(state, reason, httpStatus) {\n  return result({ ...state, phase: \"review\" }, \"review_required\", { reason, ...(httpStatus ? { httpStatus } : {}) });\n}\n\nfunction responseError(state, httpStatus, write) {\n  if (httpStatus === 401 || httpStatus === 403) return result(state, \"blocked\", { reason: \"api_access\", httpStatus });\n  if (httpStatus === 402) return result(state, \"blocked\", { reason: \"payment_required\", httpStatus });\n  if (write) return review(state, \"unconfirmed_write\", httpStatus);\n  if (!httpStatus || httpStatus === 429 || httpStatus >= 500) {\n    return pending(state, 60, { reason: \"api_unavailable\", ...(httpStatus ? { httpStatus } : {}) });\n  }\n  return result(state, \"blocked\", { reason: \"api_response\", httpStatus });\n}\n\nfunction pdfValid(bytes, limit) {\n  return bytes.length <= limit && bytes.subarray(0, 5).toString() === \"%PDF-\"\n    && /%%EOF[\\x00\\x09\\x0a\\x0c\\x0d\\x20]*$/.test(bytes.subarray(-1024).toString(\"latin1\"));\n}\n\nreturn await (async function pdfResult() {\n  const { state } = $(\"Bestätigung prüfen\").first().json;\n  const { statusCode: httpStatus } = $input.first().json;\n  if (httpStatus !== 200) {\n    return [{ json: httpStatus === 409 ? pending(state, 60) : responseError(state, httpStatus, false) }];\n  }\n  const bytes = await this.helpers.getBinaryDataBuffer(0, \"file\");\n  if (!pdfValid(bytes, 16 * 1024 * 1024)) return [{ json: result(state, \"blocked\", { reason: \"invalid_pdf\" }) }];\n  const fileName = state.level === \"pod\" ? state.documentId + \".delivery.pdf\" : state.requestId + \".pdf\";\n  return [{ json: result(state, \"completed\", { artifact: \"pdf\", fileName }), binary: {\n    file: { ...$input.first().binary.file, fileName, mimeType: \"application/pdf\" },\n  } }];\n}).call(this);"
+      },
+      "id": "bb6a5234-23d1-4054-8c85-6861e6217339"
+    },
+    {
+      "name": "Audit-Trail herunterladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 25000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "7ce06d4b-9f50-462e-8671-04fa727db958"
+    },
+    {
+      "name": "Audit-Trail zurückgeben",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const ORIGIN = \"https://blocksign.io\";\n\nfunction result(state, status, extra = {}) {\n  return { state, status, ...extra };\n}\n\nfunction pending(state, retryAfterSeconds, extra = {}) {\n  return result(state, \"pending\", { retryAfterSeconds, ...extra });\n}\n\nfunction review(state, reason, httpStatus) {\n  return result({ ...state, phase: \"review\" }, \"review_required\", { reason, ...(httpStatus ? { httpStatus } : {}) });\n}\n\nfunction responseError(state, httpStatus, write) {\n  if (httpStatus === 401 || httpStatus === 403) return result(state, \"blocked\", { reason: \"api_access\", httpStatus });\n  if (httpStatus === 402) return result(state, \"blocked\", { reason: \"payment_required\", httpStatus });\n  if (write) return review(state, \"unconfirmed_write\", httpStatus);\n  if (!httpStatus || httpStatus === 429 || httpStatus >= 500) {\n    return pending(state, 60, { reason: \"api_unavailable\", ...(httpStatus ? { httpStatus } : {}) });\n  }\n  return result(state, \"blocked\", { reason: \"api_response\", httpStatus });\n}\n\nfunction uuid(value) {\n  return typeof value === \"string\" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : \"\";\n}\n\nreturn await (async function auditResult() {\n  const { state } = $(\"Bestätigung prüfen\").first().json;\n  const { statusCode: httpStatus, body } = $input.first().json;\n  if (httpStatus !== 200) return [{ json: responseError(state, httpStatus, false) }];\n  if (uuid(body?.request_id) !== state.requestId || !Array.isArray(body.signatures)) {\n    return [{ json: result(state, \"blocked\", { reason: \"audit_mismatch\" }) }];\n  }\n  return [{ json: result(state, \"completed\", { artifact: \"audit\", audit: body }) }];\n}).call(this);"
+      },
+      "id": "688e0f83-5ff2-4a07-8124-343a93a4911d"
+    }
+  ],
+  "connections": {
+    "Eingang": {
+      "main": [
+        [
+          {
+            "node": "Abfrage planen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abfrage planen": {
+      "main": [
+        [
+          {
+            "node": "Status von BlockSign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status von BlockSign": {
+      "main": [
+        [
+          {
+            "node": "Bestätigung prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestätigung prüfen": {
+      "main": [
+        [
+          {
+            "node": "Bestätigt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestätigt?": {
+      "main": [
+        [
+          {
+            "node": "PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status zurückgeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF?": {
+      "main": [
+        [
+          {
+            "node": "PDF herunterladen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Audit-Trail herunterladen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF herunterladen": {
+      "main": [
+        [
+          {
+            "node": "PDF zurückgeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit-Trail herunterladen": {
+      "main": [
+        [
+          {
+            "node": "Audit-Trail zurückgeben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {}
+}
