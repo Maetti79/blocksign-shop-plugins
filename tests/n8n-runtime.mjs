@@ -170,6 +170,8 @@ try {
       "run", "--rm", "--network", "host", "--user", process.getuid() + ":" + process.getgid(),
       "-v", temp + ":/fixtures", "-e", "N8N_USER_FOLDER=/fixtures", "-e", "N8N_ENCRYPTION_KEY=blocksign-test-only",
       "-e", "N8N_DIAGNOSTICS_ENABLED=false", "-e", "N8N_VERSION_NOTIFICATIONS_ENABLED=false",
+      // The isolated CLI has no running n8n server to process the publication outbox.
+      "-e", "N8N_USE_WORKFLOW_PUBLICATION_SERVICE=false",
       image, ...args,
     ];
     try {
@@ -180,7 +182,10 @@ try {
   };
   await cli("import:credentials", "--input=/fixtures/credentials.json");
   await cli("import:workflow", "--separate", "--input=/fixtures/workflows");
-  for (const id of remoteIds) await cli("publish:workflow", "--id=" + id);
+  for (const id of remoteIds) {
+    const output = await cli("publish:workflow", "--id=" + id);
+    assert.match(output, /Restart n8n to apply this change/, output);
+  }
   for (const workflow of parents) {
     const output = await cli("execute", "--id=" + workflow.id);
     assert.match(output, /Execution was successful/);

@@ -73,10 +73,18 @@ Die Propstack-App verarbeitet PDFs an Kontakten, Immobilien und Projekten. Best�
 
 ## Automatisierung und MCP
 
-| Integration | Zweck | ZIP |
+| Funktion | n8n | OpenAI MCP |
 | --- | --- | --- |
-| [n8n](plugins/n8n/README.md) | Importierbare Teilworkflows für PDF-Upload, Signatur oder Zustellnachweis, Status und Nachweise | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
-| [OpenAI MCP](plugins/openai-mcp/README.md) | BlockSign-MCP-Plugin 1.0.1 mit OAuth | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| Einrichtung | [Teilworkflows importieren](plugins/n8n/README.md) | [BlockSign-MCP-Plugin](plugins/openai-mcp/README.md) |
+| BlockSign-Anmeldung | API-Key als n8n-Credential | OAuth |
+| PDF hochladen | Ja · Datei aus einem Workflow | Ja · PDF-Anhang |
+| Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · über MCP |
+| Elektronischer Zustellnachweis | Ja | Offen · gesondert zu prüfen |
+| Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
+| Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Download-Link |
+| Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · über MCP |
+| Rückablage im Quellsystem | Über den aufrufenden Workflow | Offen |
 
 ## Anwendungsfälle und Rechtsgrundlagen
 
