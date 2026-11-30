@@ -17,6 +17,7 @@ export type Job = {
   activityId?: number;
   archive?: "creating" | "attaching" | "done";
   archiveFileId?: string;
+  archiveHash?: string;
 };
 
 export class Store {

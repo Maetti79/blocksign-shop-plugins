@@ -16,6 +16,7 @@ Bei Fragen zu Konto, API-Key, Abrechnung oder Anbindung erreichst du Dennis per 
 
 | Funktion | WooCommerce | PrestaShop | Shopware | Shopify | JTL-Shop |
 | --- | --- | --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-woocommerce.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopware.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
 | API-Key und privater PDF-Pfad in der Shop-Oberfläche | Ja | Ja | Ja | Teilweise · Serverkonfiguration | Teilweise · Serverkonfiguration |
 | Regeln für ein Produkt oder alle geeigneten Produkte | Ja | Ja | Ja | Ja · auch je Variante | Ja |
 | Produktkategorien oder -gruppen | Ja · Kategorie | Ja · Kategorie | Ja · Kategorie | Ja · Produkt-Tags | Ja · Kategorie |
@@ -37,35 +38,38 @@ Bei Fragen zu Konto, API-Key, Abrechnung oder Anbindung erreichst du Dennis per 
 | Automatisierte Paket- und Funktionstests | Bestanden | Bestanden | Bestanden | Bestanden | Bestanden |
 | End-to-End-Abnahme mit BlockSign und echtem Zahlungsanbieter im Testmodus | Offen | Offen | Offen | Offen | Offen |
 
-In PrestaShop öffnet das optionale Zahlungsmodul Stripe Checkout nach der Vorab-Bestätigung. Kreditkarte, PayPal und SEPA-Lastschrift hängen vom Stripe-Konto ab. In Shopify legt der Shop die verfügbaren Zahlungsmethoden für den Rechnungslink fest. [PrestaShop-Zahlungsmodul](plugins/prestashop-checkout/README.md)
+In PrestaShop öffnet das optionale Zahlungsmodul Stripe Checkout nach der Vorab-Bestätigung. Kreditkarte, PayPal und SEPA-Lastschrift hängen vom Stripe-Konto ab. In Shopify legt der Shop die verfügbaren Zahlungsmethoden für den Rechnungslink fest. [PrestaShop-Zahlungsmodul](plugins/prestashop-checkout/README.md) · [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip)
 
 In WooCommerce, PrestaShop und Shopware können Dokumente desselben Warenkorbs zu verschiedenen Zeitpunkten bestätigt werden. Bei einer 0‑€‑Bestellung können die dafür vorgesehenen Dokumente direkt nach Bestellabgabe starten. Auslieferung und Zugriff setzen die vollständige Bestätigung der Pflichtdokumente und bei einem positiven Bestellwert die Zahlung voraus.
 
 Die Einrichtung steht in den Shop-READMEs. [WooCommerce](plugins/woocommerce/README.md) · [PrestaShop 9](plugins/prestashop/README.md) · [Shopware 6.7](plugins/shopware/README.md) · [Shopify](plugins/shopify/README.md) · [JTL-Shop 5.5+](plugins/jtl-shop/README.md)
 
-GitHub Actions baut die fünf Shop-Pakete, das PrestaShop-Zahlungsmodul und die CRM-Anbindungen. [Workflow und ZIP-Artefakte](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
+Die installierbaren ZIP-Pakete stehen in GitHub Releases. GitHub Actions prüft die Pakete vor der Veröffentlichung. [Downloads](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest) · [Testläufe](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
 ## CRM-Integrationen
 
-| Funktion | onOffice enterprise | assfinet Cloud |
-| --- | --- | --- |
-| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung |
-| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte |
-| EES, FES und QES | Ja | Ja |
-| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja |
-| Elektronischer Zustellnachweis | Ja | Ja |
-| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell |
-| Bestätigtes PDF herunterladen | Ja | Ja |
-| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja |
-| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar |
-| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen |
-| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
-| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen |
-| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App |
+| Funktion | onOffice enterprise | assfinet Cloud | Propstack |
+| --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
+| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung | Ja · separate Web-App mit Teamzugang |
+| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte | Ja · Kontakt, Immobilie oder Projekt |
+| EES, FES und QES | Ja | Ja | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell |
+| Bestätigtes PDF herunterladen | Ja | Ja | Ja |
+| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja |
+| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz |
+| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen | Offen |
+| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App | Entfällt · selbst gehostete Web-App |
 
 Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [onOffice einrichten](plugins/onoffice/README.md)
 
 Die assfinet-App arbeitet mit Kunden-, Vertrags- und Schadenakten der assfinet Cloud. Mitarbeitende melden sich mit ihrem assfinet-Konto an und können bestätigte PDFs in derselben Akte ablegen. [assfinet einrichten](plugins/assfinet/README.md)
+
+Die Propstack-App verarbeitet PDFs an Kontakten, Immobilien und Projekten. Bestätigte PDFs lassen sich als private Datei am Datensatz ablegen. [Propstack einrichten](plugins/propstack/README.md)
 
 ## Anwendungsfälle und Rechtsgrundlagen
 
@@ -86,7 +90,7 @@ Das erforderliche Signaturniveau hängt vom Dokument und den geltenden Formvorsc
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice und assfinet. Die CRM-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet und Propstack. Die CRM-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`
