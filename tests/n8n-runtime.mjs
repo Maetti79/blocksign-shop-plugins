@@ -177,6 +177,7 @@ try {
     try {
       return (await exec("docker", dockerArgs, { maxBuffer: 8 * 1024 * 1024 })).stdout;
     } catch (error) {
+      if (failedAssertion) throw failedAssertion;
       throw new Error(`n8n ${args[0]} fehlgeschlagen\n${error.stdout ?? ""}\n${error.stderr ?? ""}`);
     }
   };

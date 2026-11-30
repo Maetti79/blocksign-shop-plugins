@@ -133,13 +133,13 @@ async function planStep() {
   const requestPath = "/api/v1/signature-requests";
   const { phase, documentId, requestId, email, level, page, x, y } = state;
   if (phase === "prepare") {
-    return [{ json: { state, method: "POST", url: ORIGIN + requestPath, body: {
+    return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + requestPath, body: {
       document_id: documentId, signer_email: email, signature_level: level, page, x, y,
     } } }];
   }
   if (phase === "send") return [{ json: { state, method: "POST", url: ORIGIN + requestPath + "/" + requestId + "/send" } }];
   if (phase === "delivery_invite") {
-    return [{ json: { state, method: "POST", url: ORIGIN + "/api/invite-for-sign", body: { uuid: documentId, email, type: "pod" } } }];
+    return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + "/api/invite-for-sign", body: { uuid: documentId, email, type: "pod" } } }];
   }
   return [{ json: { state, method: "GET", url: ORIGIN + statusPath(state) } }];
 }
@@ -238,7 +238,7 @@ function entry() {
 
 function request(name, position, format = "json", kind = "get") {
   const parameters = {
-    method: kind === "step" ? "={{ $json.method }}" : kind === "upload" ? "POST" : "GET",
+    method: kind === "step" ? "={{ $json.method }}" : ["upload", "json"].includes(kind) ? "POST" : "GET",
     url: "={{ $json.url }}",
     authentication: "genericCredentialType", genericAuthType: "httpHeaderAuth",
     sendHeaders: true,
@@ -254,8 +254,8 @@ function request(name, position, format = "json", kind = "get") {
     contentType: "multipart-form-data",
     bodyParameters: { parameters: [{ parameterType: "formBinaryData", name: "file", inputDataFieldName: "file" }] },
   });
-  if (kind === "step") Object.assign(parameters, {
-    sendBody: "={{ $json.body !== undefined }}",
+  if (kind === "json") Object.assign(parameters, {
+    sendBody: true, contentType: "json",
     specifyBody: "json", jsonBody: "={{ JSON.stringify($json.body) }}",
   });
   return { name, type: "n8n-nodes-base.httpRequest", typeVersion: 4.2, position, parameters, onError: "continueRegularOutput" };
@@ -305,9 +305,15 @@ export const workflows = {
 
   "02-advance.json": workflow("Vorgang weiterführen", [
     entry(), code("Schritt planen", planStep, [220, 0], [settings, uuid, getState, statusPath]),
-    request("BlockSign-Schritt", [440, 0], "json", "step"),
-    code("Schritt auswerten", stepResult, [660, 0], statuses),
-  ], [["Eingang", "Schritt planen"], ["Schritt planen", "BlockSign-Schritt"], ["BlockSign-Schritt", "Schritt auswerten"]]),
+    condition("Mit JSON senden?", "hasBody", [440, 0]),
+    request("Einladung vorbereiten", [660, -120], "json", "json"),
+    request("Senden oder Status prüfen", [660, 120], "json", "step"),
+    code("Schritt auswerten", stepResult, [880, 0], statuses),
+  ], [
+    ["Eingang", "Schritt planen"], ["Schritt planen", "Mit JSON senden?"],
+    ["Mit JSON senden?", "Einladung vorbereiten", "Senden oder Status prüfen"],
+    ["Einladung vorbereiten", "Schritt auswerten"], ["Senden oder Status prüfen", "Schritt auswerten"],
+  ]),
 
   "03-evidence.json": workflow("Nachweis abrufen", [
     entry(), code("Abfrage planen", planEvidence, [220, 0], [settings, uuid, getState, statusPath]),
