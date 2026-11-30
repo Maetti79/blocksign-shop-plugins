@@ -56,3 +56,10 @@ jobs:
         with:
           name: blocksign-checkout-prestashop
           path: build/blocksign-checkout-prestashop.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/onoffice/tsconfig.json
+      - run: scripts/build-onoffice.sh
+      - run: unzip -q build/blocksign-esign-onoffice.zip -d build && node --test build/blocksign-onoffice/tests/onoffice.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-onoffice
+          path: build/blocksign-esign-onoffice.zip

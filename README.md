@@ -45,6 +45,14 @@ Die Einrichtung steht in den Shop-READMEs. [WooCommerce](plugins/woocommerce/REA
 
 GitHub Actions baut die fünf Shop-Pakete und das optionale PrestaShop-Zahlungsmodul. [Workflow und ZIP-Artefakte](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
+## CRM-Integrationen
+
+| Plattform | Elektronische Signatur | Zustellnachweis | Status |
+| --- | --- | --- | --- |
+| onOffice enterprise | EES, FES, QES | PDF-Nachweis | Implementiert und mit simulierten APIs getestet. Live-Test und Marketplace-Veröffentlichung offen. |
+
+Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [Einrichtung und Ablauf](plugins/onoffice/README.md)
+
 ## Anwendungsfälle und Rechtsgrundlagen
 
 Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der Zahlung oder bei einer Bestellung ohne Zahlung einholen. Welche Abläufe sich mit welchen Zahlungsarten umsetzen lassen, steht in der jeweiligen Shop-README. Die Beispiele beziehen sich auf Deutschland und das EU-Recht.
