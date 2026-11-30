@@ -63,3 +63,10 @@ jobs:
         with:
           name: blocksign-esign-onoffice
           path: build/blocksign-esign-onoffice.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/assfinet/tsconfig.json
+      - run: scripts/build-assfinet.sh
+      - run: unzip -q build/blocksign-esign-assfinet.zip -d build && node --test build/blocksign-assfinet/tests/assfinet.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-assfinet
+          path: build/blocksign-esign-assfinet.zip

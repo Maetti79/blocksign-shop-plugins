@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { marketplaceLaunch } from "../plugins/onoffice/src/onoffice.ts";
 import { createApp } from "../plugins/onoffice/src/server.ts";
-import { Store } from "../plugins/onoffice/src/store.ts";
+import { Store } from "../packages/typescript/src/crm-store.ts";
 
 const config = { origin: "https://esign.example.org", providerSecret: "marketplace-secret", customer: "customer-7" };
 const fixture = { token: "onoffice-token", secret: "onoffice-secret", claim: "a claim +/~!", email: "signer@example.org" };

@@ -2,8 +2,11 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdirSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Document } from "../../../packages/typescript/src/blocksign.ts";
-import type { Credentials, FileEntry, RecordScope } from "./onoffice.ts";
+import type { Document } from "./blocksign.ts";
+
+export type RecordScope = { module: string; recordId: number | string };
+export type FileEntry = { id: number | string; name: string };
+type Credentials = { token: string; secret: string };
 
 export type Job = {
   id: string;
@@ -20,25 +23,30 @@ export class Store {
   private readonly key: Buffer;
   private readonly customer: string;
 
-  constructor(directory: string, key: Buffer, customer: string) {
+  constructor(directory: string, key: Buffer, customer: string, filename = "onoffice.sqlite") {
     mkdirSync(directory, { mode: 0o700, recursive: true });
-    const path = join(directory, "onoffice.sqlite");
+    const path = join(directory, filename);
     this.db = new DatabaseSync(path);
     chmodSync(path, 0o600);
     this.key = key;
     this.customer = customer;
-    this.db.exec(`
-      PRAGMA busy_timeout = 0;
-      PRAGMA locking_mode = EXCLUSIVE;
-      BEGIN EXCLUSIVE;
-      CREATE TABLE IF NOT EXISTS credentials (customer TEXT PRIMARY KEY, payload BLOB NOT NULL);
-      CREATE TABLE IF NOT EXISTS jobs (
-        id TEXT PRIMARY KEY, owner TEXT NOT NULL, module TEXT NOT NULL, record_id INTEGER NOT NULL,
-        payload BLOB NOT NULL, original BLOB
-      );
-      CREATE INDEX IF NOT EXISTS jobs_scope ON jobs (owner, module, record_id);
-    `);
-    this.db.exec("COMMIT");
+    try {
+      this.db.exec(`
+        PRAGMA busy_timeout = 0;
+        PRAGMA locking_mode = EXCLUSIVE;
+        BEGIN EXCLUSIVE;
+        CREATE TABLE IF NOT EXISTS credentials (customer TEXT PRIMARY KEY, payload BLOB NOT NULL);
+        CREATE TABLE IF NOT EXISTS jobs (
+          id TEXT PRIMARY KEY, owner TEXT NOT NULL, module TEXT NOT NULL, record_id INTEGER NOT NULL,
+          payload BLOB NOT NULL, original BLOB
+        );
+        CREATE INDEX IF NOT EXISTS jobs_scope ON jobs (owner, module, record_id);
+      `);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.close();
+      throw error;
+    }
   }
 
   close(): void {

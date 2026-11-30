@@ -1,14 +1,14 @@
-# BlockSign eSign für Shops
+# BlockSign eSign für Shops und Fachanwendungen
 
 BlockSign eSign verknüpft Shop-Bestellungen mit elektronischen Unterschriften. Shopbetreiber hinterlegen PDF-Vorlagen und legen fest, welche Produkte die Dokumente erfordern. Ein geschützter PDF-Download wird freigegeben, sobald alle Pflichtsignaturen und bei bezahlten Bestellungen die Zahlungsbestätigung vorliegen.
 
 ## BlockSign-Konto, API-Key und Abrechnung
 
 1. Lege ein BlockSign-Konto an. [blocksign.io](https://blocksign.io/)
-2. Erstelle im Konto einen API-Key und hinterlege ihn in den Plugin-Einstellungen oder in der Serverkonfiguration des Shops. Die Einrichtung steht in der jeweiligen Shop-README. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+2. Erstelle im Konto einen API-Key und hinterlege ihn in den Plugin-Einstellungen oder in der Serverkonfiguration des Shops. Die Einrichtung steht in der README der jeweiligen Integration. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 3. Prüfe das Abrechnungsmodell für die benötigten Signaturen und Zustellnachweise. BlockSign nennt für anwendbare Dokumentprozesse **1 € je Signatur**. Bei FES und QES können zusätzlich Kosten für die persönliche Signaturberechtigung und Identifikation anfallen. [BlockSign-Preise](https://blocksign.io/pricing)
 
-Bei Fragen zu Konto, API-Key, Abrechnung oder Shop-Anbindung erreichst du Dennis per E-Mail. [dennis@blocksign.io](mailto:dennis@blocksign.io)
+Bei Fragen zu Konto, API-Key, Abrechnung oder Anbindung erreichst du Dennis per E-Mail. [dennis@blocksign.io](mailto:dennis@blocksign.io)
 
 ## Funktionsumfang und Status
 
@@ -43,15 +43,18 @@ In WooCommerce, PrestaShop und Shopware können Dokumente desselben Warenkorbs z
 
 Die Einrichtung steht in den Shop-READMEs. [WooCommerce](plugins/woocommerce/README.md) · [PrestaShop 9](plugins/prestashop/README.md) · [Shopware 6.7](plugins/shopware/README.md) · [Shopify](plugins/shopify/README.md) · [JTL-Shop 5.5+](plugins/jtl-shop/README.md)
 
-GitHub Actions baut die fünf Shop-Pakete und das optionale PrestaShop-Zahlungsmodul. [Workflow und ZIP-Artefakte](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
+GitHub Actions baut die fünf Shop-Pakete, das PrestaShop-Zahlungsmodul und die CRM-Anbindungen. [Workflow und ZIP-Artefakte](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
 ## CRM-Integrationen
 
 | Plattform | Elektronische Signatur | Zustellnachweis | Status |
 | --- | --- | --- | --- |
 | onOffice enterprise | EES, FES, QES | PDF-Nachweis | Implementiert und mit simulierten APIs getestet. Live-Test und Marketplace-Veröffentlichung offen. |
+| assfinet Cloud | EES, FES, QES | PDF-Nachweis | Web-App implementiert und mit simulierten APIs getestet. Live-Test mit lizenziertem Testmandanten offen. |
 
-Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [Einrichtung und Ablauf](plugins/onoffice/README.md)
+Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [onOffice einrichten](plugins/onoffice/README.md)
+
+Die assfinet-App arbeitet mit Kunden-, Vertrags- und Schadenakten der assfinet Cloud. Mitarbeitende melden sich mit ihrem assfinet-Konto an und können bestätigte PDFs in derselben Akte ablegen. [assfinet einrichten](plugins/assfinet/README.md)
 
 ## Anwendungsfälle und Rechtsgrundlagen
 
@@ -72,7 +75,7 @@ Das erforderliche Signaturniveau hängt vom Dokument und den geltenden Formvorsc
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln und den BlockSign-Client für Shopify. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice und assfinet. Die CRM-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`

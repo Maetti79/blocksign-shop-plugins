@@ -1,0 +1,99 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import type { FileEntry, Job } from "./crm-store.ts";
+import { type CrmWorkflow, levelLabels, workflowStatus } from "./crm-workflow.ts";
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
+}
+
+export function headers(response: ServerResponse, nonce: string, frameAncestors: string): void {
+  response.setHeader("Cache-Control", "no-store");
+  response.setHeader("Referrer-Policy", "no-referrer");
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("Content-Security-Policy",
+    `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; form-action 'self'; base-uri 'none'; frame-ancestors ${frameAncestors}`);
+}
+
+export function html(response: ServerResponse, nonce: string, title: string, body: string, status = 200): void {
+  response.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
+  response.end(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)} • BlockSign</title><style nonce="${nonce}">
+:root{color-scheme:light;font:16px/1.5 system-ui;color:#17233a;background:#f6f8fc}
+body{max-width:52rem;margin:auto;padding:1.5rem}h1,h2,p{margin:0 0 .75rem}
+section{padding:1rem;margin:1rem 0;background:white;border:1px solid #d5deeb;border-radius:.5rem}
+label{display:block;margin-bottom:.6rem}input,select,button{box-sizing:border-box;font:inherit;padding:.45em .65em;max-width:100%}
+label input,label select{display:block;width:100%;margin-top:.25em}button{background:#173e87;color:white;border:1px solid #173e87;border-radius:.3em;cursor:pointer}
+fieldset{display:flex;gap:.45rem;flex-wrap:wrap;border:1px solid #d5deeb;margin:0 0 .6rem}fieldset label{flex:1;min-width:5rem}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap}strong{overflow-wrap:anywhere}
+</style></head><body><main><h1>${escapeHtml(title)}</h1>${body}</main></body></html>`);
+}
+
+function hidden(name: string, value: string): string {
+  return `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`;
+}
+
+export function form(actionPath: string, session: string, action: string, body: string, fields: Record<string, string> = {}): string {
+  return `<form action="${actionPath}" method="post">${hidden("session", session)}${hidden("action", action)}${Object.entries(fields)
+    .map(([name, value]) => hidden(name, value)).join("")}${body}</form>`;
+}
+
+export async function formData(request: IncomingMessage): Promise<URLSearchParams> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  let oversized = false;
+  for await (const chunk of request) {
+    size += chunk.length;
+    oversized ||= size > 16 * 1024;
+    if (!oversized) chunks.push(chunk);
+  }
+  if (oversized) throw new Error("Oversized form");
+  const values = new URLSearchParams(Buffer.concat(chunks).toString());
+  if (new Set(values.keys()).size !== [...values.keys()].length) throw new Error("Duplicate form field");
+  return values;
+}
+
+
+function button(label: string): string {
+  return `<button>${escapeHtml(label)}</button>`;
+}
+
+export function inviteForm(
+  actionPath: string, session: string, files: FileEntry[], sourceLabel: string, fields: Record<string, string> = {},
+): string {
+  if (!files.length) return "<p>Auf dieser Seite sind keine PDFs verfügbar.</p>";
+  return form(actionPath, session, "start", `
+    <label>${escapeHtml(sourceLabel)}<select name="file" required><option value="">Dokument auswählen</option>${files.map((file) => `<option value="${escapeHtml(String(file.id))}">${escapeHtml(file.name)}</option>`).join("")}</select></label>
+    <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" required></label>
+    <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
+    <fieldset><legend>Signaturposition auf dem PDF</legend>
+    <label>Seite<input type="number" name="page" min="1" step="1" value="1" required></label>
+    <label>X<input type="number" name="x" min="0" step="any" value="50" required></label>
+    <label>Y<input type="number" name="y" min="0" step="any" value="50" required></label></fieldset>
+    <p>Die Position gilt bei elektronischen Signaturen.</p>${button("BlockSign-Einladung senden")}`, fields);
+}
+
+export function jobCard(
+  actionPath: string, session: string, job: Job, fields: Record<string, string>, archiveLabel: string, archiveStatus: string,
+): string {
+  const values = { ...fields, job: job.id };
+  const action = (name: string, label: string) => form(actionPath, session, name, button(label), values);
+  const completed = job.document.completed;
+  const refresh = completed || job.stopped || job.document.phase.endsWith("_pending_review") ? "" : action("refresh", "Status aktualisieren");
+  const download = completed ? action("pdf", "PDF herunterladen") : "";
+  const audit = completed && job.document.placement.signature_level !== "pod" ? action("audit", "Audit-Trail herunterladen") : "";
+  const archive = completed && !job.archive && archiveLabel ? action("archive", archiveLabel) : "";
+  return `<section><p><strong>${escapeHtml(job.source.name)}</strong><br>${escapeHtml(job.email)} · ${levelLabels[job.document.placement.signature_level]}</p>
+    <p>${workflowStatus(job)}</p>${archiveStatus ? `<p>${escapeHtml(archiveStatus)}</p>` : ""}<div class="actions">${refresh}${download}${audit}${archive}</div></section>`;
+}
+
+export async function sendEvidence(response: ServerResponse, workflow: CrmWorkflow, job: Job, kind: "pdf" | "audit"): Promise<void> {
+  const files = await workflow.evidence(job);
+  const file = files.find((item) => item.name.endsWith(kind === "pdf" ? ".pdf" : ".json"));
+  if (!file) throw new Error("Missing evidence");
+  response.writeHead(200, {
+    "Content-Type": kind === "pdf" ? "application/pdf" : "application/json",
+    "Content-Disposition": `attachment; filename="${file.name}"`,
+    "Content-Length": file.content.length,
+  });
+  response.end(file.content);
+}
