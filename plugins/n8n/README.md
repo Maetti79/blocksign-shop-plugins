@@ -6,7 +6,7 @@ Drei importierbare n8n-Teilworkflows für elektronische Signaturen (EES, FES, QE
 
 1. Die drei JSON-Dateien aus `workflows/` in n8n importieren. In jedem HTTP-Request-Node dieselbe **Header Auth**-Credential auswählen. [n8n-Workflowimport](https://docs.n8n.io/workflows/export-import/)
 2. Einen eSign-API-Key im [BlockSign-Konto](https://blocksign.io/) anlegen. In n8n heißt das Header-Feld der Credential `Authorization`. Der Wert lautet `Bearer <BlockSign-API-Key>`. BlockSign rechnet die gewählten Leistungen über das Konto ab. [BlockSign-API](https://blocksign.io/api/docs) · [Kontakt](mailto:dennis@blocksign.io)
-3. In einem eigenen Workflow die Teilworkflows mit **Execute Sub-workflow** und aktivierter Option **Wait for Sub-Workflow Completion** auswählen. Bei einer Liste im aufrufenden Node den Modus **Run once for each item** wählen, damit jede Datei einzeln verarbeitet wird. [n8n-Teilworkflows](https://docs.n8n.io/flow-logic/subworkflows/)
+3. Die drei Teilworkflows in n8n veröffentlichen (**Publish**). In einem eigenen Workflow mit **Execute Sub-workflow** und aktivierter Option **Wait for Sub-Workflow Completion** aufrufen. Bei einer Liste im aufrufenden Node den Modus **Run once for each item** wählen, damit jede Datei einzeln verarbeitet wird. [n8n-Teilworkflows](https://docs.n8n.io/flow-logic/subworkflows/)
 
 ## Ablauf
 

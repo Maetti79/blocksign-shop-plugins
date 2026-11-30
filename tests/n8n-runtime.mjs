@@ -180,6 +180,7 @@ try {
   };
   await cli("import:credentials", "--input=/fixtures/credentials.json");
   await cli("import:workflow", "--separate", "--input=/fixtures/workflows");
+  for (const id of remoteIds) await cli("publish:workflow", "--id=" + id);
   for (const workflow of parents) {
     const output = await cli("execute", "--id=" + workflow.id);
     assert.match(output, /Execution was successful/);
