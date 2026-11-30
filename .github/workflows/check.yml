@@ -98,8 +98,8 @@ jobs:
           BLOCKSIGN_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          mapfile -t filenames < <(rg -o 'releases/latest/download/[A-Za-z0-9._-]+\.zip' README.md | sed 's@.*/@@' | sort -u)
-          test "${#filenames[@]}" -gt 0
+          links="$(grep -oE 'releases/latest/download/[A-Za-z0-9._-]+\.zip' README.md)"
+          mapfile -t filenames < <(printf '%s\n' "$links" | sed 's@.*/@@' | sort -u)
           assets=()
           for name in "${filenames[@]}"; do
             unzip -tq "release-packages/$name"
