@@ -71,6 +71,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, re
       actions, view, job, defaultFields, config.archiveEnabled ? "In assfinet ablegen" : "",
       job.archive === "done" ? "PDF in assfinet abgelegt."
         : job.archive ? "Ablagestatus unklar. Bitte in assfinet prüfen." : "",
+      job.archive === "attaching" && Boolean(job.archiveFileId),
     )).join("");
     const jobButtons = `<div class="actions">
       ${jobPage > 0 ? `<a href="${escapeHtml(caseUrl(scope, { ...defaultFields, jobs: String(jobPage - 1) }))}">Neuere Vorgänge</a>` : ""}
@@ -95,13 +96,16 @@ export function createApp(config: Config, store: Store, blocksign: Transport, re
       const identity = sessions.get(sessionId);
       if (request.method === "GET" && url.pathname === root + "/login") {
         const { verifier, state, location } = authorize(config, remote.auth);
-        const login = store.session({ verifier, state, expires: now + 5 * 60_000 });
+        const scope = caseScope(url.searchParams);
+        const login = store.session({ verifier, state, scope, expires: now + 5 * 60_000 });
         redirect(response, location, [cookie(loginCookie, login, 300)]);
         return;
       }
       if (request.method === "GET" && url.pathname === callbackPath) {
         response.setHeader("Set-Cookie", cookie(loginCookie, "", 0));
-        const login = store.readSession<{ verifier: string; state: string; expires: number }>(requestCookies.get(loginCookie) ?? "");
+        const login = store.readSession<{ verifier: string; state: string; scope?: CaseScope; expires: number }>(
+          requestCookies.get(loginCookie) ?? "",
+        );
         const code = url.searchParams.get("code");
         if (!code || code.length > 4096 || login.expires <= now || url.searchParams.get("state") !== login.state) {
           throw new Error("Invalid assfinet login");
@@ -111,13 +115,15 @@ export function createApp(config: Config, store: Store, blocksign: Transport, re
         const id = randomBytes(32).toString("base64url");
         sessions.delete(sessionId);
         sessions.set(id, authenticated);
-        redirect(response, root, [
+        redirect(response, login.scope ? caseUrl(login.scope) : root, [
           cookie(loginCookie, "", 0), cookie(sessionCookie, id, Math.floor((authenticated.until - Date.now()) / 1000)),
         ]);
         return;
       }
       if (request.method === "GET" && url.pathname === root && !identity) {
-        html(response, nonce, "BlockSign für assfinet", `<p><a href="${root}/login">Mit assfinet anmelden</a></p>`);
+        const scope = caseScope(url.searchParams);
+        const loginPath = root + "/login" + (scope ? "?" + new URLSearchParams({ case: scope.module, record: scope.recordId }) : "");
+        html(response, nonce, "BlockSign für assfinet", `<p><a href="${escapeHtml(loginPath)}">Mit assfinet anmelden</a></p>`);
         return;
       }
       if (!identity) {
@@ -188,12 +194,21 @@ export function createApp(config: Config, store: Store, blocksign: Transport, re
             return;
           }
           if (action === "refresh") await workflow.advance(job.id, user, scope);
-          else if (action === "archive" && config.archiveEnabled) {
+          else if (action === "check-archive") {
+            await workflow.exclusively(job.id, user, scope, async (current, save) => {
+              if (!current.document.completed || current.archive !== "attaching" || !current.archiveFileId) return;
+              if (await crm.hasArchived(record, current.id, current.archiveFileId)) {
+                current.archive = "done";
+                save();
+              }
+            });
+          } else if (action === "archive" && config.archiveEnabled) {
             await workflow.exclusively(job.id, user, scope, async (current, save) => {
               if (!current.document.completed || current.archive) return;
-              const [pdf] = await workflow.evidence(current);
+              const pdf = await workflow.evidence(current, "pdf");
               const name = "BlockSign-" + pdf.name;
               const fileId = await crm.upload(Buffer.from(pdf.content), name);
+              current.archiveFileId = fileId;
               current.archive = "attaching";
               save();
               await crm.archive(record, current.id, fileId, workflowStatus(current) + " · BlockSign " + pdf.name);

@@ -35,6 +35,7 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
   let inaccessible = false;
   let untrustedStorage = false;
   let failFiling = false;
+  let visibleFiling;
   let challenge = "";
   let signed = false;
   let uploadCount = 0;
@@ -88,6 +89,7 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     if (options.method === "GET") return Response.json([
       { Id: fileId, FileGuid: blobId, Lizenz: "unused", Brieftyp: "DMS-PDF", License: config.license, Titel: "<Maklervollmacht>.pdf" },
       { Id: signerId, FileGuid: blobId, Brieftyp: "DMS-PDF", License: "other-license", Titel: "fremdes-dokument.pdf" },
+      ...(visibleFiling && type === "Schaden" ? [visibleFiling] : []),
     ]);
     assert.equal(url.searchParams.get("license"), config.license);
     const { Brief: letter } = JSON.parse(options.body);
@@ -96,7 +98,10 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     assert.equal(letter.PublicAccess, false);
     assert.equal(letter.FileGuid, blobId);
     filingCount++;
-    if (failFiling) throw new Error("Ambiguous filing");
+    if (failFiling) {
+      visibleFiling = { ...letter, FileGuid: signerId };
+      throw new Error("Ambiguous filing");
+    }
     return Response.json({ Id: letter.Id });
   };
 
@@ -138,8 +143,8 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     method: "POST", redirect: "manual", headers: { Origin: origin, Cookie: cookie },
     body: new URLSearchParams({ session, action, ...fields }),
   });
-  const login = async (code) => {
-    const login = await get("/assfinet/login");
+  const login = async (code, entry = "/assfinet/login", expectedTarget = "/assfinet") => {
+    const login = await get(entry);
     const oauth = new URL(login.headers.get("location"));
     assert.equal(oauth.origin, urls.auth);
     assert.equal(oauth.searchParams.get("code_challenge_method"), "S256");
@@ -152,13 +157,16 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     assert.equal((await get(callback + "invalid", loginCookie)).status, 422);
     const authorized = await get(callback + oauth.searchParams.get("state"), loginCookie);
     assert.equal(authorized.status, 303);
+    assert.equal(authorized.headers.get("location"), expectedTarget);
     return authorized.headers.getSetCookie().find((field) => field.startsWith("__Host-blocksign-assfinet=")).split(";")[0];
   };
   assert.match(await (await get("/assfinet")).text(), /Mit assfinet anmelden/);
-  const worker = await login("worker");
-  const colleague = await login("colleague");
-
   const casePath = (type) => "/assfinet?case=" + type + "&record=" + caseId;
+  const deepLink = await (await get(casePath("Kunde"))).text();
+  const loginLink = deepLink.match(/href="([^"]+)">Mit assfinet anmelden/)[1].replaceAll("&amp;", "&");
+  const worker = await login("worker", loginLink, casePath("Kunde"));
+  const colleague = await login("colleague", "/assfinet/login?return=https://example.com");
+
   wrongLicense = true;
   assert.equal((await get(casePath("Kunde"), worker)).status, 422);
   wrongLicense = false;
@@ -206,6 +214,14 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     failFiling = type === "Schaden";
     for (let attempt = 0; attempt < 2; attempt++) await post(worker, view, "archive", { job: deliveryJob });
     assert.match(await (await get(casePath(type), worker)).text(), failFiling ? /Ablagestatus unklar/ : /PDF in assfinet abgelegt/);
+    if (failFiling) {
+      assert.match(await (await get(casePath(type), worker)).text(), /Ablage prüfen/);
+      await post(worker, view, "check-archive", { job: deliveryJob });
+      assert.match(await (await get(casePath(type), worker)).text(), /Ablagestatus unklar/);
+      visibleFiling.FileGuid = blobId;
+      await post(worker, view, "check-archive", { job: deliveryJob });
+      assert.match(await (await get(casePath(type), worker)).text(), /PDF in assfinet abgelegt/);
+    }
   }
   assert.equal(inviteCount, 2);
   assert.equal(uploadCount, 2);

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-type Action = "get" | "create" | "do";
+type Action = "read" | "get" | "create" | "do";
 type Fields = Record<string, unknown>;
 export type Credentials = { token: string; secret: string };
 export type RecordScope = { module: "estate" | "address"; recordId: number };
@@ -116,6 +116,13 @@ export class OnOffice {
 
   private filesFor(scope: RecordScope, parameters: Fields, maxBytes?: number): Promise<Fields[]> {
     return this.call("get", "file", scope.module, { [scope.module + "id"]: scope.recordId, ...parameters }, maxBytes);
+  }
+
+  async canRead(scope: RecordScope): Promise<boolean> {
+    const records = scope.module === "estate"
+      ? await this.call("read", "estate", String(scope.recordId), { data: ["Id"] })
+      : await this.call("read", "address", "", { recordids: [scope.recordId], data: ["Anrede"] });
+    return records.length === 1 && positiveId(records[0].id) === scope.recordId;
   }
 
   async files(scope: RecordScope, offset: number): Promise<{ files: FileEntry[]; hasNext: boolean }> {

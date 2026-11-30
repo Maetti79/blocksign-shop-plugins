@@ -133,17 +133,25 @@ export class Assfinet {
     return { scope, amsidnr: data.Amsidnr };
   }
 
-  async files(record: CaseRecord): Promise<{ id: string; name: string }[]> {
+  private async briefs(record: CaseRecord): Promise<Fields[]> {
     const path = this.casePath(record.scope) + "/Brief?accessMode=Mitarbeiter&fields=Id,Titel,DmsTitel,Brieftyp,License,FileGuid";
     const documents = await json(await this.call(path), 4 * 1024 * 1024);
     if (!Array.isArray(documents)) throw new Error("Unexpected assfinet document list");
-    return documents.flatMap((document) => {
-      const { Id, Titel, DmsTitel, Brieftyp, License, FileGuid } = object(document);
+    return documents.map(object);
+  }
+
+  async files(record: CaseRecord): Promise<{ id: string; name: string }[]> {
+    return (await this.briefs(record)).flatMap(({ Id, Titel, DmsTitel, Brieftyp, License, FileGuid }) => {
       const id = uuid(Id);
       if (!id || !uuid(FileGuid) || License !== this.license || String(Brieftyp).toUpperCase() !== "DMS-PDF") return [];
       const name = [Titel, DmsTitel].find((label) => typeof label === "string" && label.trim());
       return [{ id, name: typeof name === "string" ? name.slice(0, 255) : id + ".pdf" }];
     });
+  }
+
+  async hasArchived(record: CaseRecord, id: string, fileId: string): Promise<boolean> {
+    return (await this.briefs(record)).some((brief) => uuid(brief.Id) === id
+      && uuid(brief.FileGuid) === fileId && brief.License === this.license);
   }
 
   async download(record: CaseRecord, documentId: string): Promise<{ file: { id: string; name: string }; pdf: Buffer }> {

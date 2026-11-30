@@ -11,7 +11,7 @@ import { Store } from "../../../packages/typescript/src/crm-store.ts";
 type View = Launch & { scope: RecordScope };
 type Session = ({ kind: "activation" } & Activation) | ({ kind: "service"; nonce: string } & View);
 type Config = { origin: string; providerSecret: string; customer: string };
-const frameOrigins = ["https://smart.onoffice.de", "https://crm-beta.onoffice.de"];
+const frameOrigins = ["https://crm.onoffice.de", "https://crm-beta.onoffice.de"];
 const paths = { activation: "/onoffice/activate", service: "/onoffice/service", action: "/onoffice/action" };
 
 function readScope(query: URLSearchParams): RecordScope | undefined {
@@ -24,6 +24,12 @@ function readScope(query: URLSearchParams): RecordScope | undefined {
 export function createApp(config: Config, store: Store, blocksign: Transport, crmFetch = fetch) {
   const workflow = new CrmWorkflow(store, blocksign);
   let activating = false;
+
+  async function checkAccess(response: ServerResponse, nonce: string, scope: RecordScope, crm: OnOffice): Promise<boolean> {
+    if (await crm.canRead(scope)) return true;
+    html(response, nonce, "Datensatz nicht verfügbar", "<p>Öffnen Sie einen Datensatz, für den Sie Leserechte haben.</p>", 403);
+    return false;
+  }
 
   async function showService(
     response: ServerResponse, nonce: string, view: View, crm: OnOffice, fileOffset = 0, jobOffset = 0, message = "",
@@ -40,7 +46,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
       paths.action, session, job, { jobs: String(jobOffset), files: String(fileOffset) },
       job.activityId ? "PDF im Maklerbuch ablegen" : "Im Maklerbuch ablegen",
       job.archive === "done" ? `PDF im Maklerbuch abgelegt (Aktivität ${job.activityId}).`
-        : job.archive ? "Ablagestatus unklar. Bitte im Maklerbuch prüfen." : "",
+        : job.archive ? `Ablagestatus unklar. Bitte im Maklerbuch prüfen${job.activityId ? ` (Aktivität ${job.activityId})` : ""}.` : "",
     )).join("");
     const jobButtons = `<div class="actions">${jobOffset > 0 ? form(paths.action, session, "list", button("Neuere Vorgänge"), { jobs: String(jobOffset - 20), files: String(fileOffset) }) : ""}
       ${jobs.length === 20 ? form(paths.action, session, "list", button("Ältere Vorgänge"), { jobs: String(jobOffset + 20), files: String(fileOffset) }) : ""}</div>`;
@@ -53,7 +59,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
   async function archiveJob(id: string, view: View, crm: OnOffice): Promise<void> {
     await workflow.exclusively(id, view.user, view.scope, async (job, save) => {
       if (!job.document.completed || job.archive) return;
-      const [pdf] = await workflow.evidence(job);
+      const pdf = await workflow.evidence(job, "pdf");
       if (!job.activityId) {
         job.archive = "creating";
         save();
@@ -98,7 +104,9 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
           html(response, nonce, "BlockSign öffnen", "<p>Aktivieren Sie den Dienst und öffnen Sie ihn aus einem Kontakt oder Immobilienobjekt.</p>", 422);
           return;
         }
-        return await showService(response, nonce, { ...launch, scope }, new OnOffice(credentials, launch, crmFetch));
+        const crm = new OnOffice(credentials, launch, crmFetch);
+        if (await checkAccess(response, nonce, scope, crm)) await showService(response, nonce, { ...launch, scope }, crm);
+        return;
       }
       if (request.method !== "POST" || url.pathname !== paths.action || url.search) {
         html(response, nonce, "Seite nicht gefunden", "", 404);
@@ -140,6 +148,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
       if (session.kind !== "service" || !credentials) throw new Error("Not activated");
       const { user, scope } = session;
       const crm = new OnOffice(credentials, session, crmFetch);
+      if (!(await checkAccess(response, nonce, scope, crm))) return;
       const fileOffset = Math.min(positiveId(fields.get("files")), 1_000_000);
       const jobOffset = Math.min(positiveId(fields.get("jobs")), 1_000_000);
       let message = "";
@@ -159,8 +168,6 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
           html(response, nonce, "Vorgang nicht gefunden", "", 404);
           return;
         }
-        // Verify current read access with the live claim before using the stored job.
-        await crm.files(scope, 0);
         if (action === "pdf" || action === "audit") {
           await sendEvidence(response, workflow, job, action);
           return;

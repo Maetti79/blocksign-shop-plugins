@@ -47,10 +47,21 @@ GitHub Actions baut die fünf Shop-Pakete, das PrestaShop-Zahlungsmodul und die 
 
 ## CRM-Integrationen
 
-| Plattform | Elektronische Signatur | Zustellnachweis | Status |
-| --- | --- | --- | --- |
-| onOffice enterprise | EES, FES, QES | PDF-Nachweis | Implementiert und mit simulierten APIs getestet. Live-Test und Marketplace-Veröffentlichung offen. |
-| assfinet Cloud | EES, FES, QES | PDF-Nachweis | Web-App implementiert und mit simulierten APIs getestet. Live-Test mit lizenziertem Testmandanten offen. |
+| Funktion | onOffice enterprise | assfinet Cloud |
+| --- | --- | --- |
+| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung |
+| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte |
+| EES, FES und QES | Ja | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell |
+| Bestätigtes PDF herunterladen | Ja | Ja |
+| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja |
+| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar |
+| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen |
+| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App |
 
 Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [onOffice einrichten](plugins/onoffice/README.md)
 

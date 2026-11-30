@@ -74,6 +74,7 @@ export function inviteForm(
 
 export function jobCard(
   actionPath: string, session: string, job: Job, fields: Record<string, string>, archiveLabel: string, archiveStatus: string,
+  canCheckArchive = false,
 ): string {
   const values = { ...fields, job: job.id };
   const action = (name: string, label: string) => form(actionPath, session, name, button(label), values);
@@ -82,14 +83,16 @@ export function jobCard(
   const download = completed ? action("pdf", "PDF herunterladen") : "";
   const audit = completed && job.document.placement.signature_level !== "pod" ? action("audit", "Audit-Trail herunterladen") : "";
   const archive = completed && !job.archive && archiveLabel ? action("archive", archiveLabel) : "";
+  const checkArchive = canCheckArchive ? action("check-archive", "Ablage prüfen") : "";
+  const inReview = job.document.phase.endsWith("_pending_review") || job.archive === "creating" || job.archive === "attaching";
+  const reference = inReview ? `<p>Referenz ${escapeHtml(job.document.requestId ?? job.document.documentId ?? job.id)}</p>` : "";
   return `<section><p><strong>${escapeHtml(job.source.name)}</strong><br>${escapeHtml(job.email)} · ${levelLabels[job.document.placement.signature_level]}</p>
-    <p>${workflowStatus(job)}</p>${archiveStatus ? `<p>${escapeHtml(archiveStatus)}</p>` : ""}<div class="actions">${refresh}${download}${audit}${archive}</div></section>`;
+    <p>${workflowStatus(job)}</p>${archiveStatus ? `<p>${escapeHtml(archiveStatus)}</p>` : ""}${reference}
+    <div class="actions">${refresh}${download}${audit}${archive}${checkArchive}</div></section>`;
 }
 
 export async function sendEvidence(response: ServerResponse, workflow: CrmWorkflow, job: Job, kind: "pdf" | "audit"): Promise<void> {
-  const files = await workflow.evidence(job);
-  const file = files.find((item) => item.name.endsWith(kind === "pdf" ? ".pdf" : ".json"));
-  if (!file) throw new Error("Missing evidence");
+  const file = await workflow.evidence(job, kind);
   response.writeHead(200, {
     "Content-Type": kind === "pdf" ? "application/pdf" : "application/json",
     "Content-Disposition": `attachment; filename="${file.name}"`,

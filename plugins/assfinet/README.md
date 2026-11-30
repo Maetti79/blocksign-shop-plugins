@@ -27,12 +27,12 @@ Die App nutzt die Cloud-API, etwa für ams6 oder mit der Cloud synchronisierte a
 ## Ablauf
 
 1. **Mit assfinet anmelden** wählen.
-2. Datensatztyp und GUID des bestehenden Datensatzes eingeben. Ein direkter Aufruf kann nach der Anmeldung den Typ `Kunde`, `Vertrag` oder `Schaden` sowie die GUID übernehmen, zum Beispiel `/assfinet?case=Vertrag&record=<GUID>`.
+2. Datensatztyp und GUID des bestehenden Datensatzes eingeben. Ein Direktlink wie `/assfinet?case=Vertrag&record=<GUID>` öffnet die Akte nach der Anmeldung. Unterstützte Typen sind `Kunde`, `Vertrag` und `Schaden`.
 3. Ein PDF bis 10 MiB auswählen, Empfänger-E-Mail und Verfahren festlegen. Bei Signatur die Seite und X/Y-Koordinaten des Signaturfelds angeben.
 4. Einladung senden. Unter **Meine Vorgänge** den Status aktualisieren. Vorgänge gehören zum angemeldeten Mitarbeiter und zur geöffneten Akte.
 5. Nach Bestätigung das PDF herunterladen. Zu Signaturen steht der Audit-Trail als JSON zum Download bereit. Wenn die Rückablage aktiviert ist, legt **In assfinet ablegen** das bestätigte PDF in derselben Cloud-Akte ab.
 
-Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der Sitzung erneut mit assfinet anmelden. Wenn ein externer Dienst Versand oder Ablage nicht eindeutig bestätigt, markiert die App den Vorgang zur manuellen Prüfung.
+Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der Sitzung erneut mit assfinet anmelden. Bei unklarer Rückmeldung zur Rückablage sucht **Ablage prüfen** in der Akte nach der erwarteten Datei. Die Prüfung erstellt keine neue Ablage.
 
 ## Betrieb und Prüfung
 

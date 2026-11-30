@@ -73,7 +73,9 @@ export class CrmWorkflow {
     });
   }
 
-  evidence(job: Job): Promise<{ name: string; content: Buffer }[]> {
-    return evidence(job.document, this.request);
+  async evidence(job: Job, kind: "pdf" | "audit"): Promise<{ name: string; content: Buffer }> {
+    const [file] = await evidence(job.document, this.request, kind);
+    if (!file) throw new Error("Missing evidence");
+    return file;
   }
 }

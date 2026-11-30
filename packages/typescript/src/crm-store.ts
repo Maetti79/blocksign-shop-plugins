@@ -16,6 +16,7 @@ export type Job = {
   stopped?: boolean;
   activityId?: number;
   archive?: "creating" | "attaching" | "done";
+  archiveFileId?: string;
 };
 
 export class Store {

@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { BlockSignResponseError } from "../packages/typescript/src/blocksign.ts";
 import { marketplaceLaunch } from "../plugins/onoffice/src/onoffice.ts";
 import { createApp } from "../plugins/onoffice/src/server.ts";
 import { Store } from "../packages/typescript/src/crm-store.ts";
@@ -48,6 +49,7 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   assert.throws(() => new Store(directory, key, config.customer), /locked/);
   const crmCalls = [];
   let failAttachment = false;
+  let canReadEstate = true;
   const crmFetch = async (url, options) => {
     assert.equal(url, "https://api.onoffice.de/api/stable/api.php");
     assert.equal(options.redirect, "error");
@@ -61,7 +63,18 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
     crmCalls.push(action);
     let records = [];
     if (resourcetype === "unlockProvider") assert.equal(parameters.parameterCacheId, "cache-id");
-    else if (resourcetype === "file") {
+    else if (resourcetype === "estate" || resourcetype === "address") {
+      assert.match(actionid, /:read$/);
+      if (resourcetype === "estate") {
+        assert.equal(resourceid, "88");
+        assert.deepEqual(parameters.data, ["Id"]);
+        if (canReadEstate) records = [{ id: 88 }];
+      } else {
+        assert.equal(resourceid, "");
+        assert.deepEqual(parameters.recordids, [44]);
+        records = [{ id: 44 }];
+      }
+    } else if (resourcetype === "file") {
       assert.equal(parameters[resourceid + "id"], resourceid === "estate" ? 88 : 44);
       if (parameters.fileid) assert.equal(parameters.fileid, 14);
       records = [{ id: 14, elements: {
@@ -89,6 +102,8 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   };
   const blockCalls = [];
   let completed = false;
+  let failAudit = false;
+  let failPdf = false;
   const blocksign = async (method, path, type, body) => {
     blockCalls.push([method, path]);
     if (path === "/api/v1/documents") return { document_id: documentId };
@@ -111,9 +126,13 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
       assert.equal(new URLSearchParams(path.split("?")[1]).get("email"), fixture.email);
       return { success: "Document is signed" };
     }
-    if (path.endsWith("/audit-trail")) return { request_id: requestId, signatures: [] };
+    if (path.endsWith("/audit-trail")) {
+      if (failAudit) throw new BlockSignResponseError("Audit temporarily unavailable", 502);
+      return { request_id: requestId, signatures: [] };
+    }
     if (path.endsWith("/document") || path.startsWith("/api/download-document?")) {
       assert.equal(type, "application/pdf");
+      if (failPdf) throw new BlockSignResponseError("PDF temporarily unavailable", 409);
       return pdf;
     }
     assert.fail("Unexpected BlockSign call: " + path);
@@ -138,11 +157,15 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
 
   const activation = await (await get(signed("/onoffice/activate", { apiToken: fixture.token, parameterCacheId: "cache-id" }))).text();
   const activate = await post(field(activation, "session"), "activate", { secret: fixture.secret }, "null");
-  assert.match(await activate.text(), /BlockSign ist aktiv/);
+  const activationResult = await activate.text();
+  assert.match(activationResult, /BlockSign ist aktiv/);
+  assert.match(activationResult, /https:\/\/crm\.onoffice\.de/);
   assert.equal(crmCalls.length, 1);
 
   const firstView = await get(signed("/onoffice/service", { estateid: "88" }));
-  assert.match(firstView.headers.get("content-security-policy"), /frame-ancestors https:\/\/smart.onoffice.de/);
+  const csp = firstView.headers.get("content-security-policy");
+  assert.match(csp, /frame-ancestors https:\/\/crm\.onoffice\.de https:\/\/crm-beta\.onoffice\.de/);
+  assert.doesNotMatch(csp, /smart\.onoffice\.de/);
   const startView = await firstView.text();
   assert.match(startView, /&lt;Dokument&gt;\.pdf/);
   const launch = field(startView, "session");
@@ -150,7 +173,9 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   assert.equal((await post("tampered", "list")).status, 403);
 
   const form = { file: "14", email: fixture.email, level: "fes", page: "2", x: "30", y: "40" };
-  const start = await (await post(launch, "start", form)).text();
+  const starts = await Promise.all([post(launch, "start", form), post(launch, "start", form)]);
+  await Promise.all(starts.map((response) => response.text()));
+  const start = await (await post(launch, "list")).text();
   assert.match(start, /Wartet auf Bestätigung/);
   const job = field(start, "job");
   await (await post(launch, "start", form)).text();
@@ -166,11 +191,26 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   completed = true;
   const refreshed = await (await post(launch, "refresh", { job })).text();
   assert.match(refreshed, /Unterschrift bestätigt/);
+
+  canReadEstate = false;
+  const callCount = blockCalls.length;
+  assert.equal((await get(signed("/onoffice/service", { estateid: "88" }))).status, 403);
+  for (const action of ["list", "pdf", "audit", "archive", "refresh"]) {
+    assert.equal((await post(launch, action, { job })).status, 403);
+  }
+  assert.equal((await post(launch, "start", form)).status, 403);
+  assert.equal(blockCalls.length, callCount);
+  canReadEstate = true;
+
+  failAudit = true;
   const download = await post(launch, "pdf", { job });
   assert.match(download.headers.get("content-disposition"), /attachment/);
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
-  assert.equal((await (await post(launch, "audit", { job })).json()).request_id, requestId);
   assert.match(await (await post(launch, "archive", { job })).text(), /PDF im Maklerbuch abgelegt/);
+  failAudit = false;
+  failPdf = true;
+  assert.equal((await (await post(launch, "audit", { job })).json()).request_id, requestId);
+  failPdf = false;
 
   const delivery = await (await post(addressLaunch, "start", { file: "14", email: fixture.email, level: "pod" })).text();
   assert.match(delivery, /Zustellung bestätigt/);

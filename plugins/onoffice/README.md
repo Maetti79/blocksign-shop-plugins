@@ -19,7 +19,7 @@ BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein 
 | `BLOCKSIGN_ESIGN_API_KEY` | eSign-API-Key des BlockSign-Kontos. |
 | `HOST`, `PORT` | Interne Bind-Adresse und Port. Standard `127.0.0.1:3000`. |
 
-5. Im Marketplace die Aktivierungs-URL `https://esign.example.org/onoffice/activate` und die Service-URL `https://esign.example.org/onoffice/service` hinterlegen. onOffice fügt den signierten Kontext hinzu. Die Makro-Parameter `addressid` und `estateid` konfigurieren, sodass jeweils genau eine positive Datensatz-ID ankommt. Der Dienst braucht die Rechte für Dateien, Aktivitäten und das Hochladen von Dateien zu Aktivitäten. [Service-Integration](https://www.marketplacedoc.onoffice.de/en/integration/), [API-Benutzerrechte](https://apidoc.onoffice.de/marketplace/)
+5. Im Marketplace die Aktivierungs-URL `https://esign.example.org/onoffice/activate` und die Service-URL `https://esign.example.org/onoffice/service` hinterlegen. onOffice fügt den signierten Kontext hinzu. Die Makro-Parameter `addressid` und `estateid` so konfigurieren, dass jeweils genau eine positive Datensatz-ID ankommt. Der Dienst braucht Leserechte für Adressen und Immobilienobjekte sowie Rechte für Dateien, Aktivitäten und das Hochladen von Dateien zu Aktivitäten. Die App akzeptiert Einbettungen von `crm.onoffice.de` und `crm-beta.onoffice.de`. [Service-Integration](https://www.marketplacedoc.onoffice.de/en/integration/), [API-Benutzerrechte](https://apidoc.onoffice.de/marketplace/)
 6. Den Dienst in onOffice öffnen. Zur erstmaligen Freischaltung im Aktivierungsfenster den API-Schlüssel einsetzen, den onOffice für den Dienst bereitstellt. Der Server speichert API-Token und Schlüssel verschlüsselt, sobald onOffice die Freischaltung bestätigt.
 
 ## Ablauf
@@ -27,7 +27,7 @@ BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein 
 1. BlockSign im Marketplace aus einem Kontakt oder Immobilienobjekt öffnen.
 2. PDF bis 10 MiB auswählen, Empfänger-E-Mail eingeben und Verfahren festlegen. Bei Signatur die Seite und X/Y-Koordinaten des Signaturfelds angeben.
 3. Einladung senden. Unter **Meine Vorgänge** den Status aktualisieren. Die Einladung wird an eine Person gesendet. Vorgänge gehören zum angemeldeten Nutzer und zum geöffneten Datensatz.
-4. Nach Bestätigung das PDF herunterladen. Zu Signaturen steht zusätzlich der Audit-Trail als JSON zum Download bereit. Der Zustellnachweis wird als PDF bereitgestellt.
+4. Nach Bestätigung das PDF herunterladen. Zu Signaturen steht zusätzlich der Audit-Trail als separater JSON-Download bereit. Der Zustellnachweis wird als PDF bereitgestellt.
 5. Mit **Im Maklerbuch ablegen** die Bestätigung als Aktivität mit PDF-Anhang am Datensatz erfassen.
 
 Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der signierten Sitzung den Dienst erneut in onOffice öffnen. Wenn ein externer Dienst einen Versand oder eine Ablage nicht eindeutig bestätigt, markiert die App den Vorgang zur manuellen Prüfung. So löst dieselbe Formularaktion keinen zweiten Versand und keine zweite Aktivität aus.

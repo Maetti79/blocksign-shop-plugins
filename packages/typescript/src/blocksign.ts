@@ -172,21 +172,26 @@ export async function advance(
   return false;
 }
 
-export async function evidence(document: Document, request: Transport): Promise<{ name: string; content: Buffer }[]> {
+export async function evidence(
+  document: Document, request: Transport, kind?: "pdf" | "audit",
+): Promise<{ name: string; content: Buffer }[]> {
   if (!document.completed) throw new Error("Unconfirmed BlockSign document.");
   const delivery = document.placement.signature_level === "pod";
   const id = uuid(delivery ? document.documentId : document.requestId);
-  const path = delivery ? "/api/download-document?uuid=" + id : `/api/v1/signature-requests/${id}/document`;
-  const pdf = await request("GET", path, "application/pdf");
-  if (!Buffer.isBuffer(pdf) || !pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))
-      || !/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/.test(pdf.subarray(-1024).toString("latin1"))) {
-    throw new Error("BlockSign did not return a complete PDF.");
+  const files: { name: string; content: Buffer }[] = [];
+  if (kind !== "audit") {
+    const path = delivery ? "/api/download-document?uuid=" + id : `/api/v1/signature-requests/${id}/document`;
+    const pdf = await request("GET", path, "application/pdf");
+    if (!Buffer.isBuffer(pdf) || !pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))
+        || !/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/.test(pdf.subarray(-1024).toString("latin1"))) {
+      throw new Error("BlockSign did not return a complete PDF.");
+    }
+    files.push({ name: id + (delivery ? ".delivery.pdf" : ".pdf"), content: pdf });
   }
-  if (delivery) return [{ name: id + ".delivery.pdf", content: pdf }];
-  const audit = json(await request("GET", `/api/v1/signature-requests/${id}/audit-trail`, "application/json"));
-  if (audit.request_id !== id || !Array.isArray(audit.signatures)) throw new Error("Invalid BlockSign audit trail.");
-  return [
-    { name: id + ".pdf", content: pdf },
-    { name: id + ".audit.json", content: Buffer.from(JSON.stringify(audit, null, 2) + "\n") },
-  ];
+  if (!delivery && kind !== "pdf") {
+    const audit = json(await request("GET", `/api/v1/signature-requests/${id}/audit-trail`, "application/json"));
+    if (audit.request_id !== id || !Array.isArray(audit.signatures)) throw new Error("Invalid BlockSign audit trail.");
+    files.push({ name: id + ".audit.json", content: Buffer.from(JSON.stringify(audit, null, 2) + "\n") });
+  }
+  return files;
 }
