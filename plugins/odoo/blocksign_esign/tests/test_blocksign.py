@@ -1,7 +1,6 @@
 import json
 from unittest.mock import patch
 
-from odoo import tools
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.neutralize import get_neutralization_queries
 from odoo.tests import TransactionCase, tagged
@@ -39,7 +38,6 @@ class TestBlockSign(TransactionCase):
         super().setUpClass()
         cls.company = cls.env.company
         cls.company.blocksign_api_key = "fixture-key"
-        cls.env["ir.config_parameter"].set_param("report.url", f"http://127.0.0.1:{tools.config['http_port']}")
         cls.agent = new_test_user(cls.env, login="blocksign.agent", groups="sales_team.group_sale_salesman")
         cls.other = new_test_user(cls.env, login="blocksign.other", groups="sales_team.group_sale_salesman")
         customer = cls.env["res.partner"].create({"name": "BlockSign Test Customer", "email": EMAIL})
@@ -137,6 +135,8 @@ class TestBlockSign(TransactionCase):
         self.assertIn("/web/content/", request.with_user(self.agent).action_download_audit()["url"])
 
     def test_generated_quotation_pdf_and_delivery(self):
+        # Render the real PDF without serving stylesheet requests in a test transaction.
+        self.env["ir.config_parameter"].set_param("report.url", "http://127.0.0.1:1")
         wizard = self._wizard(level="pod", source="report", attachment_id=False).with_context(force_report_rendering=True)
         request = self._queue(wizard)
         complete = False

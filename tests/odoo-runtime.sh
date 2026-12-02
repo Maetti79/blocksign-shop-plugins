@@ -24,7 +24,7 @@ for attempt in $(seq 1 30); do
   sleep 2
 done
 docker exec "$postgres" pg_isready -h 127.0.0.1 -U odoo -d postgres
-docker run --name "$odoo" --network "$network" \
+timeout 240s docker run --name "$odoo" --network "$network" \
   -e HOST=db -e USER=odoo -e PASSWORD=blocksign-test-password \
   --mount "type=bind,source=$addons,target=/mnt/extra-addons,readonly" \
   odoo:19.0 --database blocksign_test --init blocksign_esign --without-demo=all \

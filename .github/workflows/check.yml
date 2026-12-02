@@ -108,6 +108,7 @@ jobs:
           path: build/blocksign-mcp-openai.zip
   odoo:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - run: scripts/build-odoo.sh
