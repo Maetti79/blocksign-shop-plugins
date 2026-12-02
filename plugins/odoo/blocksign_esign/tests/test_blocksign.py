@@ -1,6 +1,7 @@
 import json
 from unittest.mock import patch
 
+from odoo import tools
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.neutralize import get_neutralization_queries
 from odoo.tests import TransactionCase, tagged
@@ -38,6 +39,7 @@ class TestBlockSign(TransactionCase):
         super().setUpClass()
         cls.company = cls.env.company
         cls.company.blocksign_api_key = "fixture-key"
+        cls.env["ir.config_parameter"].set_param("report.url", f"http://127.0.0.1:{tools.config['http_port']}")
         cls.agent = new_test_user(cls.env, login="blocksign.agent", groups="sales_team.group_sale_salesman")
         cls.other = new_test_user(cls.env, login="blocksign.other", groups="sales_team.group_sale_salesman")
         customer = cls.env["res.partner"].create({"name": "BlockSign Test Customer", "email": EMAIL})
@@ -73,6 +75,8 @@ class TestBlockSign(TransactionCase):
         self.assertEqual(request.recipient, EMAIL)
         self.assertEqual(request.with_user(self.agent).read(["phase"])[0]["phase"], "upload")
         self.assertFalse(self.env["blocksign.request"].with_user(self.other).search([("id", "=", request.id)]))
+        with self.assertRaises(AccessError):
+            request.with_user(self.other).read(["recipient"])
         with self.assertRaises(AccessError):
             request.with_user(self.other).action_check_now()
         with self.assertRaises(AccessError):

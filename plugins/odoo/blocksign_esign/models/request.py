@@ -4,6 +4,7 @@ from time import monotonic
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.orm.domains import Domain
 
 from ..client import BlockSign, ServiceError
 
@@ -22,6 +23,20 @@ PHASES = [
 ]
 REMOTE_WRITES = {"upload", "prepare", "send", "invite"}
 RETRYABLE_WRITE_RESPONSES = {401, 403, 429}
+
+
+class BlockSignAccessRule(models.Model):
+    _inherit = "ir.rule"
+
+    def _compute_domain(self, model_name, mode="read"):
+        domain = super()._compute_domain(model_name, mode)
+        if model_name != "blocksign.request" or self.env.su:
+            return domain
+        if not self.env["sale.order"].has_access("read"):
+            return Domain.FALSE
+        # The ORM evaluates record-rule relations in sudo. Embed the current user's order rules first.
+        order_domain = super()._compute_domain("sale.order", "read")
+        return domain & Domain("order_id", "any", order_domain)
 
 
 class BlockSignRequest(models.Model):
