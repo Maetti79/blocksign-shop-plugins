@@ -2,6 +2,7 @@ import json
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
+from odoo.modules.neutralize import get_neutralization_queries
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
 
@@ -59,7 +60,9 @@ class TestBlockSign(TransactionCase):
         return self.env["blocksign.request"].search([("submission_id", "=", wizard.id)])
 
     def _run_cron(self):
-        self.assertIs(self.cron.method_direct_trigger(), True)
+        with self.enter_registry_test_mode():
+            result = self.cron.method_direct_trigger()
+        self.assertIs(result, True, result)
 
     def test_signature_runs_through_odoo_scheduler_and_restricts_access(self):
         wizard = self._wizard()
@@ -171,3 +174,17 @@ class TestBlockSign(TransactionCase):
         self.assertEqual(request.phase, "review")
         self.assertFalse(request.next_check)
         self.assertFalse(request.pdf_attachment_id)
+
+    def test_signature_levels_and_neutralization(self):
+        for level in ("aes", "fes", "qes"):
+            with self.subTest(level=level), patch.object(client.requests, "request", return_value=Response({"request_id": SIGNATURE})) as upstream:
+                self.assertEqual(client.BlockSign("fixture-key").prepare(DOCUMENT, EMAIL, level, 1, 2, 3), SIGNATURE)
+                self.assertEqual(upstream.call_args.kwargs["json"]["signature_level"], level)
+        request = self._queue(self._wizard())
+        self.env.flush_all()
+        for query in get_neutralization_queries(["blocksign_esign"]):
+            self.env.cr.execute(query)
+        self.env.invalidate_all(flush=False)
+        self.assertFalse(self.company.blocksign_api_key)
+        self.assertEqual(request.phase, "review")
+        self.assertFalse(request.next_check)
