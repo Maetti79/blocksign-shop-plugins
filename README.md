@@ -91,22 +91,24 @@ Pipedrive sends PDFs from deals and files the confirmed version on the same deal
 
 ## ERP integrations
 
-| Feature | JTL-Wawi |
-| --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| Local ERP v2 or JTL Cloud | Yes · self-hosted web app |
-| Generate a sales order PDF | Yes · optional form UUID |
-| Select a sales order attachment | Yes · PDF |
-| Simple, advanced and qualified electronic signatures | Yes |
-| Set the PDF page and X/Y signature position | Yes |
-| Electronic proof of delivery | Yes |
-| Refresh request status | Yes · manually |
-| Download the confirmed PDF and signature audit trail | Yes |
-| File and verify the confirmed PDF on the order | Yes |
-| Automated package and functional tests | Passed · simulated APIs |
-| End-to-end acceptance with authorized accounts | Open |
+| Feature | JTL-Wawi | Odoo 19 |
+| --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| Supported editions and hosting | Yes · self-hosted web app for local ERP v2 or JTL Cloud | Yes · native addon for Odoo.sh and self-hosted Odoo |
+| Generate a sales order PDF | Yes · optional form UUID | Yes · quotation or order report |
+| Select a sales order attachment | Yes · PDF | Yes · PDF |
+| Simple, advanced and qualified electronic signatures | Yes | Yes |
+| Set the PDF page and X/Y signature position | Yes | Yes |
+| Electronic proof of delivery | Yes | Yes |
+| Refresh request status | Yes · manually | Yes · automatic or on request |
+| Download the confirmed PDF and signature audit trail | Yes | Yes |
+| File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order |
+| Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign |
+| End-to-end acceptance with authorized accounts | Open | Open |
 
 JTL-Wawi works with sales orders through the local v2 API or JTL Cloud. Staff can generate an order PDF or select an existing attachment, send it through BlockSign, and file the confirmed version on the order. [Set up JTL-Wawi](plugins/jtl-wawi/README.md)
+
+Odoo staff send PDFs directly from quotations and sales orders. Odoo checks the status and files the confirmed PDF on the original record. [Set up Odoo](plugins/odoo/README.md)
 
 ## Automation and MCP
 

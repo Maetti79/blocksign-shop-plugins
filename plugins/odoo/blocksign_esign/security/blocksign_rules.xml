@@ -1,0 +1,7 @@
+<odoo>
+    <record id="blocksign_request_order_access_rule" model="ir.rule">
+        <field name="name">BlockSign requests follow sales order access</field>
+        <field name="model_id" ref="model_blocksign_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('order_id', 'any', [])]</field>
+    </record>
+</odoo>

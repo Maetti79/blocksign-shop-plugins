@@ -106,9 +106,19 @@ jobs:
         with:
           name: blocksign-mcp-openai
           path: build/blocksign-mcp-openai.zip
+  odoo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build-odoo.sh
+      - run: unzip -q build/blocksign-esign-odoo.zip -d build/odoo-addons && tests/odoo-runtime.sh build/odoo-addons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-odoo
+          path: build/blocksign-esign-odoo.zip
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, odoo]
     runs-on: ubuntu-latest
     permissions:
       contents: write

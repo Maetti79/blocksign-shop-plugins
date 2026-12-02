@@ -1,0 +1,193 @@
+import base64
+from datetime import timedelta
+from time import monotonic
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+from ..client import BlockSign, ServiceError
+
+LEVELS = [
+    ("aes", "Simple electronic signature (SES)"),
+    ("fes", "Advanced electronic signature (AdES)"),
+    ("qes", "Qualified electronic signature (QES)"),
+    ("pod", "Proof of delivery"),
+]
+PHASES = [
+    ("upload", "Queued for upload"), ("prepare", "Preparing signature"), ("send", "Sending signature invitation"),
+    ("invite", "Sending delivery invitation"), ("waiting", "Waiting for confirmation"),
+    ("pdf", "Downloading confirmed PDF"), ("audit", "Downloading audit trail"),
+    ("done", "Filed on sales order"), ("closed", "Closed without confirmation"), ("review", "Needs review"),
+]
+REMOTE_WRITES = {"upload", "prepare", "send", "invite"}
+RETRYABLE_WRITE_RESPONSES = {400, 401, 403, 429}
+
+
+class BlockSignRequest(models.Model):
+    _name = "blocksign.request"
+    _description = "BlockSign Request"
+    _rec_name = "source_name"
+    _order = "id desc"
+
+    order_id = fields.Many2one("sale.order", required=True, index=True, ondelete="cascade")
+    company_id = fields.Many2one("res.company", required=True, index=True)
+    source_name = fields.Char(required=True)
+    recipient = fields.Char(required=True)
+    level = fields.Selection(LEVELS, required=True)
+    page = fields.Integer(default=1, required=True)
+    x = fields.Float(default=50, required=True, digits=(16, 5))
+    y = fields.Float(default=50, required=True, digits=(16, 5))
+    submitted_by = fields.Many2one("res.users", required=True)
+    submission_id = fields.Integer(required=True, groups="base.group_system")
+    _submission_unique = models.Constraint("UNIQUE(submission_id)", "This form has already been submitted.")
+
+    source_pdf = fields.Binary(attachment=False, groups="base.group_system", prefetch=False)
+    phase = fields.Selection(PHASES, required=True, default="upload", index=True)
+    next_check = fields.Datetime(default=fields.Datetime.now, index=True)
+    attempts = fields.Integer(default=0, groups="base.group_system")
+    last_error = fields.Char()
+    document_id = fields.Char()
+    signature_id = fields.Char()
+    pdf_attachment_id = fields.Many2one("ir.attachment", ondelete="set null")
+    audit_attachment_id = fields.Many2one("ir.attachment", ondelete="set null")
+
+    def action_check_now(self):
+        self.ensure_one()
+        self.check_access("read")
+        self.order_id.check_access("write")
+        request = self.sudo().try_lock_for_update()
+        if request and request.next_check:
+            request.next_check = fields.Datetime.now()
+            self.env.ref("blocksign_esign.ir_cron_blocksign_requests").sudo()._trigger()
+        return True
+
+    def action_download_pdf(self):
+        return self._download(self.pdf_attachment_id, self.order_id)
+
+    def action_download_audit(self):
+        return self._download(self.audit_attachment_id, self)
+
+    def _download(self, attachment, target):
+        self.ensure_one()
+        self.check_access("read")
+        self.order_id.check_access("read")
+        if not attachment or attachment.res_model != target._name or attachment.res_id != target.id:
+            raise UserError(self.env._("The requested evidence is unavailable."))
+        attachment.check_access("read")
+        return {"type": "ir.actions.act_url", "url": f"/web/content/{attachment.id}?download=true", "target": "download"}
+
+    def _file_evidence(self, target, name, data, mime_type):
+        self.ensure_one()
+        return self.env["ir.attachment"].with_company(self.company_id).create({
+            "name": name, "raw": data, "mimetype": mime_type, "type": "binary", "public": False,
+            "res_model": target._name, "res_id": target.id, "company_id": self.company_id.id,
+        })
+
+    def _advance(self, service, phase):
+        self.ensure_one()
+        delivery = self.level == "pod"
+        signature = self.signature_id or None
+        values = {"last_error": False, "attempts": 0, "next_check": fields.Datetime.now()}
+
+        if phase == "upload":
+            pdf = base64.b64decode(self.with_context(bin_size=False).source_pdf)
+            values.update(document_id=service.upload(pdf, delivery), source_pdf=False, phase="invite" if delivery else "prepare")
+        elif phase == "prepare":
+            values.update(signature_id=service.prepare(
+                self.document_id, self.recipient, self.level, self.page, self.x, self.y,
+            ), phase="send")
+        elif phase == "send":
+            service.send(signature)
+            values["phase"] = "waiting"
+        elif phase == "invite":
+            service.invite(self.document_id, self.recipient)
+            values["phase"] = "waiting"
+        elif phase == "waiting":
+            result = service.status(self.document_id, self.recipient, signature)
+            values["phase"] = result
+            if result == "waiting":
+                values["next_check"] += timedelta(minutes=2)
+            elif result == "closed":
+                values["next_check"] = False
+        elif phase == "pdf":
+            data = service.pdf(self.document_id, signature)
+            suffix = "delivery" if delivery else "signed"
+            attachment = self._file_evidence(self.order_id, f"BlockSign-{self.id}-{suffix}.pdf", data, "application/pdf")
+            values.update(pdf_attachment_id=attachment.id, phase="done" if delivery else "audit")
+            if delivery:
+                values["next_check"] = False
+        elif phase == "audit":
+            data = service.audit(signature)
+            attachment = self._file_evidence(self, f"BlockSign-{self.id}-audit.json", data, "application/json")
+            values.update(audit_attachment_id=attachment.id, phase="done", next_check=False)
+        else:
+            raise ValueError(f"Unknown BlockSign phase: {phase}")
+        self.write(values)
+
+    def _record_failure(self, error, phase):
+        status = error.status
+        if phase in REMOTE_WRITES and not (
+            status in RETRYABLE_WRITE_RESPONSES or (status == 409 and phase in {"prepare", "invite"})
+        ):
+            self.last_error = self.env._("BlockSign did not confirm the action. Verify the request with BlockSign before sending again.")
+            return
+        attempts = self.attempts + 1
+        self.write({
+            "phase": phase, "attempts": attempts,
+            "next_check": fields.Datetime.now() + timedelta(minutes=min(2 ** min(attempts, 8), 60)),
+            "last_error": self.env._("BlockSign returned HTTP %s.", status) if status else self.env._("BlockSign did not return valid evidence or status."),
+        })
+
+    def _process_locked(self, cron):
+        self.ensure_one()
+        phase = self.phase
+        if self.company_id != self.order_id.company_id:
+            self.write({
+                "phase": "review", "next_check": False,
+                "last_error": self.env._("The sales order changed company. Verify the BlockSign request before sending again."),
+            })
+            return
+        key = self.company_id.blocksign_api_key
+        if not key:
+            self.write({
+                "last_error": self.env._("Configure the BlockSign API key on the sales order's company."),
+                "next_check": fields.Datetime.now() + timedelta(minutes=15),
+            })
+            return
+
+        if phase in REMOTE_WRITES:
+            # Commit the review marker before the external write so a crash cannot repeat a billable action.
+            self.write({
+                "phase": "review", "next_check": False,
+                "last_error": self.env._("BlockSign has not confirmed the action yet."),
+            })
+            if not cron._commit_progress():
+                return
+            self = self.try_lock_for_update()
+            if not self:
+                return
+
+        try:
+            self._advance(BlockSign(key), phase)
+        except ServiceError as error:
+            self._record_failure(error, phase)
+
+    @api.model
+    def _cron_process(self):
+        if not self.env.context.get("cron_id"):
+            raise UserError(self.env._("Run the BlockSign queue from Scheduled Actions."))
+        requests = self.sudo()
+        cron = requests.env["ir.cron"]
+        domain = [("next_check", "<=", fields.Datetime.now())]
+        batch = requests.search(domain, order="next_check, id", limit=20)
+        if not cron._commit_progress(remaining=len(batch)):
+            return
+        for candidate in batch:
+            if self.env.context.get("cron_end_time", float("inf")) - monotonic() < 5:
+                return
+            request = candidate.try_lock_for_update().filtered_domain(domain)
+            if request:
+                request._process_locked(cron)
+            if not cron._commit_progress(1):
+                return
+        cron._commit_progress(remaining=requests.search_count([("next_check", "<=", fields.Datetime.now())]))

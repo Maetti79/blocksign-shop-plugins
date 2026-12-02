@@ -91,22 +91,24 @@ Pipedrive versendet PDFs aus Deals und legt die bestätigte Fassung im selben De
 
 ## ERP-Integrationen
 
-| Funktion | JTL-Wawi |
-| --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| Lokale ERP-API v2 oder JTL Cloud | Ja · selbst gehostete Web-App |
-| Auftrags-PDF erzeugen | Ja · optionale Vorlagen-UUID |
-| Anhang aus Verkaufsauftrag auswählen | Ja · PDF |
-| EES, FES und QES | Ja |
-| PDF-Seite und X/Y-Position der Signatur festlegen | Ja |
-| Elektronischer Zustellnachweis | Ja |
-| Status pro Vorgang aktualisieren | Ja · manuell |
-| Bestätigtes PDF und Signatur-Audit-Trail herunterladen | Ja |
-| Bestätigtes PDF am Auftrag ablegen und Ablage prüfen | Ja |
-| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
-| End-to-End-Abnahme mit freigeschalteten Konten | Offen |
+| Funktion | JTL-Wawi | Odoo 19 |
+| --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| Betriebsvarianten | Ja · selbst gehostete Web-App für lokale ERP-API v2 oder JTL Cloud | Ja · natives Modul für Odoo.sh und selbst betriebenes Odoo |
+| Auftrags-PDF erzeugen | Ja · optionale Vorlagen-UUID | Ja · Angebots- oder Auftragsbericht |
+| Anhang aus Verkaufsauftrag auswählen | Ja · PDF | Ja · PDF |
+| EES, FES und QES | Ja | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell | Ja · automatisch oder auf Abruf |
+| Bestätigtes PDF und Signatur-Audit-Trail herunterladen | Ja | Ja |
+| Bestätigtes PDF am Auftrag ablegen und Ablage prüfen | Ja | Ja · automatische Ablage am Auftrag |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Odoo-19-Integrationstests · simuliertes BlockSign |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen |
 
 Die JTL-Wawi-Anbindung arbeitet mit Verkaufsaufträgen über die lokale v2-API oder JTL Cloud. Das Team kann ein Auftrags-PDF erzeugen oder einen vorhandenen Anhang auswählen, ihn über BlockSign versenden und die bestätigte Fassung am Auftrag ablegen. [JTL-Wawi einrichten](plugins/jtl-wawi/README.md)
+
+In Odoo versendet das Team PDFs direkt aus Angeboten und Verkaufsaufträgen. Odoo prüft den Status und legt das bestätigte PDF am selben Datensatz ab. [Odoo einrichten](plugins/odoo/README.md)
 
 ## Automatisierung und MCP
 
