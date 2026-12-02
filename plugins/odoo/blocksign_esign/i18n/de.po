@@ -1,0 +1,210 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* blocksign_esign
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_sale_order_form_blocksign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_send_wizard
+#: code:addons/blocksign_esign/models/sales.py:0
+#, python-format
+msgid "Send with BlockSign"
+msgstr "Mit BlockSign senden"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_res_company__blocksign_api_key
+msgid "BlockSign API key"
+msgstr "BlockSign-API-Key"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_list
+#: code:addons/blocksign_esign/models/sales.py:0
+#, python-format
+msgid "BlockSign requests"
+msgstr "BlockSign-Vorgänge"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_form
+msgid "BlockSign request"
+msgstr "BlockSign-Vorgang"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_send_wizard
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_form
+msgid "Signature placement"
+msgstr "Signaturposition"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_send_wizard
+msgid "Queue BlockSign invitation"
+msgstr "BlockSign-Einladung einreihen"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_send_wizard
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_form
+msgid "Check now"
+msgstr "Jetzt prüfen"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_form
+msgid "Download confirmed PDF"
+msgstr "Bestätigtes PDF herunterladen"
+
+#. module: blocksign_esign
+#: model_terms:ir.ui.view,arch_db:blocksign_esign.view_blocksign_request_form
+msgid "Download audit trail"
+msgstr "Audit-Trail herunterladen"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__upload
+msgid "Queued for upload"
+msgstr "Zum Upload vorgemerkt"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__prepare
+msgid "Preparing signature"
+msgstr "Signatur wird vorbereitet"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__send
+msgid "Sending signature invitation"
+msgstr "Signatureinladung wird versendet"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__invite
+msgid "Sending delivery invitation"
+msgstr "Zustelleinladung wird versendet"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__waiting
+msgid "Waiting for confirmation"
+msgstr "Wartet auf Bestätigung"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__pdf
+msgid "Downloading confirmed PDF"
+msgstr "Bestätigtes PDF wird abgerufen"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__audit
+msgid "Downloading audit trail"
+msgstr "Audit-Trail wird abgerufen"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__done
+msgid "Filed on sales order"
+msgstr "Am Verkaufsauftrag abgelegt"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__closed
+msgid "Closed without confirmation"
+msgstr "Ohne Bestätigung beendet"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__review
+msgid "Needs review"
+msgstr "Prüfung erforderlich"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__level__aes
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__level__aes
+msgid "Simple electronic signature (SES)"
+msgstr "Einfache elektronische Signatur (EES)"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__level__fes
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__level__fes
+msgid "Advanced electronic signature (AdES)"
+msgstr "Fortgeschrittene elektronische Signatur (FES)"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__level__qes
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__level__qes
+msgid "Qualified electronic signature (QES)"
+msgstr "Qualifizierte elektronische Signatur (QES)"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__level__pod
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__level__pod
+msgid "Proof of delivery"
+msgstr "Zustellnachweis"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__source__report
+msgid "Generate quotation or order PDF"
+msgstr "Angebots- oder Auftrags-PDF erzeugen"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_send_wizard__source__attachment
+msgid "Select an existing PDF"
+msgstr "Vorhandenes PDF auswählen"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__order_id
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__order_id
+msgid "Order"
+msgstr "Auftrag"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__recipient
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__recipient
+msgid "Recipient"
+msgstr "Empfängeradresse"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__level
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__level
+msgid "Level"
+msgstr "Verfahren"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__page
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__page
+msgid "Page"
+msgstr "Seite"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__source
+msgid "Source"
+msgstr "Quelle"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_send_wizard__attachment_id
+msgid "Source PDF"
+msgstr "Quell-PDF"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__source_name
+msgid "Source Name"
+msgstr "Dateiname"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__phase
+msgid "Phase"
+msgstr "Status"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__last_error
+msgid "Last Error"
+msgstr "Letzter Fehler"
+
+#. module: blocksign_esign
+#: model:ir.model.fields,field_description:blocksign_esign.field_blocksign_request__next_check
+msgid "Next Check"
+msgstr "Nächste Prüfung"
+
+#. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__rejected
+msgid "Rejected by BlockSign"
+msgstr "Von BlockSign abgewiesen"

@@ -1,6 +1,6 @@
 # BlockSign eSign for Odoo 19
 
-[Deutsch](#deutsch) · [ERP overview](../../README.md#erp-integrations) · [Download ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
+[Deutsch](#deutsch) · [ERP overview](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/README.md#erp-integrations) · [Download ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
 
 The native addon adds **Send with BlockSign** to quotations and sales orders. Generate Odoo's quotation or order PDF, or select an existing PDF attached to the record. Choose a recipient and simple, advanced or qualified electronic signature, or electronic proof of delivery. For signatures, set the PDF page and X/Y coordinates. BlockSign emails the invitation.
 
@@ -9,12 +9,14 @@ The scheduled action processes the request, checks its status and attaches the c
 ## Installation
 
 1. Use Odoo 19 Community or Enterprise running on your own server or Odoo.sh. Unzip the package and put the `blocksign_esign` directory in an Odoo addons path. For Odoo.sh, commit the addon directory to your project's GitHub branch. [Odoo.sh setup](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/create.html)
-2. Update the Apps list and install **BlockSign eSign for Sales**. The module depends on `sale_management` and uses the Python `requests` library shipped with standard Odoo deployments.
+2. Update the Apps list, clear the default Apps filter and install **BlockSign eSign for Sales**. The module depends on `sale_management` and uses the Python `requests` library shipped with standard Odoo deployments.
 3. As an Odoo administrator, open **Settings → Users & Companies → Companies**, select the correct company and enter its API key on the **BlockSign** tab. Configure each company separately. The key is stored in the Odoo database and visible only to system administrators. [BlockSign account](https://blocksign.io/) · [API](https://blocksign.io/api/docs) · [Pricing](https://blocksign.io/pricing)
 4. Give staff the regular Odoo Sales access they need. The wizard checks write access to the order and the request list follows the order's read rights. On hosted instances, enable scheduler execution and outbound HTTPS to `blocksign.io`.
 5. Open a quotation and send a test PDF of at most 10 MiB. Check the request from the **BlockSign** button. BlockSign determines available signing levels, recipient verification and charges under your account.
 
 The scheduled action normally runs every minute. A request with an uncertain send outcome enters **Needs review**. Check any BlockSign document or request reference shown in Odoo before creating another request. A pending signature or delivery confirmation is checked every two minutes. If downloading evidence fails, the scheduler retries the download. The confirmed PDF is available as soon as it is attached, even if the audit trail is still being fetched.
+
+When Odoo neutralizes a database copy, it clears the BlockSign keys and stops pending BlockSign requests. For staging, configure a dedicated test key and enable the scheduled action deliberately.
 
 Odoo Online requires a separate integration path because it does not install custom addons. [Odoo hosting documentation](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/create.html)
 
@@ -22,15 +24,17 @@ Build and test from the GitHub checkout with `scripts/build-odoo.sh`. CI install
 
 ## Deutsch
 
-[ERP-Übersicht](../../liesmich.md#erp-integrationen) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
+[ERP-Übersicht](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/liesmich.md#erp-integrationen) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
 
 Öffne in Odoo 19 ein Angebot oder einen Verkaufsauftrag und wähle **Mit BlockSign senden**. Erzeuge das PDF aus dem Datensatz oder wähle einen vorhandenen PDF-Anhang. Gib die Empfängeradresse ein. Für EES, FES und QES stellst du die PDF-Seite und die X/Y-Position ein. Für einen Zustellnachweis genügt die Empfängeradresse. BlockSign verschickt die Einladung per E-Mail.
 
 Die geplante Aktion prüft den Status und legt das bestätigte PDF am selben Angebot oder Auftrag ab. Über **BlockSign** öffnest du die Vorgänge und kannst die Abfrage vorziehen oder die Nachweise herunterladen. Der Signatur-Audit-Trail liegt als JSON am jeweiligen BlockSign-Vorgang. Auftragsbestätigung, Zahlung und Auslieferung bleiben Teil des regulären Odoo-Ablaufs.
 
 1. Entpacke `blocksign_esign` in einen Addons-Pfad deiner selbst betriebenen Odoo-19-Instanz oder füge den Ordner deinem Odoo.sh-Repository hinzu.
-2. Aktualisiere die Odoo-App-Liste und installiere **BlockSign eSign for Sales**.
+2. Aktualisiere die Odoo-App-Liste, entferne den voreingestellten Apps-Filter und installiere **BlockSign eSign for Sales**.
 3. Hinterlege als Odoo-Administrator den API-Key je Unternehmen auf dem Reiter **BlockSign** unter **Einstellungen → Benutzer und Unternehmen → Unternehmen**. Stelle sicher, dass Odoo geplante Aktionen ausführen und `blocksign.io` per HTTPS erreichen kann. [BlockSign-Konto](https://blocksign.io/) · [API](https://blocksign.io/api/docs) · [Preise](https://blocksign.io/pricing)
 4. Öffne ein Angebot und teste den Versand mit einem PDF bis 10 MiB. Prüfe bei einem Vorgang mit unklarem Versandstatus die angezeigte BlockSign-Referenz, bevor du einen neuen Vorgang anlegst.
+
+Wenn Odoo eine Datenbankkopie neutralisiert, löscht es die BlockSign-Schlüssel aus der Kopie und stoppt die noch offenen Vorgänge. Für Tests in der Kopie hinterlegst du einen eigenen Testschlüssel und aktivierst die geplante Aktion.
 
 Die Abnahme gegen einen freigeschalteten BlockSign-Account steht aus. [Kontakt](mailto:dennis@blocksign.io)

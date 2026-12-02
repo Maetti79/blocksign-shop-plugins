@@ -17,10 +17,11 @@ PHASES = [
     ("upload", "Queued for upload"), ("prepare", "Preparing signature"), ("send", "Sending signature invitation"),
     ("invite", "Sending delivery invitation"), ("waiting", "Waiting for confirmation"),
     ("pdf", "Downloading confirmed PDF"), ("audit", "Downloading audit trail"),
-    ("done", "Filed on sales order"), ("closed", "Closed without confirmation"), ("review", "Needs review"),
+    ("done", "Filed on sales order"), ("closed", "Closed without confirmation"),
+    ("rejected", "Rejected by BlockSign"), ("review", "Needs review"),
 ]
 REMOTE_WRITES = {"upload", "prepare", "send", "invite"}
-RETRYABLE_WRITE_RESPONSES = {400, 401, 403, 429}
+RETRYABLE_WRITE_RESPONSES = {401, 403, 429}
 
 
 class BlockSignRequest(models.Model):
@@ -126,6 +127,12 @@ class BlockSignRequest(models.Model):
 
     def _record_failure(self, error, phase):
         status = error.status
+        if phase in REMOTE_WRITES and status in {400, 404, 422}:
+            self.write({
+                "phase": "rejected", "next_check": False,
+                "last_error": self.env._("BlockSign rejected the action with HTTP %s. Verify the input before creating a new request.", status),
+            })
+            return
         if phase in REMOTE_WRITES and not (
             status in RETRYABLE_WRITE_RESPONSES or (status == 409 and phase in {"prepare", "invite"})
         ):
@@ -138,14 +145,28 @@ class BlockSignRequest(models.Model):
             "last_error": self.env._("BlockSign returned HTTP %s.", status) if status else self.env._("BlockSign did not return valid evidence or status."),
         })
 
-    def _process_locked(self, cron):
-        self.ensure_one()
-        phase = self.phase
-        if self.company_id != self.order_id.company_id:
+    def _lock_sales_order(self, phase):
+        order = self.order_id.try_lock_for_update(allow_referencing=True)
+        if not order:
+            self.write({
+                "phase": phase, "next_check": fields.Datetime.now() + timedelta(minutes=1), "last_error": False,
+            })
+            return False
+        if self.company_id != order.company_id:
             self.write({
                 "phase": "review", "next_check": False,
                 "last_error": self.env._("The sales order changed company. Verify the BlockSign request before sending again."),
             })
+            return False
+        if order.state == "cancel" and phase in REMOTE_WRITES:
+            self.write({"phase": "closed", "next_check": False, "last_error": False})
+            return False
+        return True
+
+    def _process_locked(self, cron):
+        self.ensure_one()
+        phase = self.phase
+        if not self._lock_sales_order(phase):
             return
         key = self.company_id.blocksign_api_key
         if not key:
@@ -165,6 +186,8 @@ class BlockSignRequest(models.Model):
                 return
             self = self.try_lock_for_update()
             if not self:
+                return
+            if not self._lock_sales_order(phase):
                 return
 
         try:
