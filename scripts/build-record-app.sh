@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+integration="${1:-}"
+case "$integration" in
+  jtl-wawi|pipedrive) ;;
+  *) printf 'Usage: %s <jtl-wawi|pipedrive>\n' "$0" >&2; exit 2 ;;
+esac
+staging="$(mktemp -d)"
+trap 'rm -rf "$staging"' EXIT
+root="$staging/blocksign-$integration"
+plugin="plugins/$integration"
+mkdir -p "$root/$plugin" "$root/packages/typescript/src" "$root/tests" build
+cp -R "$plugin/src" "$plugin/README.md" "$plugin/package.json" "$plugin/tsconfig.json" "$root/$plugin/"
+cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui,record-api,record-app}.ts "$root/packages/typescript/src/"
+cp packages/typescript/{package.json,package-lock.json,tsconfig.json} "$root/packages/typescript/"
+cp "tests/$integration.mjs" tests/record-app-fixture.mjs "$root/tests/"
+cp LICENSE "$root/"
+find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
+find "$staging" -type f -exec chmod 644 {} +
+archive="$PWD/build/blocksign-esign-$integration.zip"
+rm -f "$archive"
+(cd "$staging" && zip -q -r "$archive" "blocksign-$integration")

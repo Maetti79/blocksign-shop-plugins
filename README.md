@@ -64,28 +64,49 @@ Installable ZIP packages are available in GitHub Releases. A version tag startin
 
 ## CRM integrations
 
-| Feature | onOffice enterprise | assfinet Cloud | Propstack |
-| --- | --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
-| Start from a CRM record | Yes · onOffice Marketplace service | Yes · separate web app with assfinet sign-in | Yes · separate web app with team access |
-| Select PDFs from existing CRM records | Yes · contact or property | Yes · customer, policy or claim file | Yes · contact, property or project |
-| Simple, advanced and qualified electronic signatures | Yes | Yes | Yes |
-| Set the PDF page and X/Y signature position | Yes | Yes | Yes |
-| Electronic proof of delivery | Yes | Yes | Yes |
-| Refresh an individual request's status | Yes · manually | Yes · manually | Yes · manually |
-| Download the confirmed PDF | Yes | Yes | Yes |
-| Download a signature audit trail as JSON | Yes | Yes | Yes |
-| Save the confirmed PDF to the CRM record | Yes · activity with PDF attachment in the broker's log | Yes · configurable write-back | Yes · private file on the record |
-| Verify an unconfirmed filing | Yes · manually in the broker's log | Yes · check the record from the app | Yes · verify the file content from the app |
-| Automated package and functional tests | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs |
-| End-to-end acceptance with authorized accounts | Open | Open | Open |
-| Marketplace publication | Open | N/A · self-hosted web app | N/A · self-hosted web app |
+| Feature | onOffice enterprise | assfinet Cloud | Propstack | Pipedrive |
+| --- | --- | --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
+| Start from a CRM record | Yes · onOffice Marketplace service | Yes · separate web app with assfinet sign-in | Yes · separate web app with team access | Yes · team web app or optional deal link action |
+| Select PDFs from existing CRM records | Yes · contact or property | Yes · customer, policy or claim file | Yes · contact, property or project | Yes · uploaded PDFs on a deal |
+| Simple, advanced and qualified electronic signatures | Yes | Yes | Yes | Yes |
+| Set the PDF page and X/Y signature position | Yes | Yes | Yes | Yes |
+| Electronic proof of delivery | Yes | Yes | Yes | Yes |
+| Refresh an individual request's status | Yes · manually | Yes · manually | Yes · manually | Yes · manually |
+| Download the confirmed PDF | Yes | Yes | Yes | Yes |
+| Download a signature audit trail as JSON | Yes | Yes | Yes | Yes |
+| Save the confirmed PDF to the CRM record | Yes · activity with PDF attachment in the broker's log | Yes · configurable write-back | Yes · private file on the record | Yes · file on the same deal |
+| Verify an unconfirmed filing | Yes · manually in the broker's log | Yes · check the record from the app | Yes · verify the file content from the app | Yes · verify the file content from the app |
+| Automated package and functional tests | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs |
+| End-to-end acceptance with authorized accounts | Open | Open | Open | Open |
+| Marketplace publication | Open | N/A · self-hosted web app | N/A · self-hosted web app | Self-hosted web app |
 
 The onOffice integration starts from a contact or property and can file the confirmed PDF in the broker's log. [Set up onOffice](plugins/onoffice/README.md)
 
 The assfinet app works with customer, policy and claim files in assfinet Cloud. Staff sign in with their assfinet accounts and can save the confirmed PDF to the same file. [Set up assfinet](plugins/assfinet/README.md)
 
 The Propstack app processes PDFs attached to contacts, properties and projects. Confirmed PDFs can be saved as private files on the same record. [Set up Propstack](plugins/propstack/README.md)
+
+Pipedrive sends PDFs from deals and files the confirmed version on the same deal. Staff can open a deal by ID or through an optional link action. [Set up Pipedrive](plugins/pipedrive/README.md)
+
+## ERP integrations
+
+| Feature | JTL-Wawi |
+| --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
+| Local ERP v2 or JTL Cloud | Yes · self-hosted web app |
+| Generate a sales order PDF | Yes · optional form UUID |
+| Select a sales order attachment | Yes · PDF |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Set the PDF page and X/Y signature position | Yes |
+| Electronic proof of delivery | Yes |
+| Refresh request status | Yes · manually |
+| Download the confirmed PDF and signature audit trail | Yes |
+| File and verify the confirmed PDF on the order | Yes |
+| Automated package and functional tests | Passed · simulated APIs |
+| End-to-end acceptance with authorized accounts | Open |
+
+JTL-Wawi works with sales orders through the local v2 API or JTL Cloud. Staff can generate an order PDF or select an existing attachment, send it through BlockSign, and file the confirmed version on the order. [Set up JTL-Wawi](plugins/jtl-wawi/README.md)
 
 ## Automation and MCP
 
@@ -118,7 +139,8 @@ Shops can collect confirmation before order placement, before payment, after pay
 | **Sending a contractual notice** | The integration sends the notice with proof of delivery and keeps the evidence on the relevant request. | Declarations that require receipt take effect upon receipt. The specific evidentiary presumptions under Article 43(2) eIDAS apply to qualified electronic registered delivery services. [BGB, section 130(1)](https://www.gesetze-im-internet.de/bgb/__130.html), [eIDAS, Articles 43 and 44](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A02014R0910-20241018) |
 | **Brokerage engagement from a CRM record** | The broker sends the engagement from onOffice or Propstack and files the confirmed version on the contact or property. | Brokerage contracts for identifying or brokering a purchase of an apartment or a single-family home require text form. This requires a legible declaration naming the person making it, on a durable medium. [BGB, section 656a](https://www.gesetze-im-internet.de/bgb/__656a.html), [section 126b](https://www.gesetze-im-internet.de/bgb/__126b.html) |
 | **Insurance advice documentation** | The intermediary sends the advice record from the customer or policy file in assfinet. Proof of delivery can document that it was sent. | Section 61 governs advice and documentation duties. As a rule, the information under section 61(1) must be communicated clearly and understandably in text form before the contract is concluded. [German Insurance Contract Act (VVG), section 61](https://www.gesetze-im-internet.de/vvg_2008/__61.html), [section 62](https://www.gesetze-im-internet.de/vvg_2008/__62.html) |
-| **B2B quotation or order acceptance from an ERP** | A workflow sends a specific version of the quotation for acceptance. The confirmed version can be filed in the ERP with the order reference. | General contract formation rules apply to the binding effect of an offer and the time allowed for acceptance. Any form requirements depend on the transaction. [BGB, section 145](https://www.gesetze-im-internet.de/bgb/__145.html), [section 147](https://www.gesetze-im-internet.de/bgb/__147.html) |
+| **B2B quotation or order acceptance from an ERP** | Staff send a sales order PDF directly from JTL-Wawi or select a quotation already attached to the order. The confirmed version is filed on the same order. | General contract formation rules apply to the binding effect of an offer and the time allowed for acceptance. Any form requirements depend on the transaction. [BGB, section 145](https://www.gesetze-im-internet.de/bgb/__145.html), [section 147](https://www.gesetze-im-internet.de/bgb/__147.html) |
+| **B2B agreement or change request on a Pipedrive deal** | Sales sends the agreed PDF from the deal and files the confirmed version with the commercial record. | Whether an agreement requires a signature depends on the transaction. Article 25 governs the legal effect of electronic signatures, and sections 126 and 126a govern when electronic form can replace statutory written form in Germany. [eIDAS, Article 25](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A02014R0910-20241018), [BGB, sections 126](https://www.gesetze-im-internet.de/bgb/__126.html) and [126a](https://www.gesetze-im-internet.de/bgb/__126a.html) |
 | **Automated sending and filing of PDFs containing personal data** | An n8n workflow sends the necessary data and links the PDF and evidence to the source record. | Purpose limitation, data minimization, storage limitation and appropriate safeguards also apply to automation. Article 28 GDPR applies to processing on behalf of a controller. [GDPR, Articles 5, 28 and 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=de) |
 
 ### Signature form and online shop obligations
@@ -129,7 +151,7 @@ Shops can collect confirmation before order placement, before payment, after pay
 
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet and Propstack. The CRM integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive and JTL-Wawi. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`

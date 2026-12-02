@@ -81,6 +81,20 @@ jobs:
         with:
           name: blocksign-esign-propstack
           path: build/blocksign-esign-propstack.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/jtl-wawi/tsconfig.json
+      - run: scripts/build-record-app.sh jtl-wawi
+      - run: unzip -q build/blocksign-esign-jtl-wawi.zip -d build && node --test build/blocksign-jtl-wawi/tests/jtl-wawi.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-jtl-wawi
+          path: build/blocksign-esign-jtl-wawi.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/pipedrive/tsconfig.json
+      - run: scripts/build-record-app.sh pipedrive
+      - run: unzip -q build/blocksign-esign-pipedrive.zip -d build && node --test build/blocksign-pipedrive/tests/pipedrive.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-pipedrive
+          path: build/blocksign-esign-pipedrive.zip
       - run: scripts/build-n8n.sh
       - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
       - uses: actions/upload-artifact@v4

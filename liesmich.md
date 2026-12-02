@@ -64,28 +64,49 @@ Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit P
 
 ## CRM-Integrationen
 
-| Funktion | onOffice enterprise | assfinet Cloud | Propstack |
-| --- | --- | --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
-| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung | Ja · separate Web-App mit Teamzugang |
-| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte | Ja · Kontakt, Immobilie oder Projekt |
-| EES, FES und QES | Ja | Ja | Ja |
-| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja | Ja |
-| Elektronischer Zustellnachweis | Ja | Ja | Ja |
-| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell |
-| Bestätigtes PDF herunterladen | Ja | Ja | Ja |
-| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja |
-| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz |
-| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen |
-| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
-| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen | Offen |
-| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App | Entfällt · selbst gehostete Web-App |
+| Funktion | onOffice enterprise | assfinet Cloud | Propstack | Pipedrive |
+| --- | --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
+| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung | Ja · separate Web-App mit Teamzugang | Ja · Team-Web-App oder optionaler Menüeintrag am Deal |
+| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte | Ja · Kontakt, Immobilie oder Projekt | Ja · hochgeladene PDFs am Deal |
+| EES, FES und QES | Ja | Ja | Ja | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja | Ja | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
+| Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja |
+| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja |
+| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal |
+| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen | Offen | Offen |
+| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App | Entfällt · selbst gehostete Web-App | Selbst gehostete Web-App |
 
 Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [onOffice einrichten](plugins/onoffice/README.md)
 
 Die assfinet-App arbeitet mit Kunden-, Vertrags- und Schadenakten der assfinet Cloud. Mitarbeitende melden sich mit ihrem assfinet-Konto an und können bestätigte PDFs in derselben Akte ablegen. [assfinet einrichten](plugins/assfinet/README.md)
 
 Die Propstack-App verarbeitet PDFs an Kontakten, Immobilien und Projekten. Bestätigte PDFs lassen sich als private Datei am Datensatz ablegen. [Propstack einrichten](plugins/propstack/README.md)
+
+Pipedrive versendet PDFs aus Deals und legt die bestätigte Fassung im selben Deal ab. Der Deal lässt sich per ID oder über einen optionalen Menüeintrag öffnen. [Pipedrive einrichten](plugins/pipedrive/README.md)
+
+## ERP-Integrationen
+
+| Funktion | JTL-Wawi |
+| --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
+| Lokale ERP-API v2 oder JTL Cloud | Ja · selbst gehostete Web-App |
+| Auftrags-PDF erzeugen | Ja · optionale Vorlagen-UUID |
+| Anhang aus Verkaufsauftrag auswählen | Ja · PDF |
+| EES, FES und QES | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell |
+| Bestätigtes PDF und Signatur-Audit-Trail herunterladen | Ja |
+| Bestätigtes PDF am Auftrag ablegen und Ablage prüfen | Ja |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen |
+
+Die JTL-Wawi-Anbindung arbeitet mit Verkaufsaufträgen über die lokale v2-API oder JTL Cloud. Das Team kann ein Auftrags-PDF erzeugen oder einen vorhandenen Anhang auswählen, ihn über BlockSign versenden und die bestätigte Fassung am Auftrag ablegen. [JTL-Wawi einrichten](plugins/jtl-wawi/README.md)
 
 ## Automatisierung und MCP
 
@@ -118,7 +139,8 @@ Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der 
 | **Versand einer Vertragsmitteilung** | Eine Vertragsmitteilung wird mit Zustellnachweis übermittelt. Die Integration hält den Nachweis am Vorgang bereit. | Empfangsbedürftige Willenserklärungen werden mit Zugang wirksam. Die besonderen Beweisvermutungen nach Art. 43 Abs. 2 eIDAS gelten bei qualifizierten Diensten für die Zustellung elektronischer Einschreiben. [§ 130 Abs. 1 BGB](https://www.gesetze-im-internet.de/bgb/__130.html), [Art. 43 und 44 eIDAS](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A02014R0910-20241018) |
 | **Maklerauftrag am CRM-Datensatz** | Der Makler versendet den Auftrag aus onOffice oder Propstack und legt die bestätigte Fassung am Kontakt oder Immobilienobjekt ab. | Für Maklerverträge über den Nachweis oder die Vermittlung eines Wohnungskaufs oder des Kaufs eines Einfamilienhauses gilt Textform. Sie verlangt eine lesbare Erklärung mit dem Namen des Erklärenden auf einem dauerhaften Datenträger. [§§ 656a](https://www.gesetze-im-internet.de/bgb/__656a.html), [126b BGB](https://www.gesetze-im-internet.de/bgb/__126b.html) |
 | **Beratungsdokumentation im Versicherungsvertrieb** | Der Vermittler übermittelt das Protokoll aus der Kunden- oder Vertragsakte in assfinet. Der Zustellnachweis kann die Übermittlung dokumentieren. | § 61 VVG regelt die Beratungs- und Dokumentationspflichten. Die Informationen nach § 61 Abs. 1 sind grundsätzlich vor Vertragsschluss klar und verständlich in Textform zu übermitteln. [§§ 61](https://www.gesetze-im-internet.de/vvg_2008/__61.html), [62 VVG](https://www.gesetze-im-internet.de/vvg_2008/__62.html) |
-| **B2B-Angebot oder Auftragsannahme aus dem ERP** | Ein Workflow versendet eine konkrete Angebotsfassung zur Annahme. Der bestätigte Stand kann mit Auftragsreferenz im ERP abgelegt werden. | Für die Bindung an ein Angebot und die Annahmefrist gelten die allgemeinen Regeln zum Vertragsschluss. Etwaige Formvorschriften richten sich nach dem Geschäft. [§§ 145](https://www.gesetze-im-internet.de/bgb/__145.html), [147 BGB](https://www.gesetze-im-internet.de/bgb/__147.html) |
+| **B2B-Angebot oder Auftragsannahme aus dem ERP** | Das Team versendet ein Auftrags-PDF aus JTL-Wawi oder wählt ein am Auftrag hinterlegtes Angebot. Die bestätigte Fassung wird am selben Auftrag abgelegt. | Für die Bindung an ein Angebot und die Annahmefrist gelten die allgemeinen Regeln zum Vertragsschluss. Etwaige Formvorschriften richten sich nach dem Geschäft. [§§ 145](https://www.gesetze-im-internet.de/bgb/__145.html), [147 BGB](https://www.gesetze-im-internet.de/bgb/__147.html) |
+| **B2B-Vertrag oder Änderungsvereinbarung im Pipedrive-Deal** | Der Vertrieb versendet das vereinbarte PDF aus dem Deal und legt die bestätigte Fassung dort ab. | Ob eine Unterschrift erforderlich ist, richtet sich nach dem Geschäft. Art. 25 eIDAS regelt die Rechtswirkung elektronischer Signaturen. §§ 126 und 126a BGB regeln, wann die elektronische Form die gesetzliche Schriftform ersetzen kann. [Art. 25 eIDAS](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX%3A02014R0910-20241018), [§§ 126](https://www.gesetze-im-internet.de/bgb/__126.html), [126a BGB](https://www.gesetze-im-internet.de/bgb/__126a.html) |
 | **Automatisierter Versand und Ablage personenbezogener PDFs** | Ein n8n-Workflow übermittelt die erforderlichen Daten und ordnet PDF und Nachweis dem Quellvorgang zu. | Zweckbindung, Datenminimierung, Speicherbegrenzung und angemessene Schutzmaßnahmen gelten auch im automatisierten Ablauf. Bei Auftragsverarbeitung gelten die Vorgaben des Art. 28 DSGVO. [Art. 5, 28 und 32 DSGVO](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=de) |
 
 ### Form und Pflichten im Online-Shop
@@ -129,7 +151,7 @@ Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der 
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet und Propstack. Die CRM-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive und JTL-Wawi. Die CRM- und ERP-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`
