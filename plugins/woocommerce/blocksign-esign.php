@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.18.0
+ * Version: 0.18.1
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later
@@ -203,38 +203,44 @@ add_action('admin_menu', static function (): void {
             esc_url('https://blocksign.io/login'), esc_url('https://blocksign.io/api/docs'));
         settings_fields('blocksign_esign');
         $connection = (array) get_option('blocksign_esign_connection', []);
-        printf('<p><label for="blocksign-key">BlockSign API key</label> <input id="blocksign-key" type="password" name="blocksign_esign_connection[key]" autocomplete="new-password"> %s</p>',
+        echo '<table class="form-table"><tbody>';
+        echo '<tr><th scope="row"><label for="blocksign-key">BlockSign API key</label></th><td>';
+        echo '<input id="blocksign-key" class="regular-text" type="password" name="blocksign_esign_connection[key]" autocomplete="new-password" aria-describedby="blocksign-key-help">';
+        printf('<p class="description" id="blocksign-key-help">%s</p>',
             esc_html(defined('BLOCKSIGN_ESIGN_API_KEY') ? 'Server-managed key takes precedence.' : (api_key() !== '' ? 'Key saved. Leave blank to keep it.' : 'No key saved.')));
-        echo '<p><label><input type="checkbox" name="blocksign_esign_connection[remove_key]" value="1"> Remove the saved key</label></p>';
-        printf('<p><label for="blocksign-pdf-directory">Private PDF directory</label> <input id="blocksign-pdf-directory" name="blocksign_esign_connection[directory]" value="%s"> %s</p>',
+        echo '<p><label><input type="checkbox" name="blocksign_esign_connection[remove_key]" value="1"> Remove the saved key</label></p></td></tr>';
+        echo '<tr><th scope="row"><label for="blocksign-pdf-directory">Private PDF directory</label></th><td>';
+        printf('<input id="blocksign-pdf-directory" class="regular-text" name="blocksign_esign_connection[directory]" value="%s" aria-describedby="blocksign-pdf-directory-help"><p class="description" id="blocksign-pdf-directory-help">%s</p></td></tr>',
             esc_attr($connection['directory'] ?? ''), esc_html(defined('BLOCKSIGN_ESIGN_FILES') ? 'Server-managed directory takes precedence.' : 'Absolute path outside the web root.'));
-        echo '<h2>Order and document settings</h2>';
+        echo '</tbody></table><h2>Order and document settings</h2>';
         $scope = product_scope();
-        echo '<p><label for="blocksign-scope">Protected products</label> <select id="blocksign-scope" name="blocksign_esign_scope[mode]">';
+        echo '<table class="form-table"><tbody>';
+        echo '<tr><th scope="row"><label for="blocksign-scope">Protected products</label></th><td><select id="blocksign-scope" name="blocksign_esign_scope[mode]">';
         foreach (['product' => 'Single product', 'category' => 'Product category', 'flagged' => 'Products marked on their edit screen', 'all' => 'All eligible virtual products'] as $value => $label) {
             printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($scope['mode'], $value, false), esc_html($label));
         }
-        echo '</select></p>';
-        printf('<p><label for="blocksign-category">Category ID (category scope)</label> <input id="blocksign-category" type="number" min="0" name="blocksign_esign_scope[category_id]" value="%d" required></p>', $scope['category_id']);
-        printf('<label for="blocksign_esign_product">Protected product ID</label> <input id="blocksign_esign_product" type="number" min="0" name="blocksign_esign_product" value="%d">', configured_product());
-        printf('<p><label for="blocksign-paid-timing">Signature timing</label> <select id="blocksign-paid-timing" name="blocksign_esign_paid_timing"><option value="after_payment"%s>After payment</option><option value="before_payment"%s>Before payment</option><option value="before_order"%s>Before order</option></select></p>',
+        echo '</select></td></tr>';
+        printf('<tr><th scope="row"><label for="blocksign-category">Category ID (category scope)</label></th><td><input id="blocksign-category" type="number" min="0" name="blocksign_esign_scope[category_id]" value="%d" required></td></tr>', $scope['category_id']);
+        printf('<tr><th scope="row"><label for="blocksign_esign_product">Protected product ID</label></th><td><input id="blocksign_esign_product" type="number" min="0" name="blocksign_esign_product" value="%d"></td></tr>', configured_product());
+        printf('<tr><th scope="row"><label for="blocksign-paid-timing">Signature timing</label></th><td><select id="blocksign-paid-timing" name="blocksign_esign_paid_timing"><option value="after_payment"%s>After payment</option><option value="before_payment"%s>Before payment</option><option value="before_order"%s>Before order</option></select></td></tr>',
             selected(paid_timing(), 'after_payment', false), selected(paid_timing(), 'before_payment', false), selected(paid_timing(), 'before_order', false));
-        printf('<p><label for="blocksign-timing-rules">Signature timing by product or category</label><br><textarea id="blocksign-timing-rules" name="blocksign_esign_timing_rules" rows="5" cols="70">%s</textarea><br><small>Example: product | 42 | before_order</small></p>',
+        printf('<tr><th scope="row"><label for="blocksign-timing-rules">Signature timing by product or category</label></th><td><textarea id="blocksign-timing-rules" class="large-text code" name="blocksign_esign_timing_rules" rows="5" aria-describedby="blocksign-timing-rules-help">%s</textarea><p class="description" id="blocksign-timing-rules-help">Example: product | 42 | before_order</p></td></tr>',
             esc_textarea(get_option('blocksign_esign_timing_rules', '')));
         $settings = signature_settings();
-        echo '<p><label for="blocksign-signature-level">Signature level or proof of delivery</label> <select id="blocksign-signature-level" name="blocksign_esign_signature[signature_level]">';
+        echo '<tr><th scope="row"><label for="blocksign-signature-level">Signature level or proof of delivery</label></th><td><select id="blocksign-signature-level" name="blocksign_esign_signature[signature_level]">';
         foreach (['aes' => 'EES', 'fes' => 'FES', 'qes' => 'QES', 'pod' => 'Proof of delivery'] as $value => $label) {
             printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($settings['signature_level'], $value, false), esc_html($label));
         }
-        echo '</select></p>';
+        echo '</select></td></tr>';
         foreach (['page' => 'PDF page', 'x' => 'X from left', 'y' => 'Y from top'] as $key => $label) {
-            printf('<p><label for="blocksign-%1$s">%2$s</label> <input id="blocksign-%1$s" name="blocksign_esign_signature[%1$s]" type="number" min="%3$d" step="%4$s" value="%5$s" required></p>',
+            printf('<tr><th scope="row"><label for="blocksign-%1$s">%2$s</label></th><td><input id="blocksign-%1$s" name="blocksign_esign_signature[%1$s]" type="number" min="%3$d" step="%4$s" value="%5$s" required></td></tr>',
                 esc_attr($key), esc_html($label), $key === 'page' ? 1 : 0, $key === 'page' ? '1' : 'any', esc_attr((string) $settings[$key]));
         }
-        printf('<p><label for="blocksign-esign-documents">Additional required PDFs</label><br><textarea id="blocksign-esign-documents" name="blocksign_esign_documents" rows="5" cols="70" aria-describedby="blocksign-documents-help">%s</textarea><br><span id="blocksign-documents-help">One private PDF per line, for example: mandate.pdf | EES | 1 | 50 | 50</span></p>',
+        printf('<tr><th scope="row"><label for="blocksign-esign-documents">Additional required PDFs</label></th><td><textarea id="blocksign-esign-documents" class="large-text code" name="blocksign_esign_documents" rows="5" aria-describedby="blocksign-documents-help">%s</textarea><p class="description" id="blocksign-documents-help">One private PDF per line, for example: mandate.pdf | EES | 1 | 50 | 50</p></td></tr>',
             esc_textarea(get_option('blocksign_esign_documents', '')));
-        printf('<p><label for="blocksign-category-documents">Additional PDFs by product category</label><br><textarea id="blocksign-category-documents" name="blocksign_esign_category_documents" rows="5" cols="70">%s</textarea><br>Example: 21 | mandate.pdf | EES | 1 | 50 | 50</p>',
+        printf('<tr><th scope="row"><label for="blocksign-category-documents">Additional PDFs by product category</label></th><td><textarea id="blocksign-category-documents" class="large-text code" name="blocksign_esign_category_documents" rows="5" aria-describedby="blocksign-category-documents-help">%s</textarea><p class="description" id="blocksign-category-documents-help">Example: 21 | mandate.pdf | EES | 1 | 50 | 50</p></td></tr>',
             esc_textarea(get_option('blocksign_esign_category_documents', '')));
+        echo '</tbody></table>';
         submit_button();
         echo '</form>';
         signature_test_form();

@@ -2,7 +2,7 @@
 Tags: woocommerce, electronic signature, digital downloads, document workflow
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.18.0
+Stable tag: 0.18.1
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -48,6 +48,9 @@ They use the invitation sent by BlockSign. The shop checks the status and applie
 Under Settings > BlockSign eSign, upload a sample PDF up to 10 MiB and enter an agreed test recipient. Choose EES, FES or QES, the page number and X/Y coordinates. BlockSign sends the invitation using your saved key. A test may incur BlockSign charges. Check the latest test on the settings page and download the signed PDF after completion to confirm the placement.
 
 == Changelog ==
+
+= 0.18.1 =
+* Aligned labels, fields and help text in the WordPress settings layout.
 
 = 0.18.0 =
 * Added account and API-key guidance in the BlockSign settings.
