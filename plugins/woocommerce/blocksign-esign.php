@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.18.1
+ * Version: 0.18.2
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later
@@ -253,16 +253,23 @@ add_action('woocommerce_product_options_general_product_data', static function (
     if (!$product_object instanceof WC_Product) {
         return;
     }
+    $scopeLabel = 'Protected products';
+    if (current_user_can('manage_options')) {
+        $scopeLabel = sprintf('<a href="%s">Protected products</a>', esc_url(admin_url('options-general.php?page=blocksign-esign#blocksign-scope')));
+    }
+
     // Distinguish an unchecked field from an update made outside the full product editor.
     foreach ([
-        PRODUCT_FLAG => ['Require BlockSign eSign', 'Applies when BlockSign is configured to use marked virtual products.'],
-        SHIPPING_FLAG => ['Require BlockSign before shipping', 'Holds the entire order in WooCommerce for this physical product.'],
+        PRODUCT_FLAG => ['Require BlockSign eSign', 'Use for a simple virtual product with Downloadable unchecked. This checkbox applies when <strong>Products marked on their edit screen</strong> is selected under ' . $scopeLabel . ' in the BlockSign settings.'],
+        SHIPPING_FLAG => ['Require BlockSign before shipping', 'Use for a simple product with Virtual and Downloadable unchecked. WooCommerce holds the whole order for shipping until all required documents are confirmed.'],
     ] as $key => [$label, $description]) {
+        $helpId = $key . '_help';
         printf('<input type="hidden" name="%s" value="no">', esc_attr($key));
         woocommerce_wp_checkbox([
             'id' => $key,
             'label' => $label,
-            'description' => $description,
+            'description' => '<span id="' . esc_attr($helpId) . '">' . $description . '</span>',
+            'custom_attributes' => ['aria-describedby' => $helpId],
             'value' => $product_object->get_meta($key) === 'yes' ? 'yes' : 'no',
             'wrapper_class' => 'show_if_simple',
         ]);
@@ -271,19 +278,25 @@ add_action('woocommerce_product_options_general_product_data', static function (
         'id' => ACCESS_PAGE,
         'label' => 'BlockSign private access page ID',
         'type' => 'number',
-        'custom_attributes' => ['min' => 0, 'step' => 1],
+        'custom_attributes' => ['min' => 0, 'step' => 1, 'aria-describedby' => ACCESS_PAGE . '_help'],
         'value' => $product_object->get_meta(ACCESS_PAGE),
-        'description' => 'For a simple virtual access product, enter a private WordPress page ID. Leave blank to disable.',
+        'description' => '<span id="' . ACCESS_PAGE . '_help">For a simple virtual product with Downloadable unchecked. Open a WordPress page set to Private with no password and copy the number after <code>post=</code> in its edit URL. Eligible buyers get the link in My Account. Leave blank to disable page access.</span>',
         'wrapper_class' => 'show_if_simple',
     ]);
     foreach (ProductFiles::DEFAULTS as $kind => $default) {
         $key = '_blocksign_esign_' . $kind . '_file';
+        $helpId = $key . '_help';
+        $purpose = $kind === 'agreement'
+            ? 'The first PDF sent for confirmation.'
+            : 'The PDF buyers receive after confirmation and any required payment.';
         woocommerce_wp_text_input([
             'id' => $key,
             'label' => $kind === 'agreement' ? 'BlockSign primary agreement PDF' : 'BlockSign protected download PDF',
             'placeholder' => $default,
             'value' => $product_object->get_meta($key),
-            'description' => 'Private PDF filename. Leave blank to use the default.',
+            'description' => sprintf('<span id="%s">%s Enter the filename from the private BlockSign PDF directory. Leave blank to use <code>%s</code>.</span>',
+                esc_attr($helpId), esc_html($purpose), esc_html($default)),
+            'custom_attributes' => ['aria-describedby' => $helpId],
             'wrapper_class' => 'show_if_simple',
         ]);
     }
