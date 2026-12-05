@@ -1,0 +1,29 @@
+name: Prepare marketplace submission files
+on:
+  push:
+    branches:
+      - codex/marketplace-packs-2026-12-05
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/blocksign-submissions"
+          mkdir -p "$output/release"
+          cp scripts/marketplace-packs/*.py "$output/"
+          gh release download v2026.12.02.1 --pattern '*.zip' --dir "$output/release"
+          python3 "$output/build_packs.py"
+          target=prep-marketplaces-2026.12.05
+          test "$(gh release view "$target" --json isDraft --jq .isDraft)" = true
+          gh release upload "$target" "$output/delivery/"* --clobber
+          test "$(gh release view "$target" --json assets --jq '.assets | length')" -eq 17
+          test "$(gh release view "$target" --json isDraft --jq .isDraft)" = true
