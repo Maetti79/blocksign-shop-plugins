@@ -580,6 +580,30 @@ check($order->state['downloads'][7]['file'] === 'custom-download.pdf' && $order-
     'custom download was not pinned at checkout');
 echo "PASS WooCommerce product-specific PDFs\n";
 
+$libraryFile = 'blocksign-doc-123e4567-e89b-42d3-a456-426614174000.pdf';
+$libraryPath = BLOCKSIGN_ESIGN_FILES . '/' . $libraryFile;
+file_put_contents($libraryPath, '%PDF library agreement');
+$libraryEntry = new WP_Post();
+$libraryEntry->post_type = \BlockSign\WooCommerce\DOCUMENT_TYPE;
+$placement = ['signature_level' => 'fes', 'page' => 2, 'x' => 24.5, 'y' => 64.5];
+$libraryEntry->post_content = json_encode(['file' => $libraryFile, 'placement' => $placement], JSON_THROW_ON_ERROR);
+$pages[72] = $libraryEntry;
+$_POST[\BlockSign\WooCommerce\DOCUMENT_META] = '72';
+$hooks['woocommerce_admin_process_product_object']($product);
+$order = new WC_Order([]);
+$hooks['woocommerce_checkout_create_order']($order);
+check($order->state['documents'][0]['file'] === $libraryFile && $order->state['documents'][0]['placement'] === $placement,
+    'the selected library PDF and its placement must take precedence');
+$placement['x'] = 35.5;
+$libraryEntry->post_content = json_encode(['file' => $libraryFile, 'placement' => $placement], JSON_THROW_ON_ERROR);
+$hooks['woocommerce_checkout_create_order']($order);
+check($order->state['documents'][0]['placement']['x'] === 24.5, 'the saved order placement changed when the library entry was edited');
+$_POST[\BlockSign\WooCommerce\DOCUMENT_META] = '';
+$hooks['woocommerce_admin_process_product_object']($product);
+unset($_POST[\BlockSign\WooCommerce\DOCUMENT_META], $pages[72]);
+unlink($libraryPath);
+echo "PASS WooCommerce library PDF assignment and order placement snapshot\n";
+
 $configured_scope = ['mode' => 'all', 'category_id' => 0];
 $order = new WC_Order([]);
 $order->items = [new WC_Order_Item(7), new WC_Order_Item(8, false), new WC_Order_Item(9)];

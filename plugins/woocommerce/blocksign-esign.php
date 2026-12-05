@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.18.2
+ * Version: 0.19.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later
@@ -51,6 +51,7 @@ require_once __DIR__ . '/core/EvidenceArchive.php';
 require_once __DIR__ . '/core/ShopConfiguration.php';
 require_once __DIR__ . '/core/DocumentSchedule.php';
 require_once __DIR__ . '/admin-signature-test.php';
+require_once __DIR__ . '/admin-document-library.php';
 
 const META = '_blocksign_esign';
 const JOB = 'blocksign_esign_check';
@@ -196,7 +197,7 @@ add_action('admin_menu', static function (): void {
     add_options_page('BlockSign eSign', 'BlockSign eSign', 'manage_options', 'blocksign-esign', static function (): void {
         echo '<div class="wrap"><h1>BlockSign eSign</h1>';
         settings_errors();
-        echo '<p>Connect your shop to BlockSign, choose which orders require a confirmation and <a href="#blocksign-test-title">test a signature position</a> before using it in checkout.</p>';
+        echo '<p>Connect your shop to BlockSign, choose which orders require a confirmation, <a href="#blocksign-library-title">upload agreements</a> and <a href="#blocksign-test-title">test a signature position</a>.</p>';
         echo '<form action="options.php" method="post">';
         echo '<h2>BlockSign connection</h2>';
         printf('<p>Sign in to your <a href="%s">BlockSign account</a> and create an API key for eSign. Paste it below and save your changes. The test form uses the saved or server-managed key. <a href="%s">BlockSign API documentation</a></p>',
@@ -243,6 +244,7 @@ add_action('admin_menu', static function (): void {
         echo '</tbody></table>';
         submit_button();
         echo '</form>';
+        document_library_form();
         signature_test_form();
         echo '</div>';
     });
@@ -283,11 +285,30 @@ add_action('woocommerce_product_options_general_product_data', static function (
         'description' => '<span id="' . ACCESS_PAGE . '_help">For a simple virtual product with Downloadable unchecked. Open a WordPress page set to Private with no password and copy the number after <code>post=</code> in its edit URL. Eligible buyers get the link in My Account. Leave blank to disable page access.</span>',
         'wrapper_class' => 'show_if_simple',
     ]);
+    $documentOptions = ['' => 'Use the agreement filename below'];
+    foreach (library_documents() as $document) {
+        $documentOptions[$document->ID] = $document->post_title;
+    }
+    $documentId = (string) $product_object->get_meta(DOCUMENT_META);
+    if ($documentId !== '' && !isset($documentOptions[$documentId])) {
+        $documentOptions[$documentId] = 'Saved document is unavailable';
+    }
+    $libraryLabel = current_user_can('manage_options')
+        ? '<a href="' . esc_url(library_url()) . '">BlockSign document library</a>'
+        : 'BlockSign document library';
+    woocommerce_wp_select([
+        'id' => DOCUMENT_META,
+        'label' => 'BlockSign document',
+        'value' => $documentId,
+        'options' => $documentOptions,
+        'description' => 'Choose an agreement from the ' . $libraryLabel . '. It becomes the first required PDF and uses its own signature position.',
+        'wrapper_class' => 'show_if_simple',
+    ]);
     foreach (ProductFiles::DEFAULTS as $kind => $default) {
         $key = '_blocksign_esign_' . $kind . '_file';
         $helpId = $key . '_help';
         $purpose = $kind === 'agreement'
-            ? 'The first PDF sent for confirmation.'
+            ? 'Used when the BlockSign document above is set to the agreement filename.'
             : 'The PDF buyers receive after confirmation and any required payment.';
         woocommerce_wp_text_input([
             'id' => $key,
@@ -309,6 +330,18 @@ add_action('woocommerce_admin_process_product_object', static function (WC_Produ
             $product->update_meta_data($key, 'yes');
         } elseif ($value === 'no') {
             $product->delete_meta_data($key);
+        }
+    }
+    $document = $_POST[DOCUMENT_META] ?? null;
+    if (is_string($document)) {
+        $document = wp_unslash($document);
+        $id = filter_var($document, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($document === '') {
+            $product->delete_meta_data(DOCUMENT_META);
+        } elseif ($id !== false && library_document_data(get_post($id)) !== null) {
+            $product->update_meta_data(DOCUMENT_META, $id);
+        } else {
+            \WC_Admin_Meta_Boxes::add_error('Choose a document from the BlockSign document library.');
         }
     }
     $page = $_POST[ACCESS_PAGE] ?? null;
@@ -344,11 +377,16 @@ function private_access_page(int $id): ?\WP_Post
         ? $page : null;
 }
 
-function asset(string $name): string
+function private_pdf_directory(): ?string
 {
     $path = defined('BLOCKSIGN_ESIGN_FILES') ? (string) BLOCKSIGN_ESIGN_FILES
         : (string) (get_option('blocksign_esign_connection', [])['directory'] ?? '');
-    $directory = ShopConfiguration::privateDirectory($path, [ABSPATH, $_SERVER['DOCUMENT_ROOT'] ?? '']);
+    return ShopConfiguration::privateDirectory($path, [ABSPATH, $_SERVER['DOCUMENT_ROOT'] ?? '']);
+}
+
+function asset(string $name): string
+{
+    $directory = private_pdf_directory();
     $file = $directory !== null ? realpath($directory . '/' . $name) : false;
     if (!$file || dirname($file) !== $directory || !is_file($file) || !is_readable($file)) {
         throw new RuntimeException('BlockSign private file unavailable.');
@@ -461,12 +499,20 @@ function snapshot(WC_Order $order, bool $preview = false): void
     }
     foreach ($products as $id => $product) {
         $categories = $categoryDocuments || isset($rules['category']) ? $product->get_category_ids() : [];
+        $document = null;
+        $documentId = (string) $product->get_meta(DOCUMENT_META);
+        if ($documentId !== '') {
+            $document = library_document_data(get_post((int) $documentId));
+            if ($document === null) {
+                throw new RuntimeException('A required BlockSign document is unavailable. Contact the shop.');
+            }
+        }
         $products[$id] = ProductFiles::snapshot(
             [
-                'agreement' => $product->get_meta('_blocksign_esign_agreement_file'),
+                'agreement' => $document['file'] ?? $product->get_meta('_blocksign_esign_agreement_file'),
                 'download' => $product->get_meta('_blocksign_esign_download_file'),
             ],
-            $placement,
+            $document['placement'] ?? $placement,
             CategoryDocuments::forProduct($additional, $categoryDocuments, $categories),
             asset(...),
             !isset($shipping[$id]) && !isset($access[$id])

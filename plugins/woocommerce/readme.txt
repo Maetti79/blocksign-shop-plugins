@@ -2,7 +2,7 @@
 Tags: woocommerce, electronic signature, digital downloads, document workflow
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.18.2
+Stable tag: 0.19.0
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,6 +35,10 @@ A BlockSign account and API key are required. The BlockSign service may charge f
 
 == Frequently Asked Questions ==
 
+= How do I assign an uploaded agreement to a product? =
+
+In Settings > BlockSign eSign, open Document library. Upload a PDF up to 10 MiB to the configured writable private directory and save its signature level, page and X/Y position. In Product data > General, select it under BlockSign document. It becomes the product's first required PDF. The product still needs a BlockSign protection rule. Placement edits apply to new orders.
+
 = Can I use the plugin for a zero-price product? =
 
 Yes. A free order can release protected content once all documents required by its configured rule are confirmed.
@@ -48,6 +52,10 @@ They use the invitation sent by BlockSign. The shop checks the status and applie
 Under Settings > BlockSign eSign, upload a sample PDF up to 10 MiB and enter an agreed test recipient. Choose EES, FES or QES, the page number and X/Y coordinates. BlockSign sends the invitation using your saved key. A test may incur BlockSign charges. Check the latest test on the settings page and download the signed PDF after completion to confirm the placement.
 
 == Changelog ==
+
+= 0.19.0 =
+* Added private agreement PDF uploads and per-document signature settings.
+* Added a document library dropdown to the WooCommerce product editor.
 
 = 0.18.2 =
 * Added product editor help for signature rules, private access pages and PDF filenames.

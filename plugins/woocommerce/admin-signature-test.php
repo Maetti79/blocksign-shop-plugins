@@ -13,7 +13,7 @@ use Throwable;
 defined('ABSPATH') || exit;
 
 const SIGNATURE_TEST_ACTION = 'blocksign_esign_signature_test';
-const SIGNATURE_TEST_LIMIT = 10 * 1024 * 1024;
+const PDF_UPLOAD_LIMIT = 10 * 1024 * 1024;
 const SIGNATURE_TEST_TTL = 86400;
 
 add_action('admin_post_' . SIGNATURE_TEST_ACTION, __NAMESPACE__ . '\handle_signature_test');
@@ -108,8 +108,8 @@ function handle_signature_test(): void
     if (!current_user_can('manage_options')) {
         wp_die('You do not have permission to manage BlockSign tests.', '', ['response' => 403]);
     }
-    $operation = test_post_field('operation');
-    $test = test_post_field('test');
+    $operation = admin_post_field('operation');
+    $test = admin_post_field('test');
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($operation, ['start', 'continue', 'download'], true)
         || !wp_is_uuid($test, 4)) {
         wp_die('Invalid BlockSign test request.', '', ['response' => 400]);
@@ -172,18 +172,18 @@ function start_signature_test(string $key, int $user, string $test): void
     if (api_key() === '') {
         throw new InvalidArgumentException('Save a BlockSign API key before starting the test.');
     }
-    $email = trim(test_post_field('test_email'));
+    $email = trim(admin_post_field('test_email'));
     if (strlen($email) > 254 || !is_email($email)) {
         throw new InvalidArgumentException('Enter a valid recipient email address.');
     }
     $placement = SignatureSettings::validate([
-        'signature_level' => test_post_field('test_level'), 'page' => test_post_field('test_page'),
-        'x' => test_post_field('test_x'), 'y' => test_post_field('test_y'),
+        'signature_level' => admin_post_field('test_level'), 'page' => admin_post_field('test_page'),
+        'x' => admin_post_field('test_x'), 'y' => admin_post_field('test_y'),
     ]);
     if ($placement['signature_level'] === SignatureSettings::DELIVERY_PROOF) {
         throw new InvalidArgumentException('Choose EES, FES or QES to test a signature position.');
     }
-    $pdf = signature_test_pdf($_FILES['test_pdf'] ?? null);
+    $pdf = read_uploaded_pdf($_FILES['test_pdf'] ?? null);
     if (!set_transient(SIGNATURE_TEST_ACTION . '_used_' . $user . '_' . $test, true, SIGNATURE_TEST_TTL)) {
         throw new RuntimeException('Unable to reserve the test request.');
     }
@@ -194,20 +194,20 @@ function start_signature_test(string $key, int $user, string $test): void
     advance_signature_test($key, $state, $pdf);
 }
 
-function test_post_field(string $key): string
+function admin_post_field(string $key): string
 {
     return is_string($_POST[$key] ?? null) ? wp_unslash($_POST[$key]) : '';
 }
 
-function signature_test_pdf(mixed $file): string
+function read_uploaded_pdf(mixed $file): string
 {
     if (!is_array($file) || ($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
         || !is_uploaded_file($file['tmp_name']) || !is_string($file['name'] ?? null)
         || strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'pdf') {
         throw new InvalidArgumentException('Choose a PDF file to upload. If the upload failed, check the server’s upload limit.');
     }
-    $pdf = file_get_contents($file['tmp_name'], false, null, 0, SIGNATURE_TEST_LIMIT + 1);
-    if (!is_string($pdf) || strlen($pdf) > SIGNATURE_TEST_LIMIT || !str_starts_with($pdf, '%PDF-')
+    $pdf = file_get_contents($file['tmp_name'], false, null, 0, PDF_UPLOAD_LIMIT + 1);
+    if (!is_string($pdf) || strlen($pdf) > PDF_UPLOAD_LIMIT || !str_starts_with($pdf, '%PDF-')
         || !preg_match('/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/D', substr($pdf, -1024))) {
         throw new InvalidArgumentException('Upload a complete PDF of at most 10 MiB.');
     }

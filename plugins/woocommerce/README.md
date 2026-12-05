@@ -38,9 +38,11 @@ Die Modulkonfiguration gilt für alle erfassten Produkte. Das erste Pflichtdokum
 
 ## Eigene PDFs je Produkt
 
-Trage im Produkteditor bei **BlockSign primary agreement PDF** und **BlockSign protected download PDF** die jeweiligen Dateinamen ein. Die Dateien müssen im privaten BlockSign-Verzeichnis liegen. Leere Felder verwenden `agreement.pdf` und `download.pdf`. Die Signaturposition des ersten Dokuments und zusätzliche Pflichtdokumente stammen aus der Modulkonfiguration.
+Lade unter **Einstellungen → BlockSign eSign → Document library** ein Vertrags-PDF bis 10 MiB hoch und speichere Signaturstufe, Seite und X/Y-Position. WordPress benötigt Schreibzugriff auf das konfigurierte private PDF-Verzeichnis. Wähle das Dokument im Produkteditor unter **Produktdaten → Allgemein → BlockSign document**. Die Auswahl legt das erste Pflichtdokument samt Position fest. Aktiviere den Schutz des Produkts über die passende Produktregel.
 
-Neue Bestellungen speichern die Dateinamen und Dateihashes. Lass die zugehörigen Dateien für bestehende Bestellungen unverändert verfügbar. Für einen neuen Inhalt verwende einen neuen Dateinamen.
+Mit **Use the agreement filename below** gilt weiterhin das Dateifeld **BlockSign primary agreement PDF** mit der globalen Signaturposition. Bei **BlockSign protected download PDF** legst du das freizugebende PDF fest. Die Dateien müssen im privaten BlockSign-Verzeichnis liegen. Leere Felder verwenden `agreement.pdf` und `download.pdf`.
+
+Bestellungen speichern Dateinamen, Dateihashes und Signaturpositionen. Änderungen an der Bibliothek oder Produktzuordnung gelten für neue Bestellungen. Lass die zugehörigen Dateien für bestehende Bestellungen unverändert verfügbar. Lade für geänderte Inhalte ein neues Dokument hoch.
 
 ## Signaturniveau und Position
 
