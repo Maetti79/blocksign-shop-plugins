@@ -7,7 +7,7 @@
 1. Baue die Plugin-ZIP mit `scripts/build-woocommerce.sh`. Lade `build/blocksign-esign-woocommerce.zip` unter **Plugins → Installieren → Plugin hochladen** hoch und aktiviere das Plugin.
 2. Lege ein einfaches **virtuelles** Produkt mit gewünschtem Preis an. WooCommerces Standard-Downloadfunktion bleibt für dieses Produkt ausgeschaltet.
 3. Kopiere die Erklärung als `agreement.pdf` und das Exposé als `download.pdf` in ein Verzeichnis außerhalb des Webroots, das der PHP-Prozess lesen kann und das der Webserver auch über Aliase nicht veröffentlicht. Die Erklärung braucht Platz für das Signaturfeld an der im nächsten Schritt konfigurierten Position.
-4. Hinterlege unter **Einstellungen → BlockSign eSign** den API-Key und den absoluten Pfad zum privaten PDF-Verzeichnis. Wenn du die Werte in `wp-config.php` als `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_ESIGN_FILES` aus der Serverkonfiguration bereitstellst, haben diese Werte Vorrang.
+4. Melde dich bei [BlockSign](https://blocksign.io/login) an und erstelle einen API-Key für eSign. Hinterlege unter **Einstellungen → BlockSign eSign** den Schlüssel und den absoluten Pfad zum privaten PDF-Verzeichnis. Wenn du die Werte in `wp-config.php` als `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_ESIGN_FILES` aus der Serverkonfiguration bereitstellst, haben diese Werte Vorrang.
 5. Wähle unter **Einstellungen → BlockSign eSign** den Produktbereich sowie Signaturniveau, Seite und Position. Für die Signaturanfrage ist eine gültige E-Mail-Adresse erforderlich.
 
 Ein im Backend gespeicherter API-Key liegt in der Shop-Datenbank. Das Kennwortfeld erscheint bei jedem Öffnen leer. Um den gespeicherten Key zu löschen, aktiviere **Remove the saved key** und speichere das Formular.
@@ -16,6 +16,14 @@ Der Job in WooCommerce Action Scheduler lädt die Erklärung hoch, bereitet die 
 
 Action Scheduler benötigt einen funktionierenden WordPress-Cron. Die Statusabfrage endet spätestens nach sieben Tagen. Wenn ein Upload oder das Anlegen einer Signaturanfrage mit unklarem Ergebnis fehlschlägt, hält der Job zur manuellen Prüfung an und hinterlegt eine Bestellnotiz. Die beiden PDF-Dateien müssen für bestehende Bestellungen unverändert verfügbar bleiben. Der Pilot prüft ihre SHA-256-Werte. Ein produktiver Wechsel von Dokumentversionen benötigt getrennte private Dateien pro Version.
 
+
+## Signaturposition mit einem Test-PDF prüfen
+
+Speichere zuerst den eSign-API-Key unter **Einstellungen → BlockSign eSign**. Unter **Test a signature position** wählst du ein PDF bis 10 MiB, gibst die E-Mail-Adresse eines Testempfängers ein und legst Signaturstufe, Seite und X/Y fest. Seite 1 ist die erste Seite. X wird vom linken, Y vom oberen Seitenrand gemessen. Der Test übernimmt zunächst die gespeicherten Werte, lässt sich aber unabhängig davon ändern.
+
+Öffne die BlockSign-Einladung, um das Feld im Signaturablauf zu prüfen. Nach dem Signieren stehen **Check test status** und der Download des signierten Test-PDFs bereit. Wenn BlockSign das Dokument noch verarbeitet, kannst du den vorbereiteten Test über **Continue test invitation** fortsetzen. Bei unklarem Versandstatus prüfe zuerst die angezeigte BlockSign-Referenz.
+
+Der Test legt keine Bestellung an. Das Upload-PDF wird nicht in die WordPress-Mediathek übernommen. BlockSign verarbeitet das Test-PDF und versendet die Einladung über dein Konto. Für den Test können Gebühren anfallen. [BlockSign-Preise](https://blocksign.io/pricing)
 
 ## Produktzuordnung
 

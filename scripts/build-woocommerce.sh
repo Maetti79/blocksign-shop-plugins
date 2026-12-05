@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 mkdir -p "$staging/blocksign-esign/core" build
-cp plugins/woocommerce/blocksign-esign.php LICENSE "$staging/blocksign-esign/"
+cp plugins/woocommerce/{blocksign-esign.php,admin-signature-test.php,readme.txt} LICENSE "$staging/blocksign-esign/"
 cp packages/php/src/*.php "$staging/blocksign-esign/core/"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +

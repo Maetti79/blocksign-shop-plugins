@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.17.0
+ * Version: 0.18.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later
@@ -50,6 +50,7 @@ require_once __DIR__ . '/core/CategoryDocuments.php';
 require_once __DIR__ . '/core/EvidenceArchive.php';
 require_once __DIR__ . '/core/ShopConfiguration.php';
 require_once __DIR__ . '/core/DocumentSchedule.php';
+require_once __DIR__ . '/admin-signature-test.php';
 
 const META = '_blocksign_esign';
 const JOB = 'blocksign_esign_check';
@@ -195,7 +196,11 @@ add_action('admin_menu', static function (): void {
     add_options_page('BlockSign eSign', 'BlockSign eSign', 'manage_options', 'blocksign-esign', static function (): void {
         echo '<div class="wrap"><h1>BlockSign eSign</h1>';
         settings_errors();
+        echo '<p>Connect your shop to BlockSign, choose which orders require a confirmation and <a href="#blocksign-test-title">test a signature position</a> before using it in checkout.</p>';
         echo '<form action="options.php" method="post">';
+        echo '<h2>BlockSign connection</h2>';
+        printf('<p>Sign in to your <a href="%s">BlockSign account</a> and create an API key for eSign. Paste it below and save your changes. The test form uses the saved or server-managed key. <a href="%s">BlockSign API documentation</a></p>',
+            esc_url('https://blocksign.io/login'), esc_url('https://blocksign.io/api/docs'));
         settings_fields('blocksign_esign');
         $connection = (array) get_option('blocksign_esign_connection', []);
         printf('<p><label for="blocksign-key">BlockSign API key</label> <input id="blocksign-key" type="password" name="blocksign_esign_connection[key]" autocomplete="new-password"> %s</p>',
@@ -203,6 +208,7 @@ add_action('admin_menu', static function (): void {
         echo '<p><label><input type="checkbox" name="blocksign_esign_connection[remove_key]" value="1"> Remove the saved key</label></p>';
         printf('<p><label for="blocksign-pdf-directory">Private PDF directory</label> <input id="blocksign-pdf-directory" name="blocksign_esign_connection[directory]" value="%s"> %s</p>',
             esc_attr($connection['directory'] ?? ''), esc_html(defined('BLOCKSIGN_ESIGN_FILES') ? 'Server-managed directory takes precedence.' : 'Absolute path outside the web root.'));
+        echo '<h2>Order and document settings</h2>';
         $scope = product_scope();
         echo '<p><label for="blocksign-scope">Protected products</label> <select id="blocksign-scope" name="blocksign_esign_scope[mode]">';
         foreach (['product' => 'Single product', 'category' => 'Product category', 'flagged' => 'Products marked on their edit screen', 'all' => 'All eligible virtual products'] as $value => $label) {
@@ -230,7 +236,9 @@ add_action('admin_menu', static function (): void {
         printf('<p><label for="blocksign-category-documents">Additional PDFs by product category</label><br><textarea id="blocksign-category-documents" name="blocksign_esign_category_documents" rows="5" cols="70">%s</textarea><br>Example: 21 | mandate.pdf | EES | 1 | 50 | 50</p>',
             esc_textarea(get_option('blocksign_esign_category_documents', '')));
         submit_button();
-        echo '</form></div>';
+        echo '</form>';
+        signature_test_form();
+        echo '</div>';
     });
 });
 
@@ -842,10 +850,13 @@ function payment_ready(WC_Order $order, array $state): bool
     };
 }
 
-function client(): Client
+function client(?\Closure $beforeSignatureSend = null, int $timeout = 25): Client
 {
     $apiKey = api_key();
-    return new Client(static function (string $method, string $path, string $type, string $body) use ($apiKey): array|string {
+    return new Client(static function (string $method, string $path, string $type, string $body) use ($apiKey, $beforeSignatureSend, $timeout): array|string {
+        if ($beforeSignatureSend !== null && $method === 'POST' && str_ends_with($path, '/send')) {
+            $beforeSignatureSend();
+        }
         $response = wp_remote_request('https://blocksign.io' . $path, [
             'method' => $method,
             'headers' => [
@@ -854,7 +865,7 @@ function client(): Client
                 'Accept' => $type === 'application/pdf' ? $type : 'application/json',
             ],
             'body' => $body,
-            'timeout' => 25,
+            'timeout' => $timeout,
             'redirection' => 0,
             'limit_response_size' => $type === 'application/pdf' ? Client::MAX_SIGNED_PDF_BYTES + 1 : 1048576,
         ]);
