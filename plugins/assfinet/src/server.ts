@@ -47,7 +47,7 @@ function pageIndex(value: string | null): number {
 }
 
 export function createApp(config: Config, store: Store, blocksign: Transport, requestFetch = fetch) {
-  const workflow = new CrmWorkflow(store, blocksign);
+  const workflow = new CrmWorkflow(store, blocksign, { verifySendOnRetry: true });
   const remote = environments[config.environment];
   const sessions = new Map<string, Identity>();
 

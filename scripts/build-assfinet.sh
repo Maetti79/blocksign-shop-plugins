@@ -5,7 +5,7 @@ staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 root="$staging/blocksign-assfinet"
 mkdir -p "$root/plugins/assfinet" "$root/packages/typescript/src" "$root/tests" build
-cp -R plugins/assfinet/src plugins/assfinet/README.md plugins/assfinet/package.json \
+cp -R plugins/assfinet/src plugins/assfinet/README.md plugins/assfinet/config.example.env plugins/assfinet/package.json \
   plugins/assfinet/tsconfig.json "$root/plugins/assfinet/"
 cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui}.ts "$root/packages/typescript/src/"
 cp packages/typescript/package.json packages/typescript/package-lock.json packages/typescript/tsconfig.json "$root/packages/typescript/"
