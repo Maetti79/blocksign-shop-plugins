@@ -1,0 +1,15 @@
+{
+  "name": "@blocksign/nextcloud-esign",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test ../../tests/nextcloud.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "license": "GPL-3.0-or-later"
+}
