@@ -129,6 +129,13 @@ jobs:
         with:
           name: blocksign-esign-lexware-office
           path: build/blocksign-esign-lexware-office.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/qonekto/tsconfig.json
+      - run: scripts/build-record-app.sh qonekto
+      - run: unzip -q build/blocksign-esign-qonekto.zip -d build && node --test build/blocksign-qonekto/tests/qonekto.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-qonekto
+          path: build/blocksign-esign-qonekto.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test

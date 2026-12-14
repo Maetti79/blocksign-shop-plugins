@@ -64,23 +64,23 @@ Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit P
 
 ## CRM-Integrationen
 
-| Funktion | onOffice enterprise | assfinet Cloud | Propstack | Pipedrive |
-| --- | --- | --- | --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
-| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung | Ja · separate Web-App mit Teamzugang | Ja · Team-Web-App oder optionaler Menüeintrag am Deal |
-| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte | Ja · Kontakt, Immobilie oder Projekt | Ja · hochgeladene PDFs am Deal |
-| EES, FES und QES | Ja | Ja | Ja | Ja |
-| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja | Ja | Ja |
-| Elektronischer Zustellnachweis | Ja | Ja | Ja | Ja |
-| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
-| Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja |
-| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja |
-| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Offen | Ja | Ja |
-| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal |
-| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen |
-| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
-| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen | Offen | Offen |
-| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App | Entfällt · selbst gehostete Web-App | Selbst gehostete Web-App |
+| Funktion | onOffice enterprise | assfinet Cloud | Propstack | Pipedrive | AMEISE über Qonekto |
+| --- | --- | --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) | [ZIP ab Release](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-qonekto.zip) |
+| Bedienung mit CRM-Datensatzbezug | Ja · Dienst im onOffice Marketplace | Ja · separate Web-App mit assfinet-Anmeldung | Ja · separate Web-App mit Teamzugang | Ja · Team-Web-App oder optionaler Menüeintrag am Deal | Ja · Team-Web-App mit Aktensuche |
+| PDFs aus vorhandenen CRM-Datensätzen auswählen | Ja · Kontakt oder Immobilienobjekt | Ja · Kunden-, Vertrags- oder Schadenakte | Ja · Kontakt, Immobilie oder Projekt | Ja · hochgeladene PDFs am Deal | Ja · Kundenarchiv oder Vertrag |
+| EES, FES und QES | Ja | Ja | Ja | Ja | Ja |
+| PDF-Seite und X/Y-Position der Signatur festlegen | Ja | Ja | Ja | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja | Ja | Ja | Ja |
+| Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
+| Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja | Ja |
+| Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Offen | Ja | Ja | Ja |
+| Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal | Ja · intern mit optionaler Vertragszuordnung |
+| Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen | Ja · Sichtbarkeit, Zuordnung und Dateiinhalt |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschalteten Konten | Offen | Offen | Offen | Offen | Offen |
+| Marketplace-Veröffentlichung | Offen | Entfällt · selbst gehostete Web-App | Entfällt · selbst gehostete Web-App | Selbst gehostete Web-App | Selbst gehostete Web-App |
 
 Die onOffice-Integration startet am Kontakt oder Immobilienobjekt und legt das bestätigte PDF auf Wunsch im Maklerbuch ab. [onOffice einrichten](plugins/onoffice/README.md)
 
@@ -89,6 +89,8 @@ Die assfinet-App arbeitet mit Kunden-, Vertrags- und Schadenakten der assfinet C
 Die Propstack-App verarbeitet PDFs an Kontakten, Immobilien und Projekten. Bestätigte PDFs lassen sich als private Datei am Datensatz ablegen. [Propstack einrichten](plugins/propstack/README.md)
 
 Pipedrive versendet PDFs aus Deals und legt die bestätigte Fassung im selben Deal ab. Der Deal lässt sich per ID oder über einen optionalen Menüeintrag öffnen. [Pipedrive einrichten](plugins/pipedrive/README.md)
+
+Über Qonekto können Sie Kunden und Verträge in AMEISE suchen, ein PDF prüfen und zur Unterschrift oder zum Zustellnachweis versenden. Die bestätigte Fassung lässt sich intern in derselben Akte ablegen. [AMEISE über Qonekto einrichten](plugins/qonekto/README.md)
 
 ## ERP-Integrationen
 
@@ -178,7 +180,7 @@ Das [npm-Paket für Node.js und TypeScript](packages/typescript/README.md) und d
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi, Lexware Office und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`
