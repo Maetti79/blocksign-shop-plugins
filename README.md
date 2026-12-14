@@ -94,26 +94,30 @@ Search AMEISE customers and policies via Qonekto, review the original PDF and re
 
 ## ERP integrations
 
-| Feature | JTL-Wawi | Odoo 19 | Lexware Office |
-| --- | --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-lexware-office.zip) |
-| Supported editions and hosting | Yes · self-hosted web app for local ERP v2 or JTL Cloud | Yes · native addon for Odoo.sh and self-hosted Odoo | Self-hosted web app |
-| Generate or retrieve a sales order PDF | Yes · optional form UUID | Yes · quotation or order report | Retrieve quotation and order confirmation PDFs |
-| Select a sales order attachment | Yes · PDF | Yes · PDF | Sales document PDF only |
-| Simple, advanced and qualified electronic signatures | Yes | Yes | Yes |
-| Set the PDF page and X/Y signature position | Yes | Yes | Yes |
-| Electronic proof of delivery | Yes | Yes | Yes |
-| Refresh request status | Yes · manually | Yes · automatic or on request | Yes · manually |
-| Download the confirmed PDF and signature audit trail | Yes | Yes | Yes |
-| File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order | No · read-only access |
-| Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign | Passed · simulated APIs |
-| End-to-end acceptance with authorized accounts | Open | Open | Open |
+| Feature | JTL-Wawi | Odoo 19 | Lexware Office | ERPNext / Frappe |
+| --- | --- | --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-lexware-office.zip) | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Supported editions and hosting | Yes · self-hosted web app for local ERP v2 or JTL Cloud | Yes · native addon for Odoo.sh and self-hosted Odoo | Self-hosted web app | Self-hosted web app for ERPNext / Frappe REST API |
+| Generate or retrieve a sales order PDF | Yes · optional form UUID | Yes · quotation or order report | Retrieve quotation and order confirmation PDFs | Generate quotation or sales order PDF from a configured print format |
+| Select a sales order attachment | Yes · PDF | Yes · PDF | Sales document PDF only | Generated sales document PDF only |
+| Simple, advanced and qualified electronic signatures | Yes | Yes | Yes | Yes |
+| Set the PDF page and X/Y signature position | Yes | Yes | Yes | Yes |
+| Electronic proof of delivery | Yes | Yes | Yes | Yes |
+| Refresh request status | Yes · manually | Yes · automatic or on request | Yes · manually | Yes · manually |
+| Download the confirmed PDF and signature audit trail | Yes | Yes | Yes | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes | Open | Open | Yes |
+| File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order | No · read-only access | Yes · private file on the original quotation or sales order |
+| Rights and record assignment check | Yes | Yes | Yes · organization and document | Yes · Frappe user roles, DocType and document name |
+| Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign | Passed · simulated APIs | Passed · simulated APIs |
+| End-to-end acceptance with authorized accounts | Open | Open | Open | Open |
 
 JTL-Wawi works with sales orders through the local v2 API or JTL Cloud. Staff can generate an order PDF or select an existing attachment, send it through BlockSign, and file the confirmed version on the order. [Set up JTL-Wawi](plugins/jtl-wawi/README.md)
 
 Odoo staff send PDFs directly from quotations and sales orders. Odoo checks the status and files the confirmed PDF on the original record. [Set up Odoo](plugins/odoo/README.md)
 
 Staff can search Lexware Office for open quotations and order confirmations by document number, send their PDFs through BlockSign, and download the evidence. The sales document stays unchanged. [Set up Lexware Office](plugins/lexware-office/README.md)
+
+ERPNext staff search submitted quotations and sales orders, review the generated print PDF, send it through BlockSign and file the confirmed version as a private attachment on the original document. [Set up ERPNext / Frappe](plugins/erpnext/README.md)
 
 ## Document storage
 
@@ -180,7 +184,7 @@ Install the [Node.js and TypeScript package](packages/typescript/README.md) or [
 
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office, ERPNext and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`

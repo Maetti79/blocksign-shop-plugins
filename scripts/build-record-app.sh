@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 integration="${1:-}"
 case "$integration" in
-  jtl-wawi|pipedrive|lexware-office|qonekto) ;;
-  *) printf 'Usage: %s <jtl-wawi|pipedrive|lexware-office|qonekto>\n' "$0" >&2; exit 2 ;;
+  jtl-wawi|pipedrive|lexware-office|qonekto|erpnext) ;;
+  *) printf 'Usage: %s <jtl-wawi|pipedrive|lexware-office|qonekto|erpnext>\n' "$0" >&2; exit 2 ;;
 esac
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
