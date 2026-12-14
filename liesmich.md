@@ -154,6 +154,10 @@ Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der 
 - **Zahlungspflichtige Bestellung.** Im Anwendungsbereich von § 312j Abs. 3 und 4 BGB muss der Verbraucher die Zahlungspflicht ausdrücklich bestätigen. Wird eine Bestellschaltfläche verwendet, muss sie die Zahlungspflicht eindeutig benennen. [§ 312j Abs. 3 und 4 BGB](https://www.gesetze-im-internet.de/bgb/__312j.html)
 - **Elektronische Widerrufsfunktion.** Für erfasste Verbraucher-Fernabsatzverträge über eine Online-Benutzeroberfläche verlangt § 356a BGB während der Widerrufsfrist eine leicht zugängliche Widerrufsfunktion und nach Abgabe unverzüglich eine Eingangsbestätigung auf einem dauerhaften Datenträger. Der Unternehmer muss die Funktion bereitstellen. [§ 356a BGB](https://www.gesetze-im-internet.de/bgb/__356a.html)
 
+## Entwicklerpakete
+
+Das [npm-Paket für Node.js und TypeScript](packages/typescript/README.md) und die [Composer-Bibliothek für PHP](packages/php/README.md) liegen im Artefakt `blocksign-esign-sdks` unter [Check packages](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml). Lokal mit `npm --prefix packages/typescript ci` und `bash scripts/build-sdk.sh` bauen.
+
 ## Entwicklung
 
 Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi und Lexware Office. Die CRM- und ERP-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)

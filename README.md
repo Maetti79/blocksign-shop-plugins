@@ -154,6 +154,10 @@ Shops can collect confirmation before order placement, before payment, after pay
 - **Orders requiring payment.** Where section 312j(3) and (4) applies, the consumer must expressly acknowledge that the order obliges them to pay. If the order is placed with a button, its label must state the payment obligation unambiguously. [BGB, section 312j(3) and (4)](https://www.gesetze-im-internet.de/bgb/__312j.html)
 - **Online withdrawal function.** For covered consumer distance contracts concluded through an online interface, section 356a requires the trader to provide an easily accessible withdrawal function during the withdrawal period and promptly confirm receipt of a submitted withdrawal on a durable medium. [BGB, section 356a](https://www.gesetze-im-internet.de/bgb/__356a.html)
 
+## Developer packages
+
+Install the [Node.js and TypeScript package](packages/typescript/README.md) or [PHP Composer library](packages/php/README.md) from the `blocksign-esign-sdks` artifact in [Check packages](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml). Build locally with `npm --prefix packages/typescript ci` and `bash scripts/build-sdk.sh`.
+
 ## Development
 
 The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi and Lexware Office. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
