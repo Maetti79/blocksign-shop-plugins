@@ -112,6 +112,23 @@ In Odoo versendet das Team PDFs direkt aus Angeboten und Verkaufsaufträgen. Odo
 
 In Lexware Office sucht das Team offene Angebote und Auftragsbestätigungen nach Belegnummer. Die App versendet das jeweilige PDF über BlockSign und stellt die Nachweise zum Download bereit. Der Beleg bleibt unverändert. [Lexware Office einrichten](plugins/lexware-office/README.md)
 
+## Dokumentablage
+
+| Funktion | Nextcloud WebDAV |
+| --- | --- |
+| Paket | [Artefakt des jeweiligen Prüflaufs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDFs in einem fest konfigurierten persönlichen Nextcloud-Ordner |
+| Anmeldung | Eigener Benutzername und widerrufbares App-Passwort |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status und Nachweise herunterladen | Ja |
+| Bestätigtes PDF und Signatur-Audit-Trail ablegen | Ja · ausdrückliche Rückablage in einen konfigurierten Unterordner |
+| Änderungen an Quelldateien | Keine |
+| Automatisierte Funktionstests | Bestanden · simuliertes WebDAV und BlockSign |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei. Nachweise werden ausschließlich neu angelegt und anschließend per SHA-256 geprüft. Vorhandene Inhalte werden nicht überschrieben. [Nextcloud WebDAV einrichten](plugins/nextcloud/README.md)
+
 ## Automatisierung und MCP
 
 | Funktion | n8n | Node-RED | OpenAI MCP |
@@ -160,7 +177,7 @@ Das [npm-Paket für Node.js und TypeScript](packages/typescript/README.md) und d
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi und Lexware Office. Die CRM- und ERP-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi, Lexware Office und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`

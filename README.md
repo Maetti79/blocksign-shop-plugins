@@ -112,6 +112,23 @@ Odoo staff send PDFs directly from quotations and sales orders. Odoo checks the 
 
 Staff can search Lexware Office for open quotations and order confirmations by document number, send their PDFs through BlockSign, and download the evidence. The sales document stays unchanged. [Set up Lexware Office](plugins/lexware-office/README.md)
 
+## Document storage
+
+| Feature | Nextcloud WebDAV |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDFs in one configured personal Nextcloud folder |
+| Authentication | Dedicated username and revocable app password |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status and evidence download | Yes |
+| File confirmed PDF and signature audit trail | Yes · explicit write-back to a configured subfolder |
+| Source-file changes | None |
+| Automated functional tests | Passed · simulated WebDAV and BlockSign |
+| End-to-end acceptance with an authorized account | Open |
+
+The Nextcloud app verifies the selected file's WebDAV ETag before sending it. Evidence is written with create-only semantics and verified by SHA-256, so existing content is never overwritten. [Set up Nextcloud WebDAV](plugins/nextcloud/README.md)
+
 ## Automation and MCP
 
 | Feature | n8n | Node-RED | OpenAI MCP |
@@ -160,7 +177,7 @@ Install the [Node.js and TypeScript package](packages/typescript/README.md) or [
 
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi and Lexware Office. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi, Lexware Office and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`
