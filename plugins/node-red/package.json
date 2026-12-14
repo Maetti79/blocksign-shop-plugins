@@ -1,0 +1,27 @@
+{
+  "name": "@blocksign/node-red-esign",
+  "version": "0.1.0",
+  "description": "BlockSign eSign nodes for signatures, delivery proofs, status checks and evidence downloads",
+  "license": "GPL-3.0-or-later",
+  "main": "nodes/blocksign.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "pack:check": "npm pack --dry-run"
+  },
+  "files": [
+    "lib/",
+    "nodes/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "node-red": {
+    "version": ">=4.0.0",
+    "nodes": {
+      "blocksign-esign": "nodes/blocksign.js"
+    }
+  }
+}

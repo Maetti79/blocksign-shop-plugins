@@ -102,6 +102,13 @@ jobs:
         with:
           name: blocksign-esign-lexware-office
           path: build/blocksign-esign-lexware-office.zip
+      - run: npm --prefix plugins/node-red test
+      - run: scripts/build-node-red.sh
+      - run: unzip -q build/blocksign-esign-node-red.zip -d build && (cd build/blocksign-node-red && npm pack --dry-run)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-node-red
+          path: build/blocksign-esign-node-red.zip
       - run: scripts/build-n8n.sh
       - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,76 @@
+[
+  {
+    "id": "blocksign-example-tab",
+    "type": "tab",
+    "label": "BlockSign eSign example",
+    "disabled": true,
+    "info": "Enable only after configuring the file path, recipient and BlockSign credential."
+  },
+  {
+    "id": "blocksign-account",
+    "type": "blocksign-config",
+    "name": "BlockSign",
+    "contextStore": ""
+  },
+  {
+    "id": "read-contract",
+    "type": "file in",
+    "z": "blocksign-example-tab",
+    "name": "Read agreement PDF",
+    "filename": "/data/agreement.pdf",
+    "filenameType": "str",
+    "format": "",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "none",
+    "allProps": false,
+    "x": 140,
+    "y": 100,
+    "wires": [["set-blocksign-input"]]
+  },
+  {
+    "id": "set-blocksign-input",
+    "type": "function",
+    "z": "blocksign-example-tab",
+    "name": "Recipient and stable key",
+    "func": "msg.blocksign = { idempotencyKey: 'contract-DEMO-0001', email: 'recipient@example.org', level: 'aes', reference: 'DEMO-0001' };\nreturn msg;",
+    "outputs": 1,
+    "x": 370,
+    "y": 100,
+    "wires": [["blocksign-upload"]]
+  },
+  {
+    "id": "blocksign-upload",
+    "type": "blocksign-upload",
+    "z": "blocksign-example-tab",
+    "name": "Upload PDF",
+    "account": "blocksign-account",
+    "email": "",
+    "level": "aes",
+    "page": 1,
+    "x": 50,
+    "y": 50,
+    "wires": [["blocksign-invite"]]
+  },
+  {
+    "id": "blocksign-invite",
+    "type": "blocksign-invite",
+    "z": "blocksign-example-tab",
+    "name": "Send invitation",
+    "account": "blocksign-account",
+    "wires": [["blocksign-debug"]]
+  },
+  {
+    "id": "blocksign-debug",
+    "type": "debug",
+    "z": "blocksign-example-tab",
+    "name": "Persist state / schedule status",
+    "active": true,
+    "tosidebar": true,
+    "complete": "blocksign",
+    "targetType": "msg",
+    "x": 870,
+    "y": 100,
+    "wires": []
+  }
+]

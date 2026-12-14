@@ -114,19 +114,20 @@ In Lexware Office sucht das Team offene Angebote und Auftragsbestätigungen nach
 
 ## Automatisierung und MCP
 
-| Funktion | n8n | OpenAI MCP |
-| --- | --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
-| Einrichtung | [Teilworkflows importieren](plugins/n8n/README.md) | [BlockSign-MCP-Plugin](plugins/openai-mcp/README.md) |
-| BlockSign-Anmeldung | API-Key als n8n-Credential | OAuth |
-| PDF hochladen | Ja · Datei aus einem Workflow | Ja · PDF-Anhang |
-| Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · über MCP |
-| Elektronischer Zustellnachweis | Ja | Offen · gesondert zu prüfen |
-| Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
-| Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Download-Link |
-| Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · über MCP |
-| Rückablage im Quellsystem | Über den aufrufenden Workflow | Offen |
+| Funktion | n8n | Node-RED | OpenAI MCP |
+| --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-node-red.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| Einrichtung | [Teilworkflows importieren](plugins/n8n/README.md) | [Node-Modul installieren](plugins/node-red/README.md) | [BlockSign-MCP-Plugin](plugins/openai-mcp/README.md) |
+| BlockSign-Anmeldung | API-Key als n8n-Credential | API-Key im Node-RED-Konfigurations-Credential | OAuth |
+| PDF hochladen | Ja · Datei aus einem Workflow | Ja · Buffer aus einem Flow | Ja · PDF-Anhang |
+| Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · EES, FES und QES | Ja · über MCP |
+| Elektronischer Zustellnachweis | Ja | Ja | Offen · gesondert zu prüfen |
+| Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
+| Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Buffer im Flow | Ja · Download-Link |
+| Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · JSON | Ja · über MCP |
+| Rückablage im Quellsystem | Über den aufrufenden Workflow | Über den aufrufenden Flow | Offen |
 
+Das Node-RED-Modul enthält getrennte Nodes für Upload, Einladung, Status und Nachweise. Ein stabiler Idempotenzschlüssel und persistenter Flow-Context schützen nach unklaren Antworten vor wiederholten Schreibvorgängen. [Node-RED einrichten](plugins/node-red/README.md)
 ## Anwendungsfälle und Rechtsgrundlagen
 
 Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der Zahlung oder bei einer Bestellung ohne Zahlung einholen. Welche Abläufe sich mit welchen Zahlungsarten umsetzen lassen, steht in der jeweiligen Shop-README. CRM- und ERP-Prozesse starten am jeweiligen Datensatz. Die Beispiele beziehen sich auf Deutschland und das EU-Recht.
