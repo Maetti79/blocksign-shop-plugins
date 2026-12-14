@@ -249,7 +249,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
           }
           if (action === "refresh") {
             // A refresh may still send an invitation after a temporary failure.
-            if ("detail" in records && !["status", "delivery_status"].includes(job.document.phase)
+            if ("detail" in records && !["status", "delivery_status", "verify_send"].includes(job.document.phase)
                 && currentFile?.id !== job.source.id) throw new Error("Source changed");
             await workflow.advance(job.id, user, scope);
           } else if (action === "archive" || action === "check-archive") {

@@ -100,3 +100,93 @@ test("Pipedrive opens a deal from a link action and files a verified delivery PD
   assert.match(await (await app.get(secondPath)).text(), /PDF in Pipedrive abgelegt/);
   assert.equal(writes, 1);
 });
+
+test("Pipedrive accepts hosted files and verifies the visible archive name when the storage name differs", async (t) => {
+  const files = [
+    { id: 1, deal_id: 123, name: "Proposal.pdf", file_name: "stored-1.pdf", remote_location: "s3", active_flag: true },
+    { id: 2, deal_id: 123, name: "Inactive.pdf", file_name: "stored-2.pdf", remote_location: "s3", active_flag: false },
+    { id: 3, deal_id: 123, name: "External.pdf", file_name: "stored-3.pdf", remote_location: "googledrive" },
+    { id: 4, deal_id: 123, name: "Oversize.pdf", file_name: "stored-4.pdf", file_size: 10 * 1024 * 1024 + 1 },
+  ];
+  let writes = 0;
+  let storedContent = pdf;
+  const send = async (target, options) => {
+    const { pathname } = new URL(target);
+    if (pathname === "/api/v2/deals/123") return Response.json({ success: true, data: { id: 123 } });
+    if (pathname === "/api/v1/deals/123/files") return Response.json({ success: true, data: files });
+    if (pathname === "/api/v1/files/1/download") return new Response(pdf);
+    if (pathname === "/api/v1/files/5/download") return new Response(storedContent);
+    if (pathname === "/api/v1/files" && options.method === "POST") {
+      writes++;
+      const file = options.body.get("file");
+      assert.deepEqual(Buffer.from(await file.arrayBuffer()), confirmed);
+      const data = { id: 5, deal_id: 123, name: file.name, file_name: "stored-5.pdf", remote_location: "s3" };
+      files.push(data);
+      return Response.json({ success: true, data });
+    }
+    assert.fail("Unexpected path " + pathname);
+  };
+  const app = await fixture(t, { createApp, root, config, send, level: "fes" });
+  const read = async () => (await app.get(root + "?record=123")).text();
+  const original = await read();
+  assert.ok(original.includes("Proposal.pdf"), "Use the visible Pipedrive file name");
+  assert.doesNotMatch(original, /Inactive.pdf|External.pdf|Oversize.pdf|stored-/);
+  const session = field(original, "session");
+  await app.start(session, "1");
+  const job = field(await read(), "job");
+  app.finish();
+  await app.post(session, "refresh", { job });
+  const filed = await app.post(session, "archive", { job });
+  assert.doesNotMatch(filed.headers.get("location"), /error/);
+  const uncertain = await read();
+  assert.match(uncertain, /Ablage noch nicht bestätigt/);
+  assert.doesNotMatch(uncertain, /<option value="5">/);
+  storedContent = confirmed;
+  await app.post(session, "check-archive", { job });
+  assert.match(await read(), /PDF in Pipedrive abgelegt/);
+  assert.equal(writes, 1);
+});
+
+test("Pipedrive status refresh never replays an invitation when the send response was lost", async (t) => {
+  const send = async (target) => {
+    const { pathname } = new URL(target);
+    if (pathname === "/api/v2/deals/123") return Response.json({ success: true, data: { id: 123 } });
+    if (pathname === "/api/v1/deals/123/files") return Response.json({
+      success: true, data: [{ id: 90, file_name: "Agreement.pdf", deal_id: 123 }],
+    });
+    if (pathname === "/api/v1/files/90/download") return new Response(pdf);
+    assert.fail("Unexpected path " + pathname);
+  };
+  const loseResponse = (cfg, store, transport, crm) => createApp(cfg, store, async (...args) => {
+    const result = await transport(...args);
+    if (args[1].endsWith("/send")) throw new Error("Send response lost");
+    return result;
+  }, crm);
+  const app = await fixture(t, { createApp: loseResponse, root, config, send, level: "qes" });
+  const read = async () => (await app.get(root + "?record=123")).text();
+  const session = field(await read(), "session");
+  await app.start(session, "90");
+  const pending = await read();
+  const job = field(pending, "job");
+  await app.start(session, "90");
+  await app.post(session, "refresh", { job });
+  app.finish();
+  await app.post(session, "refresh", { job });
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+  assert.match(pending, /Versand unklar/);
+  assert.match(await read(), /Unterschrift bestätigt/);
+});
+
+test("Ambiguous deal targets are rejected before contacting the CRM", async (t) => {
+  let calls = 0;
+  const send = async () => {
+    calls++;
+    return Response.json({ success: true, data: { id: 123 } });
+  };
+  const app = await fixture(t, { createApp, root, config, send, level: "aes" });
+  for (const query of ["record=123&resource=deal&selectedIds=124", "resource=deal&resource=person&selectedIds=123",
+    "record=123&selectedIds=124", "record=123&resource=person"]) {
+    assert.equal((await app.get(root + "?" + query)).status, 422);
+  }
+  assert.equal(calls, 0);
+});

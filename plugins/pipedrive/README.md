@@ -1,10 +1,14 @@
-# BlockSign eSign für Pipedrive
+# BlockSign eSign für Pipedrive · 0.1.1
 
 [Projektübersicht auf Deutsch](../../liesmich.md#crm-integrationen) · [English overview](../../README.md#crm-integrations) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip)
 
 Wähle ein PDF aus den Dateien eines Deals. Gib die E-Mail-Adresse des Empfängers ein und wähle EES, FES, QES oder Zustellnachweis. Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
 
 Klicke beim Vorgang auf **Status aktualisieren**. Nach der Bestätigung kannst du das PDF herunterladen und im selben Deal ablegen. Bei Signaturen steht der Audit-Trail als JSON zum Download bereit. Wenn der Ausgang einer Ablage unklar ist, prüft **Ablage prüfen** Dateiname und Inhalt am Deal.
+
+Bei **Versand unklar** fragt die App über **Status aktualisieren** den vorhandenen Signaturauftrag ab. Sie sendet die Einladung dabei kein zweites Mal. Bleibt die Rückmeldung aus, prüfe die angezeigte Referenz in BlockSign, bevor du eine neue Einladung erstellst.
+
+Die Auswahl verwendet den sichtbaren Dateinamen und berücksichtigt auch direkt bei Pipedrive gespeicherte PDFs mit internem S3-Speichernamen. Extern verknüpfte Dateien, etwa aus Google Drive, bleiben ausgeblendet. Die Ablage gilt erst als bestätigt, wenn Deal, Dateiname und SHA-256-Prüfsumme übereinstimmen.
 
 ## Einrichtung
 
@@ -34,6 +38,10 @@ npm --prefix plugins/pipedrive start
 ### Optionaler Menüeintrag am Deal
 
 Für eine bereits beim Pipedrive Developer Hub registrierte App lege unter **App extensions → Links** einen Eintrag **Mit BlockSign senden** für die Deal-Detailansicht an. Als Ziel-URL dient z. B. `https://esign.example.org/pipedrive`. Die App öffnet den Deal anhand von `resource=deal&selectedIds=123` und prüft unabhängig davon den Teamzugang und die Deal-ID. [Pipedrive Link Actions](https://pipedrive.readme.io/docs/app-extensions-actions)
+
+Verwende für Menüeinträge die URL ohne `record`. Die App lehnt mehrdeutige Links mit beiden Arten der Datensatzauswahl ab.
+
+## Paket testen
 
 ```sh
 node --test tests/pipedrive.mjs

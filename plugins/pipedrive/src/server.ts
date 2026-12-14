@@ -9,7 +9,7 @@ import { Pipedrive, type PipedriveConfig } from "./pipedrive.ts";
 export function createApp(config: PipedriveConfig & { origin: string; proxySecret: string }, store: Store, blocksign: ReturnType<typeof transport>, send = fetch) {
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "Pipedrive", path: "/pipedrive",
-    recordLabel: "Deal", idLabel: "Pipedrive-Deal-ID",
+    recordLabel: "Deal", idLabel: "Pipedrive-Deal-ID", verifySendOnRetry: true,
   }, store, blocksign, new Pipedrive(config, send));
 }
 
