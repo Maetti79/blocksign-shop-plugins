@@ -4,7 +4,7 @@
 
 ## Installation und Betrieb
 
-1. Erstelle die Modul-ZIP mit `scripts/build-prestashop.sh` oder lade das Artefakt aus GitHub Actions herunter. Installiere darin `blocksign-esign-prestashop.zip` über den Modulmanager eines **PrestaShop-9-Testshops**.
+1. Erstelle die Modul-ZIP mit `scripts/build-prestashop.sh` oder lade das Artefakt aus GitHub Actions herunter. Installiere darin `blocksign-esign-prestashop.zip` über den Modulmanager eines **PrestaShop-9-Testshops**. Bei Composer-verwalteten Installationen ist alternativ `composer require blocksign/prestashop-esign` vorgesehen.
 2. Lege ein einzelnes virtuelles Produkt mit gewünschtem Preis an. Hinterlege dafür weder einen PrestaShop-Download noch einen öffentlich erreichbaren Anhang. Wähle den Produktbereich in der Modulkonfiguration.
 3. Lege `agreement.pdf` und `download.pdf` in einem privaten Verzeichnis außerhalb des Webroots ab. Hinterlege als Superadmin den absoluten Verzeichnispfad und den API-Key in der Modulkonfiguration. Die beiden Werte gelten für die gesamte PrestaShop-Installation. Wähle außerdem Signaturniveau, PDF-Seite und Position.
 4. Lasse jede Minute `php /pfad/zum/shop/modules/blocksignesign/worker.php` unter dem Shop-Benutzer laufen. Das CLI-PHP benötigt cURL. Wenn du die Werte serverseitig verwaltest, haben `BLOCKSIGN_ESIGN_FILES` im Web-PHP und Worker sowie `BLOCKSIGN_ESIGN_API_KEY` im Worker Vorrang.
