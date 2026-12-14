@@ -119,6 +119,24 @@ Staff can search Lexware Office for open quotations and order confirmations by d
 
 ERPNext staff search submitted quotations and sales orders, review the generated print PDF, send it through BlockSign and file the confirmed version as a private attachment on the original document. [Set up ERPNext / Frappe](plugins/erpnext/README.md)
 
+## HR integrations
+
+| Feature | Personio |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | Safe PDF documents from an employee record, optionally limited to one category |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes |
+| File and verify the confirmed PDF in the employee record | Yes · configured document category and SHA-256 verification |
+| Rights and record assignment check | Yes · Personio custom-integration permissions, person, owner and category |
+| Platform limitation | Personio Payroll and DATEV documents are unavailable through Documents v2 |
+| Automated package and functional tests | Passed · simulated APIs |
+| End-to-end acceptance with authorized accounts | Open |
+
+Personio staff review a safe PDF from an employee record, request a signature or proof of delivery and file the confirmed version in a configured document category. [Set up Personio](plugins/personio/README.md)
+
 ## Document storage
 
 | Feature | Nextcloud WebDAV |
@@ -184,7 +202,7 @@ Install the [Node.js and TypeScript package](packages/typescript/README.md) or [
 
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office, ERPNext and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office, ERPNext, Personio and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`
