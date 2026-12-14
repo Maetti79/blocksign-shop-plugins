@@ -14,6 +14,61 @@ final class Client
     {
     }
 
+    public static function withApiKey(string $apiKey): self
+    {
+        if ($apiKey === '' || preg_match('/[\x00-\x20\x7f]/', $apiKey)) {
+            throw new \InvalidArgumentException('A BlockSign API key is required.');
+        }
+        if (!extension_loaded('curl')) {
+            throw new RuntimeException('Client::withApiKey requires ext-curl.');
+        }
+
+        return new self(static function (string $method, string $path, string $type, string $body) use ($apiKey) {
+            $pdf = $type === 'application/pdf';
+            $limit = $pdf ? self::MAX_SIGNED_PDF_BYTES : 1024 * 1024;
+            $data = '';
+            $handle = curl_init('https://blocksign.io' . $path);
+            if ($handle === false) {
+                throw new RuntimeException('Cannot initialize BlockSign transport.');
+            }
+            $options = [
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT => 25,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_HTTPHEADER => [
+                    'Authorization: Bearer ' . $apiKey,
+                    'Content-Type: ' . $type,
+                    'Accept: ' . ($pdf ? 'application/pdf' : 'application/json'),
+                ],
+                CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$data, $limit): int {
+                    if (strlen($data) + strlen($chunk) > $limit) {
+                        return 0;
+                    }
+                    $data .= $chunk;
+                    return strlen($chunk);
+                },
+            ];
+            if ($method === 'POST') {
+                $options[CURLOPT_POSTFIELDS] = $body;
+            }
+            if (!curl_setopt_array($handle, $options) || curl_exec($handle) === false) {
+                throw new RuntimeException('BlockSign transport failed or response too large.');
+            }
+            $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+            if ($status < 200 || $status >= 300) {
+                throw new RuntimeException('BlockSign API request failed.', $status);
+            }
+            if ($pdf) {
+                return $data;
+            }
+            $json = json_decode($data, true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($json)) {
+                throw new RuntimeException('Invalid BlockSign JSON response.');
+            }
+            return $json;
+        });
+    }
+
     public function upload(string $pdf, bool $deliveryProof = false): string
     {
         $boundary = bin2hex(random_bytes(24));

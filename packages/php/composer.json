@@ -1,6 +1,9 @@
 {
   "name": "blocksign/esign-core",
   "description": "Shop-independent BlockSign rules and API client",
+  "type": "library",
+  "homepage": "https://github.com/Maetti79/blocksign-shop-plugins/tree/main/packages/php",
+  "suggest": {"ext-curl": "Required for Client::withApiKey(). You can also inject your own transport."},
   "license": "GPL-3.0-or-later",
   "require": {"php": ">=8.1"},
   "autoload": {"psr-4": {"BlockSign\\ESign\\": "src/"}}
