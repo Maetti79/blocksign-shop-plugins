@@ -112,6 +112,19 @@ jobs:
         with:
           name: blocksign-esign-lexware-office
           path: build/blocksign-esign-lexware-office.zip
+      - run: npm --prefix plugins/nextcloud ci
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
+      - run: npm --prefix plugins/nextcloud test
+      - run: scripts/build-nextcloud.sh
+      - run: |
+          mkdir -p build/nextcloud-package
+          unzip -q build/blocksign-esign-nextcloud.zip -d build/nextcloud-package
+          npm --prefix build/nextcloud-package/blocksign-nextcloud/plugins/nextcloud ci
+          node --test build/nextcloud-package/blocksign-nextcloud/tests/nextcloud.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-nextcloud
+          path: build/blocksign-esign-nextcloud.zip
       - run: npm --prefix plugins/node-red test
       - run: scripts/build-node-red.sh
       - run: unzip -q build/blocksign-esign-node-red.zip -d build && (cd build/blocksign-node-red && npm pack --dry-run)
