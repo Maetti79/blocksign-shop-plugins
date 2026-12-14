@@ -175,9 +175,15 @@ export class OnOffice {
     return uploadId;
   }
 
-  async attachPdf(activityId: number, filename: string, uploadId: string): Promise<void> {
-    await this.call("do", "uploadfile", null, {
+  async attachPdf(activityId: number, filename: string, uploadId: string): Promise<number> {
+    const [record] = await this.call("do", "uploadfile", null, {
       module: "agentsLog", relatedRecordId: activityId, file: filename, tmpUploadId: uploadId,
     });
+    const fields = object(record?.elements);
+    const fileId = positiveId(fields.fileId);
+    if (!fileId || fields.success !== "success") {
+      throw new Error("onOffice did not confirm the activity attachment");
+    }
+    return fileId;
   }
 }

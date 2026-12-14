@@ -22,7 +22,7 @@ function readScope(query: URLSearchParams): RecordScope | undefined {
 }
 
 export function createApp(config: Config, store: Store, blocksign: Transport, crmFetch = fetch) {
-  const workflow = new CrmWorkflow(store, blocksign);
+  const workflow = new CrmWorkflow(store, blocksign, { verifySendOnRetry: true });
   let activating = false;
 
   async function checkAccess(response: ServerResponse, nonce: string, scope: RecordScope, crm: OnOffice): Promise<boolean> {
@@ -71,7 +71,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
       const uploadId = await crm.stagePdf(pdf.content);
       job.archive = "attaching";
       save();
-      await crm.attachPdf(job.activityId, "BlockSign-" + pdf.name, uploadId);
+      job.archiveFileId = String(await crm.attachPdf(job.activityId, "BlockSign-" + pdf.name, uploadId));
       job.archive = "done";
       save();
     });

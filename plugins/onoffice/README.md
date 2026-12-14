@@ -1,4 +1,4 @@
-# BlockSign eSign für onOffice enterprise
+# BlockSign eSign für onOffice enterprise · 0.1.1
 
 BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein vorhandenes PDF aus einem **Kontakt** oder **Immobilienobjekt** und versendet eine Einladung zur elektronischen Signatur (EES, FES, QES) oder zum bestätigten Empfang (Zustellnachweis). Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen, Sondervereinbarungen und Objektunterlagen.
 
@@ -7,7 +7,7 @@ BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein 
 1. Ein [BlockSign-Konto](https://blocksign.io/) mit eSign-API-Key einrichten. Für Konto, API-Key und Abrechnung ist Dennis erreichbar. [dennis@blocksign.io](mailto:dennis@blocksign.io)
 2. Als onOffice Marketplace-Anbieter den Dienst für Kontakte und Immobilienobjekte konfigurieren. Die App verwendet pro Installation einen onOffice-Mandanten und einen BlockSign-Account. [onOffice Marketplace](https://www.marketplacedoc.onoffice.de/en/), [Anbieteraktivierung](https://www.marketplacedoc.onoffice.de/en/activation/)
 3. Den Dienst mit Node.js 24 oder neuer und einem persistenten lokalen Datenträger hinter einem HTTPS-Reverse-Proxy betreiben. Der Proxy reicht die Originalpfade durch. Querystrings und Formularinhalte gehören wegen der onOffice-Zugangsdaten nicht in die Zugriffslogs.
-4. Die folgenden Werte als Prozessumgebung setzen und aus dem Repository oder dem entpackten ZIP mit `npm --prefix plugins/onoffice start` starten.
+4. `config.example.env` in die geheime Prozesskonfiguration übernehmen, die folgenden Werte setzen und aus dem Repository oder dem entpackten ZIP mit `npm --prefix plugins/onoffice start` starten. Die Beispieldatei enthält keine Zugangsdaten.
 
 | Variable | Wert |
 | --- | --- |
@@ -30,11 +30,11 @@ BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein 
 4. Nach Bestätigung das PDF herunterladen. Zu Signaturen steht zusätzlich der Audit-Trail als separater JSON-Download bereit. Der Zustellnachweis wird als PDF bereitgestellt.
 5. Mit **Im Maklerbuch ablegen** die Bestätigung als Aktivität mit PDF-Anhang am Datensatz erfassen.
 
-Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der signierten Sitzung den Dienst erneut in onOffice öffnen. Wenn ein externer Dienst einen Versand oder eine Ablage nicht eindeutig bestätigt, markiert die App den Vorgang zur manuellen Prüfung. So löst dieselbe Formularaktion keinen zweiten Versand und keine zweite Aktivität aus.
+Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der signierten Sitzung den Dienst erneut in onOffice öffnen. Wenn BlockSign die letzte Versandantwort nicht eindeutig bestätigt, fragt die App den bereits angelegten Vorgang ab und sendet nicht erneut. Bei der Ablage gilt erst die von onOffice zurückgegebene Datei-ID zusammen mit `success` als Bestätigung. Eine verlorene oder unvollständige Ablageantwort bleibt zur manuellen Prüfung markiert und löst keine zweite Aktivität aus.
 
 ## Betrieb und Prüfung
 
 - Die Anwendung hält SQLite exklusiv. Pro Verzeichnis eine laufende Instanz betreiben. Datenbank und Schlüssel getrennt sichern. Die Originaldatei wird nach bestätigtem Upload an BlockSign aus dem Vorgang entfernt. Vorgangsdaten bleiben lokal in SQLite gespeichert.
-- `npm --prefix plugins/onoffice test` prüft die HTTP-Abläufe mit simulierten APIs, einschließlich Aktivierung, Benutzer- und Datensatzbindung, Signatur, Zustellnachweis und Ablage.
+- `npm --prefix plugins/onoffice test` prüft die HTTP-Abläufe mit simulierten APIs, einschließlich Aktivierung, Benutzer- und Datensatzbindung, EES, FES, QES, Zustellnachweis, Wiederaufnahme nach verlorener Versandantwort und bestätigter beziehungsweise unklarer Ablage.
 - `scripts/build-onoffice.sh` baut `build/blocksign-esign-onoffice.zip`.
 - Die Aktivierung und die beiden Verfahren mit einem freigeschalteten onOffice-Testmandanten und einem BlockSign-Konto sind noch offen. Die Veröffentlichung im Marketplace erfolgt über onOffice. [Marketplace-Integration](https://www.marketplacedoc.onoffice.de/en/integration/)

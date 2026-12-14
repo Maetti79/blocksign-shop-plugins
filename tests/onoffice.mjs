@@ -48,7 +48,7 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   const store = new Store(directory, key, config.customer);
   assert.throws(() => new Store(directory, key, config.customer), /locked/);
   const crmCalls = [];
-  let failAttachment = false;
+  let badAttachmentAck = false;
   let canReadEstate = true;
   const crmFetch = async (url, options) => {
     assert.equal(url, "https://api.onoffice.de/api/stable/api.php");
@@ -95,7 +95,7 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
         assert.equal(parameters.relatedRecordId, 970);
         assert.equal(parameters.tmpUploadId, uploadId);
         assert.match(parameters.file, /^BlockSign-.+\.pdf$/);
-        if (failAttachment) throw new Error("Ambiguous response");
+        records = [{ id: 0, elements: badAttachmentAck ? {} : { fileId: "3539", success: "success" } }];
       }
     } else assert.fail("Unexpected onOffice call: " + resourcetype);
     return Response.json({ status: { code: 200, errorcode: 0 }, response: { results: [{ status: { errorcode: 0 }, data: { records } }] } });
@@ -104,19 +104,35 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   let completed = false;
   let failAudit = false;
   let failPdf = false;
+  let failSendOnce = true;
+  let sent = false;
+  const signatureLevels = [];
   const blocksign = async (method, path, type, body) => {
     blockCalls.push([method, path]);
     if (path === "/api/v1/documents") return { document_id: documentId };
     if (path === "/api/upload-document") return { uuid: documentId };
     if (path === "/api/v1/signature-requests") {
-      assert.deepEqual(JSON.parse(body), {
-        document_id: documentId, signer_email: fixture.email, signature_level: "fes", page: 2, x: 30, y: 40,
+      const invitation = JSON.parse(body);
+      assert.deepEqual(invitation, {
+        document_id: documentId, signer_email: fixture.email, signature_level: invitation.signature_level, page: 2, x: 30, y: 40,
       });
+      assert.ok(["aes", "fes", "qes"].includes(invitation.signature_level));
+      signatureLevels.push(invitation.signature_level);
       return { request_id: requestId };
     }
-    if (path.endsWith("/send")) return { sent_at: new Date().toISOString() };
+    if (path.endsWith("/send")) {
+      sent = true;
+      if (failSendOnce) {
+        failSendOnce = false;
+        throw new Error("Invitation accepted, response lost");
+      }
+      return { sent_at: new Date().toISOString() };
+    }
     if (path === "/api/v1/signature-requests/" + requestId) {
-      return { request_id: requestId, document_id: documentId, completed, signers: [{ email: fixture.email, signed_at: "2026-11-30" }] };
+      return {
+        request_id: requestId, document_id: documentId, completed, sent_at: sent ? "2026-12-14T20:00:00Z" : null,
+        signers: [{ email: fixture.email, signed_at: "2026-11-30" }],
+      };
     }
     if (path === "/api/invite-for-sign") {
       assert.deepEqual(JSON.parse(body), { uuid: documentId, email: fixture.email, type: "pod" });
@@ -145,7 +161,8 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
     store.close();
     const restarted = new Store(directory, key, config.customer);
     assert.equal(restarted.credentials().token, fixture.token);
-    assert.equal(restarted.list("123", { module: "estate", recordId: 88 }, 0)[0].archive, "done");
+    const jobs = restarted.list("123", { module: "estate", recordId: 88 }, 0);
+    assert.ok(jobs.some((job) => job.archive === "done" && job.archiveFileId === "3539"));
     restarted.close();
     rmSync(directory, { recursive: true, force: true });
   });
@@ -180,6 +197,8 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   const job = field(start, "job");
   await (await post(launch, "start", form)).text();
   assert.equal(blockCalls.filter(([, path]) => path === "/api/v1/documents").length, 1);
+  assert.equal(blockCalls.filter(([, path]) => path.endsWith("/send")).length, 1);
+  assert.ok(blockCalls.some(([method, path]) => method === "GET" && path === "/api/v1/signature-requests/" + requestId));
   assert.equal((await post(launch, "pdf", { job })).status, 422);
 
   const other = await (await get(signed("/onoffice/service", { estateid: "88", userId: "124" }))).text();
@@ -212,6 +231,14 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   assert.equal((await (await post(launch, "audit", { job })).json()).request_id, requestId);
   failPdf = false;
 
+  for (const level of ["aes", "qes"]) {
+    const levelView = await (await get(signed("/onoffice/service", { estateid: "88" }))).text();
+    await (await post(field(levelView, "session"), "start", {
+      file: "14", email: fixture.email, level, page: "2", x: "30", y: "40",
+    })).text();
+  }
+  assert.deepEqual(signatureLevels, ["fes", "aes", "qes"]);
+
   const delivery = await (await post(addressLaunch, "start", { file: "14", email: fixture.email, level: "pod" })).text();
   assert.match(delivery, /Zustellung bestätigt/);
   assert.doesNotMatch(delivery, /Audit-Trail herunterladen/);
@@ -220,7 +247,7 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
   assert.match(deliveryPdf.headers.get("content-disposition"), /\.delivery\.pdf/);
   assert.deepEqual(Buffer.from(await deliveryPdf.arrayBuffer()), pdf);
 
-  failAttachment = true;
+  badAttachmentAck = true;
   assert.match(await (await post(addressLaunch, "archive", { job: deliveryId })).text(), /Ablagestatus unklar/);
   const actions = crmCalls.filter(({ resourcetype }) => resourcetype === "agentslog" || resourcetype === "uploadfile").length;
   await (await post(addressLaunch, "archive", { job: deliveryId })).text();

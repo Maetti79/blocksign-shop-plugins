@@ -75,6 +75,7 @@ Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit P
 | Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
 | Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja |
 | Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Offen | Ja | Ja |
 | Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal |
 | Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen |
 | Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
