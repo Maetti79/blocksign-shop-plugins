@@ -32,6 +32,9 @@ fieldset{display:flex;gap:.45rem;flex-wrap:wrap;border:1px solid #d5deeb;margin:
 .record-link:hover,.record-link:focus{background:#edf4ff}.record-link strong{text-decoration:underline}
 .record-link span{display:block;color:#475569;font-size:.95rem}.record-link+nav{margin-top:1rem}
 details summary{cursor:pointer;color:#173e87;margin-bottom:1rem}main{overflow-wrap:anywhere}
+fieldset[hidden],fieldset[hidden]+p{display:none}
+[role=alert]{padding:.75rem 1rem;background:#fff2df;border-left:4px solid #aa5700;color:#6b3600}
+@media(max-width:30rem){body{padding:1rem}h1{font-size:1.55rem}fieldset label{min-width:4rem}.actions form,button{width:100%}}
 </style></head><body><main><h1>${escapeHtml(title)}</h1>${body}</main></body></html>`);
 }
 
@@ -66,13 +69,13 @@ function button(label: string): string {
 
 export function inviteForm(
   actionPath: string, session: string, files: FileEntry[], sourceLabel: string, fields: Record<string, string> = {},
-  fileId?: string,
+  fileId?: string, recipient = "",
 ): string {
   if (!files.length) return "<p>Auf dieser Seite sind keine PDFs verfügbar.</p>";
   const source = fileId ? hidden("file", fileId) + `<p><strong>${escapeHtml(files[0].name)}</strong></p>`
     : `<label>${escapeHtml(sourceLabel)}<select name="file" required><option value="">Dokument auswählen</option>${files.map((file) => `<option value="${escapeHtml(String(file.id))}">${escapeHtml(file.name)}</option>`).join("")}</select></label>`;
   return form(actionPath, session, "start", `${source}
-    <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" required></label>
+    <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" ${recipient ? `value="${escapeHtml(recipient)}" ` : ""}required></label>
     <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
     <fieldset><legend>Signaturposition auf dem PDF</legend>
     <label>Seite<input type="number" name="page" min="1" step="1" value="1" required></label>
@@ -93,7 +96,8 @@ export function jobCard(
   const audit = completed && job.document.placement.signature_level !== "pod" ? action("audit", "Audit-Trail herunterladen") : "";
   const archive = completed && !job.archive && archiveLabel ? action("archive", archiveLabel) : "";
   const checkArchive = canCheckArchive ? action("check-archive", "Ablage prüfen") : "";
-  const inReview = job.document.phase.endsWith("_pending_review") || job.archive === "creating" || job.archive === "attaching";
+  const inReview = job.document.phase.endsWith("_pending_review") || job.document.phase === "verify_send"
+    || job.archive === "creating" || job.archive === "attaching";
   const reference = inReview ? `<p>Referenz ${escapeHtml(job.document.requestId ?? job.document.documentId ?? job.id)}</p>` : "";
   return `<section><p><strong>${escapeHtml(job.source.name)}</strong><br>${escapeHtml(job.email)} · ${levelLabels[job.document.placement.signature_level]}</p>
     <p>${workflowStatus(job)}</p>${archiveStatus ? `<p>${escapeHtml(archiveStatus)}</p>` : ""}${reference}
