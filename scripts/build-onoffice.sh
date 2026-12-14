@@ -5,7 +5,7 @@ staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 root="$staging/blocksign-onoffice"
 mkdir -p "$root/plugins/onoffice" "$root/packages/typescript/src" "$root/tests" build
-cp -R plugins/onoffice/src plugins/onoffice/README.md plugins/onoffice/package.json \
+cp -R plugins/onoffice/src plugins/onoffice/README.md plugins/onoffice/config.example.env plugins/onoffice/package.json \
   plugins/onoffice/tsconfig.json "$root/plugins/onoffice/"
 cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui}.ts "$root/packages/typescript/src/"
 cp packages/typescript/package.json packages/typescript/package-lock.json packages/typescript/tsconfig.json "$root/packages/typescript/"
