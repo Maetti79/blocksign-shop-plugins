@@ -2,6 +2,8 @@
 
 BlockSign Checkout ist ein optionales Zahlungsmodul für PrestaShop 9 und benötigt **BlockSign eSign ab 0.15.0**. Es ergänzt den Ablauf für Warenkörbe mit Pflichtdokumenten vor der Bestellabgabe. Nach der Bestätigung legt PrestaShop eine unbezahlte Bestellung an und öffnet Stripe Checkout. Der bestätigte Warenkorb, der Gesamtbetrag, die Währung und das Käuferkonto werden mit der Bestellung abgeglichen.
 
+Das Modul kann als ZIP installiert werden. Bei Composer-verwalteten PrestaShop-Installationen ist alternativ `composer require blocksign/prestashop-checkout` vorgesehen.
+
 ## Einrichtung im Testshop
 
 1. Installiere die beiden ZIPs `blocksign-esign-prestashop.zip` und `blocksign-checkout-prestashop.zip` im PrestaShop-Modulmanager. Richte BlockSign eSign ein und aktiviere für das Produkt die Phase **vor Bestellabgabe**. [PrestaShop-eSign-README](../prestashop/README.md)

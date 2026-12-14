@@ -2,8 +2,13 @@
   "name": "blocksign/shopware-esign",
   "description": "BlockSign electronic signatures and delivery proofs for Shopware 6",
   "type": "shopware-platform-plugin",
-  "version": "0.1.2",
+  "keywords": ["blocksign", "esign", "shopware", "electronic-signature", "delivery-proof"],
+  "homepage": "https://blocksign.io/",
   "license": "GPL-3.0-or-later",
+  "support": {
+    "issues": "https://github.com/Maetti79/blocksign-shop-plugins/issues",
+    "source": "https://github.com/Maetti79/blocksign-shopware-esign"
+  },
   "require": {
     "php": ">=8.2",
     "shopware/core": "~6.7.0",

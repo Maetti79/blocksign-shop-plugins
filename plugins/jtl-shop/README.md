@@ -4,6 +4,8 @@
 
 Der Adapter registriert geschützte Bestellungen in **JTL-Shop 5.5 oder neuer**. Bei 0 € startet BlockSign nach der Bestellabgabe. Bei einem positiven Bestellwert startet der Worker nach dem in JTL-Shop hinterlegten Zahlungsdatum. Die Kunden laden die PDFs nach der letzten Pflichtbestätigung über ihr angemeldetes Konto herunter.
 
+Das Plugin kann als ZIP installiert werden. `composer require blocksign/jtl-shop-esign` lädt dieselben geprüften Paketdateien nach `vendor/blocksign/jtl-shop-esign`. Von dort muss der Paketinhalt weiterhin in das JTL-Shop-Pluginverzeichnis übernommen und über die JTL-Pluginverwaltung installiert werden.
+
 ## Installation und Konfiguration
 
 1. Installiere `blocksign-esign-jtl-shop.zip` im **Plugin-Manager** eines JTL-Shop-Testshops. Das ZIP wird von GitHub Actions oder mit `scripts/build-jtl-shop.sh` gebaut.

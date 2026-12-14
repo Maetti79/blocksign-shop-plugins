@@ -4,7 +4,7 @@
 
 ## Installation und Betrieb
 
-1. Baue die Plugin-ZIP mit `scripts/build-woocommerce.sh`. Lade `build/blocksign-esign-woocommerce.zip` unter **Plugins → Installieren → Plugin hochladen** hoch und aktiviere das Plugin.
+1. Baue die Plugin-ZIP mit `scripts/build-woocommerce.sh`. Lade `build/blocksign-esign-woocommerce.zip` unter **Plugins → Installieren → Plugin hochladen** hoch und aktiviere das Plugin. Bei Composer-verwalteten WordPress-Installationen ist alternativ `composer require blocksign/woocommerce-esign` vorgesehen.
 2. Lege ein einfaches **virtuelles** Produkt mit gewünschtem Preis an. WooCommerces Standard-Downloadfunktion bleibt für dieses Produkt ausgeschaltet.
 3. Kopiere die Erklärung als `agreement.pdf` und das Exposé als `download.pdf` in ein Verzeichnis außerhalb des Webroots, das der PHP-Prozess lesen kann und das der Webserver auch über Aliase nicht veröffentlicht. Die Erklärung braucht Platz für das Signaturfeld an der im nächsten Schritt konfigurierten Position.
 4. Melde dich bei [BlockSign](https://blocksign.io/login) an und erstelle einen API-Key für eSign. Hinterlege unter **Einstellungen → BlockSign eSign** den Schlüssel und den absoluten Pfad zum privaten PDF-Verzeichnis. Wenn du die Werte in `wp-config.php` als `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_ESIGN_FILES` aus der Serverkonfiguration bereitstellst, haben diese Werte Vorrang.
