@@ -26,6 +26,11 @@ async function payload(response: Response) {
   return result;
 }
 
+// A hosted upload may have a generated file_name and a distinct user-visible name.
+function fileNames(file: Record<string, unknown>): string[] {
+  return [file.name, file.file_name].filter((value): value is string => typeof value === "string" && !!value.trim());
+}
+
 export class Pipedrive implements Records {
   private readonly origin: string;
   private readonly downloadHosts: Set<string>;
@@ -45,9 +50,11 @@ export class Pipedrive implements Records {
 
   id(query: URLSearchParams): number | undefined {
     if (query.has("record")) {
+      if (query.has("resource") || query.has("selectedIds")) return undefined;
       return query.getAll("record").length === 1 ? positiveId(query.get("record")?.trim()) : undefined;
     }
-    if (query.get("resource") === "deal" && query.getAll("selectedIds").length === 1) return positiveId(query.get("selectedIds"));
+    if (query.getAll("resource").length === 1 && query.get("resource") === "deal"
+        && query.getAll("selectedIds").length === 1) return positiveId(query.get("selectedIds"));
   }
 
   private request(path: string, method = "GET", body?: FormData) {
@@ -67,10 +74,14 @@ export class Pipedrive implements Records {
     const response = await payload(await this.request(`/api/v1/deals/${readId(id)}/files?start=${start}&limit=${limit}&sort=id%20ASC`));
     const data = response.data ?? [];
     if (!Array.isArray(data)) throw new Error("Invalid Pipedrive file list");
-    const files = data.map(object).filter((file) => positiveId(file.id) && positiveId(file.deal_id) === id
-      && typeof file.file_name === "string" && /\.pdf$/i.test(file.file_name)
-      && !file.remote_location && file.active_flag !== false)
-      .map((file) => ({ id: readId(file.id), name: String(file.file_name), size: Number(file.file_size) }));
+    const files = data.map(object).flatMap((file) => {
+      const fileId = positiveId(file.id);
+      if (!fileId || positiveId(file.deal_id) !== id || file.active_flag === false) return [];
+      if (file.remote_location && file.remote_location !== "s3") return [];
+      const names = fileNames(file);
+      if (!names.some((name) => /\.pdf$/i.test(name))) return [];
+      return [{ id: fileId, names, size: Number(file.file_size) }];
+    });
     const pagination = response.additional_data && object(response.additional_data).pagination;
     const paging = pagination ? object(pagination) : {};
     const next = paging.more_items_in_collection === true ? positiveId(paging.next_start) : undefined;
@@ -81,7 +92,8 @@ export class Pipedrive implements Records {
   async files(id: number | string, page: number) {
     const listed = await this.attachments(id, (page - 1) * pageSize, pageSize);
     return {
-      files: listed.files.filter((file) => !(file.size > sourceLimit) && !file.name.startsWith("BlockSign ")),
+      files: listed.files.filter((file) => !(file.size > sourceLimit) && !file.names.some((name) => name.startsWith("BlockSign ")))
+        .map((file) => ({ id: file.id, name: file.names[0] })),
       hasNext: listed.next !== undefined,
     };
   }
@@ -116,7 +128,7 @@ export class Pipedrive implements Records {
     body.set("deal_id", String(readId(id)));
     body.set("file", new Blob([new Uint8Array(content)], { type: "application/pdf" }), name);
     const saved = object((await payload(await this.request("/api/v1/files", "POST", body))).data);
-    if (!positiveId(saved.id) || positiveId(saved.deal_id) !== id || saved.file_name !== name) throw new Error("Unconfirmed Pipedrive attachment");
+    if (!positiveId(saved.id) || positiveId(saved.deal_id) !== id || !fileNames(saved).includes(name)) throw new Error("Unconfirmed Pipedrive attachment");
   }
 
   async findArchive(id: number | string, name: string, hash: string): Promise<boolean> {
@@ -124,7 +136,7 @@ export class Pipedrive implements Records {
     for (let page = 0; page < archiveSearchLimit; page++) {
       const { files, next } = await this.attachments(id, start, 100);
       for (const file of files) {
-        if (file.name === name && sha256(await this.readPdf(file.id, archiveLimit)) === hash) return true;
+        if (file.names.includes(name) && sha256(await this.readPdf(file.id, archiveLimit)) === hash) return true;
       }
       if (next === undefined) return false;
       start = next;
