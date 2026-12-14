@@ -11,7 +11,7 @@ export interface Document {
   file: string;
   hash: string;
   placement: Placement;
-  phase: "upload" | "upload_pending_review" | "prepare" | "prepare_pending_review" | "send" | "status" | "delivery_invite" | "delivery_invite_pending_review" | "delivery_status";
+  phase: "upload" | "upload_pending_review" | "prepare" | "prepare_pending_review" | "send" | "verify_send" | "status" | "delivery_invite" | "delivery_invite_pending_review" | "delivery_status";
   completed: boolean;
   documentId?: string;
   requestId?: string;
@@ -88,8 +88,11 @@ function json(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+export type AdvanceOptions = { verifySendOnRetry?: boolean };
+
 export async function advance(
   document: Document, email: string, persist: () => void, read: () => Promise<Buffer>, request: Transport,
+  options: AdvanceOptions = {},
 ): Promise<boolean> {
   if (document.completed || document.phase.endsWith("_pending_review")) return false;
   const delivery = document.placement.signature_level === "pod";
@@ -97,6 +100,8 @@ export async function advance(
     document.phase = phase;
     persist();
   };
+  // A stored "send" from an earlier version may already have reached BlockSign.
+  if (options.verifySendOnRetry && document.phase === "send") stage("verify_send");
   if (document.phase === "upload") {
     const pdf = await read();
     if (pdf.length > 10 * 1024 * 1024 || sha256(pdf) !== document.hash) throw new Error("Agreement content has changed.");
@@ -136,12 +141,14 @@ export async function advance(
   }
 
   if (document.phase === "send") {
+    // Persist before the POST. On a lost response, reconcile via GET using the known request ID.
+    if (options.verifySendOnRetry) stage("verify_send");
     const sent = json(await request("POST", `/api/v1/signature-requests/${uuid(document.requestId)}/send`, "application/json"));
     if (!sent.sent_at && sent.completed !== true) return true;
     stage("status");
   }
 
-  if (document.phase === "status") {
+  if (document.phase === "status" || document.phase === "verify_send") {
     const status = json(await request("GET", `/api/v1/signature-requests/${uuid(document.requestId)}`, "application/json"));
     if (status.request_id !== document.requestId || status.document_id !== document.documentId) {
       throw new Error("BlockSign status does not match the requested document.");
@@ -150,10 +157,12 @@ export async function advance(
       if (!Array.isArray(status.signers) || !status.signers.some((signer) => signer?.signed_at && typeof signer.email === "string" && signer.email.toLowerCase() === email.toLowerCase())) {
         throw new Error("BlockSign has not confirmed the expected signer.");
       }
+      document.phase = "status";
       document.completed = true;
       persist();
       return false;
     }
+    if (document.phase === "verify_send" && status.sent_at) stage("status");
     return !["canceled", "cancelled", "declined", "expired"].includes(String(status.status));
   }
 

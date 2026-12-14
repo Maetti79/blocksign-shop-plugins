@@ -1,4 +1,4 @@
-import { advance, evidence, placement, sha256, type Level, type Placement, type Transport } from "./blocksign.ts";
+import { advance, evidence, placement, sha256, type AdvanceOptions, type Level, type Placement, type Transport } from "./blocksign.ts";
 import type { FileEntry, Job, RecordScope, Store } from "./crm-store.ts";
 
 export const levelLabels: Record<Level, string> = {
@@ -20,6 +20,7 @@ export function workflowStatus(job: Job): string {
   if (job.document.completed) return job.document.placement.signature_level === "pod" ? "Zustellung bestätigt" : "Unterschrift bestätigt";
   if (job.document.phase.endsWith("_pending_review")) return "Versandstatus unklar. Vorgang in BlockSign prüfen.";
   if (job.stopped) return "Vorgang beendet. Keine Bestätigung.";
+  if (job.document.phase === "verify_send") return "Versand unklar. Status aktualisieren oder die Referenz in BlockSign prüfen. Keine neue Einladung starten.";
   if (["status", "delivery_status"].includes(job.document.phase)) return "Wartet auf Bestätigung";
   return "Versand ausstehend";
 }
@@ -27,11 +28,13 @@ export function workflowStatus(job: Job): string {
 export class CrmWorkflow {
   private readonly store: Store;
   private readonly request: Transport;
+  private readonly options: AdvanceOptions;
   private readonly busy = new Set<string>();
 
-  constructor(store: Store, request: Transport) {
+  constructor(store: Store, request: Transport, options: AdvanceOptions = {}) {
     this.store = store;
     this.request = request;
+    this.options = options;
   }
 
   async start(
@@ -65,7 +68,7 @@ export class CrmWorkflow {
   async advance(id: string, user: string, scope: RecordScope): Promise<void> {
     await this.exclusively(id, user, scope, async (job, save) => {
       if (job.stopped || job.document.completed || job.document.phase.endsWith("_pending_review")) return;
-      const pending = await advance(job.document, job.email, save, async () => this.store.original(id, user, scope), this.request);
+      const pending = await advance(job.document, job.email, save, async () => this.store.original(id, user, scope), this.request, this.options);
       if (!pending && !job.document.completed && !job.document.phase.endsWith("_pending_review")) {
         job.stopped = true;
         save();

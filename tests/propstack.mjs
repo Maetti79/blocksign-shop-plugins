@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Store } from "../packages/typescript/src/crm-store.ts";
+import { ArchiveRejected, Propstack, readScope } from "../plugins/propstack/src/propstack.ts";
+import { CrmWorkflow } from "../packages/typescript/src/crm-workflow.ts";
+import { sha256 } from "../packages/typescript/src/blocksign.ts";
 import { createApp } from "../plugins/propstack/src/server.ts";
 
 const config = {
@@ -33,6 +36,8 @@ test("Propstack sends signatures and delivery proof, restricts document access a
   let unreadable = false;
   let externalRedirect = true;
   let failArchive = false;
+  let rejectArchive = false;
+  let updated = "v1";
   let alteredArchivePdf = false;
   let archivingCount = 0;
   let signed = false;
@@ -64,9 +69,10 @@ test("Propstack sends signatures and delivery proof, restricts document access a
         "/v1/contacts/44", "/v1/units/88?new=1", "/v1/projects/23",
       ].includes(url.pathname + url.search));
       const id = Number(url.pathname.split("/").at(-1));
-      return unreadable ? new Response("", { status: 403 }) : Response.json({ id, title: { value: "<Atelier>" } });
+      return unreadable ? new Response("", { status: 403 }) : Response.json({ id, email: "team+office@example.org", title: { value: "<Atelier>" } });
     }
     if (options.method === "POST") {
+      if (rejectArchive) return new Response(null, { status: 403 });
       archivingCount++;
       const { document } = JSON.parse(options.body);
       const destination = ["client_id", "property_id", "project_id"].filter((field) => Object.hasOwn(document, field));
@@ -94,7 +100,7 @@ test("Propstack sends signatures and delivery proof, restricts document access a
       const file = archived.get(type);
       return Response.json({ documents: file ? [file] : [], meta: { total_count: file ? 1 : 0 } });
     }
-    const file = { id: type === "client" ? 9 : 11, title: "<Auftrag>.pdf", url: "https://files.propstack.example/source.pdf?token=short" };
+    const file = { id: type === "client" ? 9 : 11, title: "<Auftrag>.pdf", updated_at: updated, url: "https://files.propstack.example/source.pdf?token=short" };
     return Response.json({
       documents: type !== "client" || page === 2 ? [file] : [],
       meta: { total_count: type === "client" ? 51 : 1 },
@@ -158,19 +164,31 @@ test("Propstack sends signatures and delivery proof, restricts document access a
   const contact = await (await get(contactPath)).text();
   assert.match(contact, /&lt;Auftrag&gt;\.pdf/);
   assert.match(contact, /&lt;Atelier&gt;/);
+  assert.ok(contact.includes('value="team+office@example.org"'));
+  assert.ok(contact.includes("ID 9 · &lt;Auftrag&gt;"));
+  assert.doesNotMatch(contact, /files\.propstack\.example|token=short|propstack-api-secret/);
   const form = hidden(contact, "session");
   assert.equal((await post(form, "start", {}, "bob")).status, 403);
   assert.equal((await post(form, "start", {}, "alice", "https://other.example")).status, 403);
 
   const start = { level: "fes", email, file: "9", page: "2", x: "40", y: "55" };
-  assert.match((await post(form, "start", { ...start, file: "11" })).headers.get("location"), /error=1/);
-  assert.match((await post(form, "start", start)).headers.get("location"), /error=1/);
+  const result = async (data) => (await post(form, "start", data)).headers.get("location");
+  assert.match(await result({ ...start, file: "11" }), /error=changed/);
+  assert.match(await result({ ...start, email: "invalid" }), /error=invalid/);
+  updated = "v2";
+  const changed = await result(start);
+  assert.match(changed, /error=changed/);
+  assert.match(await (await get(changed)).text(), /Dateiauswahl hat sich geändert/);
+  assert.equal(calls.some((url) => url.includes("source.pdf")), false);
+  updated = "v1";
+  assert.match(await result(start), /error=host/);
   assert.equal(calls.some((url) => url.includes("unexpected.example")), false);
   assert.equal(signingUploads, 0);
   externalRedirect = false;
   const started = await Promise.all([post(form, "start", start), post(form, "start", start)]);
   assert.ok(started.every((response) => response.status === 303));
   assert.equal(signingUploads, 1);
+  assert.equal(calls.filter((url) => url.includes("cdn.propstack.example")).length, 1);
   const waiting = await (await get(contactPath)).text();
   assert.match(waiting, /Wartet auf Bestätigung/);
   const job = hidden(waiting, "job");
@@ -184,13 +202,23 @@ test("Propstack sends signatures and delivery proof, restricts document access a
   assert.match(await (await get(contactPath)).text(), /Unterschrift bestätigt/);
   const audit = await post(form, "audit", { job });
   assert.equal((await audit.json()).request_id, signerId);
+  rejectArchive = true;
+  const rejected = (await post(form, "archive", { job })).headers.get("location");
+  assert.match(rejected, /error=permission/);
+  const retry = await (await get(rejected)).text();
+  assert.match(retry, /Schreibrechte/);
+  assert.match(retry, /Privat in Propstack ablegen/);
+  assert.doesNotMatch(retry, /Ablage prüfen/);
+  rejectArchive = false;
   await post(form, "archive", { job });
   assert.match(await (await get(contactPath)).text(), /PDF privat in Propstack abgelegt/);
 
   for (const type of ["property", "project"]) {
     const record = await get(casePath(type));
     assert.match(record.headers.get("content-security-policy"), /frame-ancestors 'none'/);
-    const view = hidden(await record.text(), "session");
+    const markup = await record.text();
+    assert.doesNotMatch(markup, /team\+office/);
+    const view = hidden(markup, "session");
     assert.equal((await post(view, "pdf", { job })).status, 404);
     await post(view, "start", { level: "pod", email, file: "11" });
     const delivery = await (await get(casePath(type))).text();
@@ -204,6 +232,10 @@ test("Propstack sends signatures and delivery proof, restricts document access a
     await post(view, "archive", { job: deliveryJob });
     if (failArchive) {
       assert.match(await (await get(casePath(type))).text(), /Ablage prüfen/);
+      archived.get(type).is_floorplan = true;
+      await post(view, "archive", { job: deliveryJob });
+      assert.match(await (await get(casePath(type))).text(), /Ablage noch nicht bestätigt/);
+      archived.get(type).is_floorplan = false;
       alteredArchivePdf = true;
       await post(view, "check-archive", { job: deliveryJob });
       assert.match(await (await get(casePath(type))).text(), /Ablage noch nicht bestätigt/);
@@ -215,4 +247,160 @@ test("Propstack sends signatures and delivery proof, restricts document access a
   }
   assert.equal(deliveryInvites, 2);
   assert.equal(archivingCount, 3);
+});
+
+const scope = { module: "client", recordId: records.client };
+
+test("Only matching documents are offered and rotating URLs do not invalidate the selection", async () => {
+  const file = { id: 5, name: "test.PDF", title: "Test", updated_at: "2026-01-01", client_id: 44 };
+  let round = 0;
+  const crm = new Propstack(config.apiKey, config.downloadHosts, async (target) => {
+    const url = new URL(target);
+    if (url.hostname === "files.propstack.example") {
+      assert.equal(url.search, "?signature=2");
+      return new Response(pdf);
+    }
+    const link = "https://files.propstack.example/a.pdf?signature=" + ++round;
+    return Response.json({ documents: [
+      { ...file, url: link }, { ...file, id: 6, url: link, client_id: 45 },
+      { ...file, id: 7, url: link, project_id: 33 }, { ...file, id: 8, name: "memo.txt", url: link },
+    ], meta: { total_count: "51" } });
+  });
+  const { files, hasNext } = await crm.files(scope, 1);
+  assert.equal(hasNext, true);
+  assert.deepEqual(files.map((file) => file.id), [5]);
+  assert.deepEqual((await crm.source(scope, 5, 1, files[0].revision)).pdf, pdf);
+  assert.equal(readScope(new URLSearchParams("case=client&record=44&record=45")), undefined);
+  assert.equal(readScope(new URLSearchParams("case=client&case=project&record=44")), undefined);
+});
+
+test("Incomplete and oversized PDFs cannot start an invitation", async () => {
+  for (const [body, code] of [[Buffer.from("%PDF-1.6"), "pdf"], [Buffer.alloc(10 * 1024 * 1024 + 1), "size"]]) {
+    const crm = new Propstack(config.apiKey, config.downloadHosts, async (target) =>
+      new URL(target).hostname === "files.propstack.example" ? new Response(body) : Response.json({
+        documents: [{ id: 1, name: "a.pdf", url: "https://files.propstack.example/a.pdf" }],
+      }));
+    const { files } = await crm.files(scope, 1);
+    await assert.rejects(crm.source(scope, 1, 1, files[0].revision), { code });
+  }
+});
+
+test("Archive failures distinguish definite rejections from uncertain writes", async () => {
+  for (const status of [400, 401, 403, 404, 413, 415, 422, 429, 408, 409, 500, 503]) {
+    const crm = new Propstack(config.apiKey, config.downloadHosts, async () => new Response(null, { status }));
+    const explicit = ![408, 409, 500, 503].includes(status);
+    await assert.rejects(crm.archive(scope, "confirmed.pdf", pdf), (e) =>
+      (e instanceof ArchiveRejected) === explicit && ["permission", "rejected", "limit"].includes(e.code) === explicit);
+  }
+});
+
+test("A lost send response survives a restart and recovers via status without resending", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "blocksign-recovery-"));
+  const key = randomBytes(32);
+  const open = () => new Store(directory, key, config.origin, "propstack.sqlite");
+  let store = open();
+  t.after(() => {
+    store.close();
+    rmSync(directory, { recursive: true, force: true });
+  });
+  let sends = 0;
+  let checks = 0;
+  const transport = async (method, path) => {
+    if (path === "/api/v1/documents") return { document_id: documentId };
+    if (path === "/api/v1/signature-requests") return { request_id: signerId };
+    if (path.endsWith("/send")) {
+      sends++;
+      assert.equal(store.get("job", "alice", scope).document.phase, "verify_send");
+      throw new Error("Lost send response");
+    }
+    assert.equal(method, "GET");
+    assert.equal(path, "/api/v1/signature-requests/" + signerId);
+    checks++;
+    return {
+      document_id: documentId, request_id: signerId, sent_at: checks >= 2 ? "2026-12-01" : null,
+      completed: checks >= 3, signers: [{ email: checks === 3 ? "other@example.org" : email, signed_at: "2026-12-02" }],
+    };
+  };
+  const makeWorkflow = () => new CrmWorkflow(store, transport, { verifySendOnRetry: true });
+  const workflow = makeWorkflow();
+  const placement = { signature_level: "qes", page: 1, x: 10, y: 20 };
+  const job = await workflow.start("job", "alice", scope, email, placement, async () => ({ file: { id: 7, name: "a.pdf" }, pdf }));
+  await assert.rejects(workflow.advance(job.id, "alice", scope), /Lost send response/);
+  store.close();
+  store = open();
+  const resumed = makeWorkflow();
+  const refresh = () => resumed.advance(job.id, "alice", scope);
+  const current = () => store.get(job.id, "alice", scope).document;
+  assert.equal(current().hash, sha256(pdf));
+  assert.equal(current().phase, "verify_send");
+  await refresh();
+  assert.equal(current().phase, "verify_send");
+  await refresh();
+  assert.equal(current().phase, "status");
+  await assert.rejects(refresh(), /expected signer/);
+  assert.equal(current().completed, false);
+  await refresh();
+  assert.equal(current().completed, true);
+  assert.equal(sends, 1);
+  assert.equal(checks, 4);
+  // A v0.1.0 job stored just before a POST must not be sent twice on upgrade either.
+  store.insert({ ...job, id: "legacy", document: { ...current(), completed: false, phase: "send" } }, "alice", scope, pdf);
+  await resumed.advance("legacy", "alice", scope);
+  assert.equal(store.get("legacy", "alice", scope).document.completed, true);
+  assert.equal(sends, 1);
+});
+
+test("A full page of files fits the form limit and refresh never repeats an uncertain send", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "blocksign-propstack-http-"));
+  const store = new Store(directory, randomBytes(32), config.origin, "propstack.sqlite");
+  const documents = Array.from({ length: 50 }, (_, index) => ({
+    id: 1000000000 + index, name: "Maklerauftrag.pdf", url: "https://files.propstack.example/source.pdf",
+  }));
+  const crm = async (target) => {
+    const url = new URL(target);
+    if (url.hostname === "files.propstack.example") return new Response(pdf);
+    if (url.pathname === "/v1/documents") return Response.json({ documents });
+    return Response.json({ id: 44, email });
+  };
+  let sends = 0;
+  let checks = 0;
+  const blocksign = async (method, path) => {
+    if (path === "/api/v1/documents") return { document_id: documentId };
+    if (path === "/api/v1/signature-requests") return { request_id: signerId };
+    if (path.endsWith("/send")) {
+      sends++;
+      return {}; // No confirmation from the send endpoint.
+    }
+    assert.equal(method, "GET");
+    checks++;
+    return { document_id: documentId, request_id: signerId, sent_at: "2026-12-01", completed: false };
+  };
+  const app = createApp(config, store, blocksign, crm);
+  app.listen(0, "127.0.0.1");
+  await once(app, "listening");
+  t.after(() => {
+    app.close();
+    store.close();
+    rmSync(directory, { recursive: true, force: true });
+  });
+  const base = "http://127.0.0.1:" + app.address().port;
+  const headers = { "X-BlockSign-Operator": "alice", "X-BlockSign-Proxy-Key": config.proxySecret, Origin: config.origin };
+  const get = async (page) => (await fetch(base + "/propstack?case=client&record=44&jobs=" + page, { headers })).text();
+  const post = (values) => fetch(base + "/propstack/action", {
+    method: "POST", headers, redirect: "manual", body: new URLSearchParams(values),
+  });
+  const session = hidden(await get(2), "session");
+  const start = { session, action: "start", file: "1000000049", email, level: "aes", page: 1, x: 10, y: 20 };
+  const response = await post(start);
+  assert.match(response.headers.get("location"), /jobs=1$/);
+  await post(start);
+  const waiting = await get(1);
+  assert.match(waiting, /Versand unklar/);
+  assert.ok(waiting.includes(signerId));
+  assert.equal(checks, 0);
+  const refresh = waiting.slice(waiting.indexOf("<h2>Meine Vorgänge"));
+  await post({ session: hidden(refresh, "session"), action: "refresh", job: hidden(refresh, "job") });
+  assert.match(await get(1), /Wartet auf Bestätigung/);
+  assert.equal(sends, 1);
+  assert.equal(checks, 1);
 });
