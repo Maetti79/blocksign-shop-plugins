@@ -75,7 +75,7 @@ Installable ZIP packages are available in GitHub Releases. A version tag startin
 | Refresh an individual request's status | Yes · manually | Yes · manually | Yes · manually | Yes · manually | Yes · manually |
 | Download the confirmed PDF | Yes | Yes | Yes | Yes | Yes |
 | Download a signature audit trail as JSON | Yes | Yes | Yes | Yes | Yes |
-| Prevent a repeated invitation after an ambiguous send response | Yes | Open | Yes | Yes | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes | Yes | Yes | Yes | Yes |
 | Save the confirmed PDF to the CRM record | Yes · activity with PDF attachment in the broker's log | Yes · configurable write-back | Yes · private file on the record | Yes · file on the same deal | Yes · internal document with optional policy link |
 | Verify an unconfirmed filing | Yes · manually in the broker's log | Yes · check the record from the app | Yes · verify the file content from the app | Yes · verify the file content from the app | Yes · visibility, association and file content |
 | Automated package and functional tests | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs |

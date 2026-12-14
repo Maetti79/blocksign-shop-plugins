@@ -40,7 +40,11 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
   let signed = false;
   let uploadCount = 0;
   let inviteCount = 0;
+  let signatureSendCount = 0;
   let filingCount = 0;
+  let expectedSignatureLevel = "qes";
+  let loseSignatureResponse = true;
+  let loseDeliveryResponse = false;
 
   const mockFetch = async (target, options) => {
     const url = new URL(target);
@@ -109,16 +113,30 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
     if (path === "/api/v1/documents") return { document_id: fileId };
     if (path === "/api/v1/signature-requests") {
       assert.deepEqual(JSON.parse(body), {
-        document_id: fileId, signer_email: email, signature_level: "qes", page: 1, x: 45, y: 55,
+        document_id: fileId, signer_email: email, signature_level: expectedSignatureLevel, page: 1, x: 45, y: 55,
       });
       return { request_id: signerId };
     }
-    if (path.endsWith("/send")) return { sent_at: new Date().toISOString() };
-    if (path.endsWith(signerId)) return { request_id: signerId, document_id: fileId, completed: signed, signers: [{ email, signed_at: "2026-11-30" }] };
+    if (path.endsWith("/send")) {
+      signatureSendCount++;
+      if (loseSignatureResponse) {
+        loseSignatureResponse = false;
+        throw new Error("Lost signature send response");
+      }
+      return { sent_at: new Date().toISOString() };
+    }
+    if (path.endsWith(signerId)) return {
+      request_id: signerId, document_id: fileId, sent_at: "2026-11-30", completed: signed,
+      signers: [{ email, signed_at: "2026-11-30" }],
+    };
     if (path === "/api/upload-document") return { uuid: fileId };
     if (path === "/api/invite-for-sign") {
       inviteCount++;
       assert.equal(JSON.parse(body).type, "pod");
+      if (loseDeliveryResponse) {
+        loseDeliveryResponse = false;
+        throw new Error("Lost delivery invitation response");
+      }
       return { uuid: fileId, email, success: "invitation email sent" };
     }
     if (path.startsWith("/api/documents/signed_status?")) {
@@ -180,7 +198,11 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
   untrustedStorage = true;
   assert.match((await post(worker, customerForm, "start", start)).headers.get("location"), /error=1/);
   untrustedStorage = false;
+  assert.match((await post(worker, customerForm, "start", start)).headers.get("location"), /error=1/);
+  const uncertainSignature = await (await get(casePath("Kunde"), worker)).text();
+  assert.match(uncertainSignature, /Versand unklar/);
   assert.doesNotMatch((await post(worker, customerForm, "start", start)).headers.get("location"), /error=1/);
+  assert.equal(signatureSendCount, 1, "a lost signature response must not repeat the invitation");
   const wait = await (await get(casePath("Kunde"), worker)).text();
   assert.match(wait, /Wartet auf Bestätigung/);
   const job = hidden(wait, "job");
@@ -196,6 +218,22 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
   assert.match(done, /Unterschrift bestätigt/);
   const audit = await post(worker, customerForm, "audit", { job });
   assert.equal((await audit.json()).request_id, signerId);
+
+  for (const level of ["aes", "fes"]) {
+    expectedSignatureLevel = level;
+    const source = await (await get(casePath("Kunde"), worker)).text();
+    const view = hidden(source, "session");
+    const started = await post(worker, view, "start", { email, level, file: fileId, page: "1", x: "45", y: "55" });
+    assert.doesNotMatch(started.headers.get("location"), /error=1/);
+  }
+
+  const uncertainDeliverySource = await (await get(casePath("Kunde"), worker)).text();
+  const uncertainDeliveryView = hidden(uncertainDeliverySource, "session");
+  loseDeliveryResponse = true;
+  assert.match((await post(worker, uncertainDeliveryView, "start", { email, level: "pod", file: fileId })).headers.get("location"), /error=1/);
+  assert.match(await (await get(casePath("Kunde"), worker)).text(), /Versandstatus unklar/);
+  assert.doesNotMatch((await post(worker, uncertainDeliveryView, "start", { email, level: "pod", file: fileId })).headers.get("location"), /error=1/);
+  assert.equal(inviteCount, 1, "a lost delivery response must not repeat the invitation");
 
   for (const type of ["Vertrag", "Schaden"]) {
     const source = await (await get(casePath(type), worker)).text();
@@ -223,7 +261,8 @@ test("assfinet OAuth, document access, signatures and delivery proof, and DMS fi
       assert.match(await (await get(casePath(type), worker)).text(), /PDF in assfinet abgelegt/);
     }
   }
-  assert.equal(inviteCount, 2);
+  assert.equal(inviteCount, 3);
+  assert.equal(signatureSendCount, 3);
   assert.equal(uploadCount, 2);
   assert.equal(filingCount, 2);
   const overview = await (await get("/assfinet", worker)).text();
