@@ -95,6 +95,13 @@ jobs:
         with:
           name: blocksign-esign-pipedrive
           path: build/blocksign-esign-pipedrive.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/lexware-office/tsconfig.json
+      - run: scripts/build-record-app.sh lexware-office
+      - run: unzip -q build/blocksign-esign-lexware-office.zip -d build && node --test build/blocksign-lexware-office/tests/lexware-office.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-lexware-office
+          path: build/blocksign-esign-lexware-office.zip
       - run: scripts/build-n8n.sh
       - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
       - uses: actions/upload-artifact@v4
