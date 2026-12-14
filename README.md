@@ -91,24 +91,26 @@ Pipedrive sends PDFs from deals and files the confirmed version on the same deal
 
 ## ERP integrations
 
-| Feature | JTL-Wawi | Odoo 19 |
-| --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
-| Supported editions and hosting | Yes · self-hosted web app for local ERP v2 or JTL Cloud | Yes · native addon for Odoo.sh and self-hosted Odoo |
-| Generate a sales order PDF | Yes · optional form UUID | Yes · quotation or order report |
-| Select a sales order attachment | Yes · PDF | Yes · PDF |
-| Simple, advanced and qualified electronic signatures | Yes | Yes |
-| Set the PDF page and X/Y signature position | Yes | Yes |
-| Electronic proof of delivery | Yes | Yes |
-| Refresh request status | Yes · manually | Yes · automatic or on request |
-| Download the confirmed PDF and signature audit trail | Yes | Yes |
-| File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order |
-| Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign |
-| End-to-end acceptance with authorized accounts | Open | Open |
+| Feature | JTL-Wawi | Odoo 19 | Lexware Office |
+| --- | --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-lexware-office.zip) |
+| Supported editions and hosting | Yes · self-hosted web app for local ERP v2 or JTL Cloud | Yes · native addon for Odoo.sh and self-hosted Odoo | Self-hosted web app |
+| Generate or retrieve a sales order PDF | Yes · optional form UUID | Yes · quotation or order report | Retrieve quotation and order confirmation PDFs |
+| Select a sales order attachment | Yes · PDF | Yes · PDF | Sales document PDF only |
+| Simple, advanced and qualified electronic signatures | Yes | Yes | Yes |
+| Set the PDF page and X/Y signature position | Yes | Yes | Yes |
+| Electronic proof of delivery | Yes | Yes | Yes |
+| Refresh request status | Yes · manually | Yes · automatic or on request | Yes · manually |
+| Download the confirmed PDF and signature audit trail | Yes | Yes | Yes |
+| File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order | No · read-only access |
+| Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign | Passed · simulated APIs |
+| End-to-end acceptance with authorized accounts | Open | Open | Open |
 
 JTL-Wawi works with sales orders through the local v2 API or JTL Cloud. Staff can generate an order PDF or select an existing attachment, send it through BlockSign, and file the confirmed version on the order. [Set up JTL-Wawi](plugins/jtl-wawi/README.md)
 
 Odoo staff send PDFs directly from quotations and sales orders. Odoo checks the status and files the confirmed PDF on the original record. [Set up Odoo](plugins/odoo/README.md)
+
+Staff can search Lexware Office for open quotations and order confirmations by document number, send their PDFs through BlockSign, and download the evidence. The sales document stays unchanged. [Set up Lexware Office](plugins/lexware-office/README.md)
 
 ## Automation and MCP
 
@@ -153,7 +155,7 @@ Shops can collect confirmation before order placement, before payment, after pay
 
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive and JTL-Wawi. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, JTL-Wawi and Lexware Office. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`

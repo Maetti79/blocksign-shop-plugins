@@ -25,6 +25,13 @@ label{display:block;margin-bottom:.6rem}input,select,button{box-sizing:border-bo
 label input,label select{display:block;width:100%;margin-top:.25em}button{background:#173e87;color:white;border:1px solid #173e87;border-radius:.3em;cursor:pointer}
 fieldset{display:flex;gap:.45rem;flex-wrap:wrap;border:1px solid #d5deeb;margin:0 0 .6rem}fieldset label{flex:1;min-width:5rem}
 .actions{display:flex;gap:.45rem;flex-wrap:wrap}strong{overflow-wrap:anywhere}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.5rem}
+.check,.list-nav{display:flex;align-items:center;gap:.65rem}.check input{width:auto;margin:0}
+.list-nav{flex-wrap:wrap;gap:1rem}.list-nav a,.record-link strong{color:#173e87}
+.record-link{display:block;color:inherit;text-decoration:none;padding:.75rem .4rem;border-top:1px solid #d5deeb;overflow-wrap:anywhere}
+.record-link:hover,.record-link:focus{background:#edf4ff}.record-link strong{text-decoration:underline}
+.record-link span{display:block;color:#475569;font-size:.95rem}.record-link+nav{margin-top:1rem}
+details summary{cursor:pointer;color:#173e87;margin-bottom:1rem}main{overflow-wrap:anywhere}
 </style></head><body><main><h1>${escapeHtml(title)}</h1>${body}</main></body></html>`);
 }
 
@@ -59,10 +66,12 @@ function button(label: string): string {
 
 export function inviteForm(
   actionPath: string, session: string, files: FileEntry[], sourceLabel: string, fields: Record<string, string> = {},
+  fileId?: string,
 ): string {
   if (!files.length) return "<p>Auf dieser Seite sind keine PDFs verfügbar.</p>";
-  return form(actionPath, session, "start", `
-    <label>${escapeHtml(sourceLabel)}<select name="file" required><option value="">Dokument auswählen</option>${files.map((file) => `<option value="${escapeHtml(String(file.id))}">${escapeHtml(file.name)}</option>`).join("")}</select></label>
+  const source = fileId ? hidden("file", fileId) + `<p><strong>${escapeHtml(files[0].name)}</strong></p>`
+    : `<label>${escapeHtml(sourceLabel)}<select name="file" required><option value="">Dokument auswählen</option>${files.map((file) => `<option value="${escapeHtml(String(file.id))}">${escapeHtml(file.name)}</option>`).join("")}</select></label>`;
+  return form(actionPath, session, "start", `${source}
     <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" required></label>
     <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
     <fieldset><legend>Signaturposition auf dem PDF</legend>

@@ -16,7 +16,13 @@ export type Records = {
   archive: (id: RecordId, name: string, content: Buffer) => Promise<void>;
   findArchive: (id: RecordId, name: string, hash: string) => Promise<boolean>;
 };
-type View = { user: string; scope: RecordScope; nonce: string; expires: number; filePage: number; jobPage: number };
+// A sales document is itself the source PDF. It may become read-only while
+// the operator still needs to check a request or retrieve its evidence.
+export type SalesDocuments = Pick<Records, "id" | "source"> & {
+  browse: (query: URLSearchParams) => Promise<string>;
+  detail: (id: RecordId) => Promise<{ title: string; file?: FileEntry; notice: string; permalink: string }>;
+};
+type View = { user: string; scope: RecordScope; nonce: string; expires: number; filePage: number; jobPage: number; fileId?: string };
 
 function page(value: string | null): number {
   return value && /^[1-9][0-9]{0,3}$/.test(value) ? Number(value) : 1;
@@ -27,7 +33,7 @@ function archiveTitle(job: Job): string {
   return `BlockSign ${kind} ${job.id}.pdf`;
 }
 
-export function createRecordApp(config: Config, store: Store, blocksign: Transport, records: Records) {
+export function createRecordApp(config: Config, store: Store, blocksign: Transport, records: Records | SalesDocuments) {
   const { name, path, recordLabel, idLabel, origin } = config;
   const actions = path + "/action";
   const proxyDigest = Buffer.from(sha256(Buffer.from(config.proxySecret)), "hex");
@@ -41,26 +47,41 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
   }
 
   async function showRecord(response: ServerResponse, nonce: string, user: string, id: RecordId, query: URLSearchParams) {
-    const title = await records.title(id);
     const filePage = page(query.get("files"));
     const jobPage = page(query.get("jobs"));
-    const { files, hasNext } = await records.files(id, filePage);
+    let title: string, files: FileEntry[], hasNext = false, details = "";
+    let fileId: string | undefined;
+    if ("detail" in records) {
+      if (filePage !== 1) throw new Error("Invalid page");
+      const doc = await records.detail(id);
+      title = doc.title;
+      files = doc.file ? [doc.file] : [];
+      fileId = doc.file && String(doc.file.id);
+      details = `<p><a href="${escapeHtml(doc.permalink)}" target="_blank" rel="noopener noreferrer">In ${name} öffnen</a></p>
+        <p>${escapeHtml(doc.notice)}</p>`;
+    } else {
+      title = await records.title(id);
+      ({ files, hasNext } = await records.files(id, filePage));
+    }
     const scope = { module: path, recordId: id };
     const jobs = store.list(user, scope, (jobPage - 1) * 20);
-    const view = store.session<View>({ user, scope, filePage, jobPage, nonce: randomUUID(), expires: Date.now() + 15 * 60_000 });
+    const view = store.session<View>({ user, scope, filePage, jobPage, fileId, nonce: randomUUID(), expires: Date.now() + 15 * 60_000 });
     const link = (label: string, f: number, j: number) => `<a href="${escapeHtml(recordUrl(id, f, j))}">${label}</a>`;
     const cards = jobs.map((job) => jobCard(
-      actions, view, job, {}, `In ${name} ablegen`,
+      actions, view, job, {}, "archive" in records ? `In ${name} ablegen` : "",
       job.archive === "done" ? `PDF in ${name} abgelegt.` : job.archive ? "Ablage noch nicht bestätigt." : "",
       job.archive === "attaching" && Boolean(job.archiveHash),
     )).join("");
+    const sender = "detail" in records && !files.length ? "" : `<section><h2>Dokument senden</h2>
+      ${inviteForm(actions, view, files, "PDF auswählen", {}, fileId)}
+      <div class="actions">
+      ${filePage > 1 ? link("Vorherige Dateien", filePage - 1, jobPage) : ""}
+      ${hasNext && filePage < 9999 ? link("Weitere Dateien", filePage + 1, jobPage) : ""}</div></section>`;
     html(response, nonce, `BlockSign für ${name}`, `
       <p>${recordLabel} ${escapeHtml(title || String(id))} · <a href="${path}">Datensatz wechseln</a></p>
       ${query.has("error") ? '<p role="status">Die Aktion konnte nicht abgeschlossen werden. Prüfen Sie die Auswahl und den Vorgangsstatus.</p>' : ""}
-      <section><h2>Dokument senden</h2>${inviteForm(actions, view, files, "PDF auswählen")}
-      <div class="actions">
-      ${filePage > 1 ? link("Vorherige Dateien", filePage - 1, jobPage) : ""}
-      ${hasNext && filePage < 9999 ? link("Weitere Dateien", filePage + 1, jobPage) : ""}</div></section>
+      ${details}
+      ${fileId && jobs.length ? `<details><summary>Weitere Einladung für diesen Beleg</summary>${sender}</details>` : sender}
       <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}
       <div class="actions">
       ${jobPage > 1 ? link("Neuere Vorgänge", filePage, jobPage - 1) : ""}
@@ -68,6 +89,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
   }
 
   async function archive(job: Job, save: () => void, id: RecordId, checkOnly: boolean) {
+    if (!("archive" in records)) throw new Error("Read-only integration");
     if (!job.document.completed || job.archive === "done") return;
     const filename = archiveTitle(job);
     if (!checkOnly && !job.archive) {
@@ -103,6 +125,10 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
           await showRecord(response, nonce, user, id, url.searchParams);
           return;
         }
+        if ("browse" in records) {
+          html(response, nonce, `BlockSign für ${name}`, await records.browse(url.searchParams));
+          return;
+        }
         html(response, nonce, `BlockSign für ${name}`, `<section><h2>Datensatz öffnen</h2>
           <form method="get" action="${path}"><label>${idLabel}<input name="record" required maxlength="36"></label>
           <button>Dokumente anzeigen</button></form></section>`, url.search ? 422 : 200);
@@ -131,11 +157,15 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
       }
       const { scope, filePage, jobPage } = view;
       const id = scope.recordId;
-      await records.title(id);
+      const currentFile = "detail" in records ? (await records.detail(id)).file : undefined;
+      if ("title" in records) await records.title(id);
       let error = false;
       try {
         const action = fields.get("action");
         if (action === "start") {
+          if ("detail" in records && (!currentFile || view.fileId !== currentFile.id || view.fileId !== fields.get("file"))) {
+            throw new Error("Source changed");
+          }
           if (!starting.has(view.nonce)) {
             starting.add(view.nonce);
             try {
@@ -157,8 +187,12 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
             await sendEvidence(response, workflow, job, action);
             return;
           }
-          if (action === "refresh") await workflow.advance(job.id, user, scope);
-          else if (action === "archive" || action === "check-archive") {
+          if (action === "refresh") {
+            // A refresh may still send an invitation after a temporary failure.
+            if ("detail" in records && !["status", "delivery_status"].includes(job.document.phase)
+                && currentFile?.id !== job.source.id) throw new Error("Source changed");
+            await workflow.advance(job.id, user, scope);
+          } else if (action === "archive" || action === "check-archive") {
             await workflow.exclusively(job.id, user, scope, (current, save) => archive(current, save, id, action === "check-archive"));
           } else throw new Error("Unknown action");
         }
