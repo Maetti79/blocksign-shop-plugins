@@ -136,6 +136,13 @@ jobs:
         with:
           name: blocksign-esign-qonekto
           path: build/blocksign-esign-qonekto.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/erpnext/tsconfig.json
+      - run: scripts/build-record-app.sh erpnext
+      - run: unzip -q build/blocksign-esign-erpnext.zip -d build && node --test build/blocksign-erpnext/tests/erpnext.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-erpnext
+          path: build/blocksign-esign-erpnext.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
