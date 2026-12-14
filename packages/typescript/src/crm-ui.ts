@@ -69,19 +69,21 @@ function button(label: string): string {
 
 export function inviteForm(
   actionPath: string, session: string, files: FileEntry[], sourceLabel: string, fields: Record<string, string> = {},
-  fileId?: string, recipient = "",
+  fileId?: string, recipient = "", preview = false,
 ): string {
   if (!files.length) return "<p>Auf dieser Seite sind keine PDFs verfügbar.</p>";
   const source = fileId ? hidden("file", fileId) + `<p><strong>${escapeHtml(files[0].name)}</strong></p>`
     : `<label>${escapeHtml(sourceLabel)}<select name="file" required><option value="">Dokument auswählen</option>${files.map((file) => `<option value="${escapeHtml(String(file.id))}">${escapeHtml(file.name)}</option>`).join("")}</select></label>`;
   return form(actionPath, session, "start", `${source}
+    ${preview ? '<p><button name="intent" value="preview" formnovalidate>Original-PDF prüfen</button></p>' : ""}
     <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" ${recipient ? `value="${escapeHtml(recipient)}" ` : ""}required></label>
     <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
     <fieldset><legend>Signaturposition auf dem PDF</legend>
     <label>Seite<input type="number" name="page" min="1" step="1" value="1" required></label>
     <label>X<input type="number" name="x" min="0" step="any" value="50" required></label>
     <label>Y<input type="number" name="y" min="0" step="any" value="50" required></label></fieldset>
-    <p>Die Position gilt bei elektronischen Signaturen.</p>${button("BlockSign-Einladung senden")}`, fields);
+    <p>Die Position gilt bei elektronischen Signaturen.</p>${preview
+      ? '<button name="intent" value="send">BlockSign-Einladung senden</button>' : button("BlockSign-Einladung senden")}`, fields);
 }
 
 export function jobCard(
