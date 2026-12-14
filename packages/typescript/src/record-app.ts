@@ -7,7 +7,10 @@ import { CrmWorkflow, setting } from "./crm-workflow.ts";
 import { archiveLimit, pdf } from "./record-api.ts";
 
 type RecordId = RecordScope["recordId"];
-type Config = { origin: string; proxySecret: string; name: string; path: string; recordLabel: string; idLabel: string };
+type Config = {
+  origin: string; proxySecret: string; name: string; path: string; recordLabel: string; idLabel: string;
+  verifySendOnRetry?: boolean;
+};
 export type Records = {
   id: (query: URLSearchParams) => RecordId | undefined;
   title: (id: RecordId) => Promise<string>;
@@ -37,7 +40,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
   const { name, path, recordLabel, idLabel, origin } = config;
   const actions = path + "/action";
   const proxyDigest = Buffer.from(sha256(Buffer.from(config.proxySecret)), "hex");
-  const workflow = new CrmWorkflow(store, blocksign);
+  const workflow = new CrmWorkflow(store, blocksign, { verifySendOnRetry: config.verifySendOnRetry });
   const starting = new Set<string>();
 
   function recordUrl(id: RecordId, files: number, jobs: number, error = false): string {
@@ -189,7 +192,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
           }
           if (action === "refresh") {
             // A refresh may still send an invitation after a temporary failure.
-            if ("detail" in records && !["status", "delivery_status"].includes(job.document.phase)
+            if ("detail" in records && !["status", "delivery_status", "verify_send"].includes(job.document.phase)
                 && currentFile?.id !== job.source.id) throw new Error("Source changed");
             await workflow.advance(job.id, user, scope);
           } else if (action === "archive" || action === "check-archive") {
