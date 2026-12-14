@@ -1,0 +1,71 @@
+<script type="text/javascript">
+(function () {
+  "use strict";
+  RED.nodes.registerType("blocksign-config", {
+    category: "config",
+    defaults: {
+      name: { value: "BlockSign" },
+      contextStore: { value: "" }
+    },
+    credentials: { apiKey: { type: "password", required: true } },
+    label: function () { return this.name || "BlockSign"; }
+  });
+
+  const common = {
+    category: "BlockSign",
+    color: "#0081ff",
+    defaults: {
+      name: { value: "" },
+      account: { value: "", type: "blocksign-config", required: true },
+      email: { value: "" },
+      level: { value: "aes" },
+      page: { value: 1, validate: RED.validators.number() },
+      x: { value: 50, validate: RED.validators.number() },
+      y: { value: 50, validate: RED.validators.number() }
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: "font-awesome/fa-pencil-square-o",
+    align: "right",
+    label: function () { return this.name || this.paletteLabel; }
+  };
+  [
+    ["blocksign-upload", "BlockSign PDF"],
+    ["blocksign-invite", "BlockSign invite"],
+    ["blocksign-status", "BlockSign status"],
+    ["blocksign-evidence", "BlockSign evidence"]
+  ].forEach(function (item) {
+    RED.nodes.registerType(item[0], Object.assign({}, common, { paletteLabel: item[1] }));
+  });
+}());
+</script>
+
+<script type="text/html" data-template-name="blocksign-config">
+  <div class="form-row"><label for="node-config-input-name">Name</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-apiKey">API key</label><input id="node-config-input-apiKey" type="password"></div>
+  <div class="form-row"><label for="node-config-input-contextStore">Context store</label><input id="node-config-input-contextStore" type="text" placeholder="default"></div>
+</script>
+
+<script type="text/html" data-template-name="blocksign-upload">
+  <div class="form-row"><label for="node-input-name">Name</label><input id="node-input-name" type="text"></div>
+  <div class="form-row"><label for="node-input-account">Account</label><input id="node-input-account" type="text"></div>
+  <div class="form-row"><label for="node-input-email">Recipient</label><input id="node-input-email" type="email" placeholder="msg.blocksign.email"></div>
+  <div class="form-row"><label for="node-input-level">Level</label><select id="node-input-level"><option value="aes">EES</option><option value="fes">FES</option><option value="qes">QES</option><option value="pod">Delivery proof</option></select></div>
+  <div class="form-row"><label for="node-input-page">Page</label><input id="node-input-page" type="number" min="1"></div>
+  <div class="form-row"><label for="node-input-x">X</label><input id="node-input-x" type="number" min="0"></div>
+  <div class="form-row"><label for="node-input-y">Y</label><input id="node-input-y" type="number" min="0"></div>
+</script>
+<script type="text/html" data-template-name="blocksign-invite">
+  <div class="form-row"><label for="node-input-name">Name</label><input id="node-input-name" type="text"></div><div class="form-row"><label for="node-input-account">Account</label><input id="node-input-account" type="text"></div>
+</script>
+<script type="text/html" data-template-name="blocksign-status">
+  <div class="form-row"><label for="node-input-name">Name</label><input id="node-input-name" type="text"></div><div class="form-row"><label for="node-input-account">Account</label><input id="node-input-account" type="text"></div>
+</script>
+<script type="text/html" data-template-name="blocksign-evidence">
+  <div class="form-row"><label for="node-input-name">Name</label><input id="node-input-name" type="text"></div><div class="form-row"><label for="node-input-account">Account</label><input id="node-input-account" type="text"></div>
+</script>
+
+<script type="text/html" data-help-name="blocksign-upload"><p>Uploads the PDF Buffer from <code>msg.payload</code>. Set <code>msg.blocksign.idempotencyKey</code> and the recipient. The API key remains in the BlockSign configuration node.</p></script>
+<script type="text/html" data-help-name="blocksign-invite"><p>Prepares and sends the signature or delivery invitation for the stored idempotency key. A lost write response is never repeated automatically.</p></script>
+<script type="text/html" data-help-name="blocksign-status"><p>Checks the BlockSign status without causing a business-side effect.</p></script>
+<script type="text/html" data-help-name="blocksign-evidence"><p>After completion, downloads the confirmed PDF. Set <code>msg.blocksign.artifact</code> to <code>audit</code> for a signature audit trail.</p></script>

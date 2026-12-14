@@ -114,19 +114,20 @@ Staff can search Lexware Office for open quotations and order confirmations by d
 
 ## Automation and MCP
 
-| Feature | n8n | OpenAI MCP |
-| --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
-| Setup | [Import the sub-workflows](plugins/n8n/README.md) | [BlockSign MCP plugin](plugins/openai-mcp/README.md) |
-| BlockSign authentication | API key stored as an n8n credential | OAuth |
-| Upload a PDF | Yes · file from a workflow | Yes · PDF attachment |
-| Prepare and send a signature request | Yes · simple, advanced and qualified signatures | Yes · via MCP |
-| Electronic proof of delivery | Yes | Open · verification pending |
-| Check status | Yes · signatures and delivery proofs | Yes · signature status |
-| Retrieve the confirmed PDF | Yes · file in the workflow | Yes · download link |
-| Retrieve a signature audit trail | Yes · JSON | Yes · via MCP |
-| Save the result to the source system | Via the calling workflow | Open |
+| Feature | n8n | Node-RED | OpenAI MCP |
+| --- | --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-node-red.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| Setup | [Import the sub-workflows](plugins/n8n/README.md) | [Install the node module](plugins/node-red/README.md) | [BlockSign MCP plugin](plugins/openai-mcp/README.md) |
+| BlockSign authentication | API key stored as an n8n credential | API key stored in a Node-RED configuration credential | OAuth |
+| Upload a PDF | Yes · file from a workflow | Yes · Buffer from a flow | Yes · PDF attachment |
+| Prepare and send a signature request | Yes · simple, advanced and qualified signatures | Yes · simple, advanced and qualified signatures | Yes · via MCP |
+| Electronic proof of delivery | Yes | Yes | Open · verification pending |
+| Check status | Yes · signatures and delivery proofs | Yes · signatures and delivery proofs | Yes · signature status |
+| Retrieve the confirmed PDF | Yes · file in the workflow | Yes · Buffer in the flow | Yes · download link |
+| Retrieve a signature audit trail | Yes · JSON | Yes · JSON | Yes · via MCP |
+| Save the result to the source system | Via the calling workflow | Via the calling flow | Open |
 
+The Node-RED module contains separate nodes for upload, invitation, status and evidence. A stable idempotency key and persistent flow context prevent repeated writes after ambiguous responses. [Set up Node-RED](plugins/node-red/README.md)
 ## Use cases and legal basis
 
 Shops can collect confirmation before order placement, before payment, after payment or on free orders. Each shop guide describes the supported workflows and payment methods. CRM and ERP workflows start from the relevant business record. The examples below refer to German and EU law.
