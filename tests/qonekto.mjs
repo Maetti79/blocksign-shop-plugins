@@ -29,7 +29,7 @@ function entry(id, subject) {
   };
 }
 
-async function setup(t, level = "qes") {
+async function setup(t, level = "qes", appFactory = createApp) {
   const state = {
     person: { ameise_id: 4711, vorname: "Anna", nachname: "<Muster>", email: input.email },
     policy: { ameise_id: 555, kunde_id: 4711, gesellschaft: "Versicherung", versicherungsscheinnummer: "ABC123" },
@@ -76,7 +76,7 @@ async function setup(t, level = "qes") {
       default: assert.fail("Unexpected Qonekto path " + path);
     }
   };
-  const app = await fixture(t, { createApp, root, config, send, level });
+  const app = await fixture(t, { createApp: appFactory, root, config, send, level });
   const start = (session, file, user) => app.post(session, "start", { ...input, level, file, intent: "send" }, user);
   const open = async (path = customer, user) => (await app.get(path, user)).text();
   const complete = async (path) => {
@@ -192,6 +192,37 @@ for (const level of ["aes", "fes", "qes", "pod"]) {
     assert.match(write.key, /^[a-f0-9]{64}$/);
     assert.deepEqual(write.content, confirmed);
     assert.equal(app.state.downloads.at(-1).pathname, base + "archiveintrag/900/download");
+  });
+}
+
+for (const level of ["qes", "pod"]) {
+  test(level + " · a lost invitation response never triggers a second send", async (t) => {
+    const loseResponse = (cfg, store, transport, crm) => createApp(cfg, store, async (...args) => {
+      const result = await transport(...args);
+      if (args[1].endsWith("/send") || args[1] === "/api/invite-for-sign") throw new Error("Send response lost");
+      return result;
+    }, crm);
+    const app = await setup(t, level, loseResponse);
+    const html = await app.open(contract);
+    const session = field(html, "session");
+    const file = choice(html);
+    await app.start(session, file);
+    const pending = await app.open(contract);
+    assert.match(pending, /Referenz /);
+    await app.start(session, file);
+    if (level === "pod") {
+      assert.match(await app.open(contract), /Versandstatus unklar/);
+      assert.doesNotMatch(pending, /Status aktualisieren/);
+    } else {
+      const job = field(pending, "job");
+      await app.post(session, "refresh", { job });
+      assert.match(await app.open(contract), /Versand unklar/);
+      app.finish();
+      await app.post(session, "refresh", { job });
+      assert.match(await app.open(contract), /Unterschrift bestätigt/);
+    }
+    assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+    assert.equal(app.state.writes.length, 0);
   });
 }
 

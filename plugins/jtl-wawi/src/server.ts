@@ -9,7 +9,7 @@ import { Jtl, type JtlConfig } from "./jtl.ts";
 export function createApp(config: JtlConfig & { origin: string; proxySecret: string }, store: Store, blocksign: ReturnType<typeof transport>, send = fetch) {
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "JTL-Wawi", path: "/jtl-wawi",
-    recordLabel: "Auftrag", idLabel: "Interne Auftrags-ID (UUID)",
+    recordLabel: "Auftrag", idLabel: "Interne Auftrags-ID (UUID)", verifySendOnRetry: true,
   }, store, blocksign, new Jtl(config, send));
 }
 

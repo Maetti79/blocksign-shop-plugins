@@ -75,6 +75,7 @@ Installable ZIP packages are available in GitHub Releases. A version tag startin
 | Refresh an individual request's status | Yes · manually | Yes · manually | Yes · manually | Yes · manually | Yes · manually |
 | Download the confirmed PDF | Yes | Yes | Yes | Yes | Yes |
 | Download a signature audit trail as JSON | Yes | Yes | Yes | Yes | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes | Open | Yes | Yes | Yes |
 | Save the confirmed PDF to the CRM record | Yes · activity with PDF attachment in the broker's log | Yes · configurable write-back | Yes · private file on the record | Yes · file on the same deal | Yes · internal document with optional policy link |
 | Verify an unconfirmed filing | Yes · manually in the broker's log | Yes · check the record from the app | Yes · verify the file content from the app | Yes · verify the file content from the app | Yes · visibility, association and file content |
 | Automated package and functional tests | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs | Passed · simulated APIs |
@@ -114,21 +115,39 @@ Odoo staff send PDFs directly from quotations and sales orders. Odoo checks the 
 
 Staff can search Lexware Office for open quotations and order confirmations by document number, send their PDFs through BlockSign, and download the evidence. The sales document stays unchanged. [Set up Lexware Office](plugins/lexware-office/README.md)
 
+## Document storage
+
+| Feature | Nextcloud WebDAV |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDFs in one configured personal Nextcloud folder |
+| Authentication | Dedicated username and revocable app password |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status and evidence download | Yes |
+| File confirmed PDF and signature audit trail | Yes · explicit write-back to a configured subfolder |
+| Source-file changes | None |
+| Automated functional tests | Passed · simulated WebDAV and BlockSign |
+| End-to-end acceptance with an authorized account | Open |
+
+The Nextcloud app verifies the selected file's WebDAV ETag before sending it. Evidence is written with create-only semantics and verified by SHA-256, so existing content is never overwritten. [Set up Nextcloud WebDAV](plugins/nextcloud/README.md)
+
 ## Automation and MCP
 
-| Feature | n8n | OpenAI MCP |
-| --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
-| Setup | [Import the sub-workflows](plugins/n8n/README.md) | [BlockSign MCP plugin](plugins/openai-mcp/README.md) |
-| BlockSign authentication | API key stored as an n8n credential | OAuth |
-| Upload a PDF | Yes · file from a workflow | Yes · PDF attachment |
-| Prepare and send a signature request | Yes · simple, advanced and qualified signatures | Yes · via MCP |
-| Electronic proof of delivery | Yes | Open · verification pending |
-| Check status | Yes · signatures and delivery proofs | Yes · signature status |
-| Retrieve the confirmed PDF | Yes · file in the workflow | Yes · download link |
-| Retrieve a signature audit trail | Yes · JSON | Yes · via MCP |
-| Save the result to the source system | Via the calling workflow | Open |
+| Feature | n8n | Node-RED | OpenAI MCP |
+| --- | --- | --- | --- |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-node-red.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| Setup | [Import the sub-workflows](plugins/n8n/README.md) | [Install the node module](plugins/node-red/README.md) | [BlockSign MCP plugin](plugins/openai-mcp/README.md) |
+| BlockSign authentication | API key stored as an n8n credential | API key stored in a Node-RED configuration credential | OAuth |
+| Upload a PDF | Yes · file from a workflow | Yes · Buffer from a flow | Yes · PDF attachment |
+| Prepare and send a signature request | Yes · simple, advanced and qualified signatures | Yes · simple, advanced and qualified signatures | Yes · via MCP |
+| Electronic proof of delivery | Yes | Yes | Open · verification pending |
+| Check status | Yes · signatures and delivery proofs | Yes · signatures and delivery proofs | Yes · signature status |
+| Retrieve the confirmed PDF | Yes · file in the workflow | Yes · Buffer in the flow | Yes · download link |
+| Retrieve a signature audit trail | Yes · JSON | Yes · JSON | Yes · via MCP |
+| Save the result to the source system | Via the calling workflow | Via the calling flow | Open |
 
+The Node-RED module contains separate nodes for upload, invitation, status and evidence. A stable idempotency key and persistent flow context prevent repeated writes after ambiguous responses. [Set up Node-RED](plugins/node-red/README.md)
 ## Use cases and legal basis
 
 Shops can collect confirmation before order placement, before payment, after payment or on free orders. Each shop guide describes the supported workflows and payment methods. CRM and ERP workflows start from the relevant business record. The examples below refer to German and EU law.
@@ -155,9 +174,13 @@ Shops can collect confirmation before order placement, before payment, after pay
 - **Orders requiring payment.** Where section 312j(3) and (4) applies, the consumer must expressly acknowledge that the order obliges them to pay. If the order is placed with a button, its label must state the payment obligation unambiguously. [BGB, section 312j(3) and (4)](https://www.gesetze-im-internet.de/bgb/__312j.html)
 - **Online withdrawal function.** For covered consumer distance contracts concluded through an online interface, section 356a requires the trader to provide an easily accessible withdrawal function during the withdrawal period and promptly confirm receipt of a submitted withdrawal on a durable medium. [BGB, section 356a](https://www.gesetze-im-internet.de/bgb/__356a.html)
 
+## Developer packages
+
+Install the [Node.js and TypeScript package](packages/typescript/README.md) or [PHP Composer library](packages/php/README.md) from the `blocksign-esign-sdks` artifact in [Check packages](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml). Build locally with `npm --prefix packages/typescript ci` and `bash scripts/build-sdk.sh`.
+
 ## Development
 
-The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi and Lexware Office. The CRM and ERP integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
+The [PHP core](packages/php) contains the BlockSign REST client and shop release rules. The [TypeScript package](packages/typescript) contains the same release rules and the BlockSign client for Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office and Nextcloud. The integrations also share status handling and request storage. [BlockSign API documentation](https://blocksign.io/api/docs)
 
 - PHP 8.1 or later with `php tests/gate.php`
 - Node.js 24 with `npm --prefix packages/typescript ci` and `npm --prefix packages/typescript test`

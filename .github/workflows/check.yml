@@ -14,15 +14,37 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.1'
+          extensions: curl, zip
+          tools: composer:v2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: find packages/php plugins tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: |
+          for manifest in \
+            composer.json \
+            packages/php/composer.json \
+            plugins/shopware/composer.json \
+            plugins/woocommerce/composer.json \
+            plugins/prestashop/composer.json \
+            plugins/prestashop-checkout/composer.json \
+            plugins/jtl-shop/composer.json
+          do
+            composer validate --strict --no-check-publish "$manifest"
+          done
       - run: php tests/gate.php
       - run: php tests/evidence.php
       - run: php tests/delivery.php
       - run: npm --prefix packages/typescript ci
       - run: npm --prefix packages/typescript test
+      - run: bash scripts/build-sdk.sh
+      - run: bash tests/sdk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-sdks
+          path: |
+            build/blocksign-esign-core-*.tgz
+            build/blocksign-esign-core-*.zip
       - run: scripts/build-woocommerce.sh
       - run: unzip -q build/blocksign-esign-woocommerce.zip -d build && php tests/woocommerce-pilot.php build/blocksign-esign
       - uses: actions/upload-artifact@v4
@@ -50,10 +72,15 @@ jobs:
           path: build/blocksign-esign-shopify.zip
       - run: scripts/build-jtl-shop.sh
       - run: unzip -q build/blocksign-esign-jtl-shop.zip -d build && php tests/jtl-shop-pilot.php build/blocksign_esign
+      - run: scripts/build-packagist-sources.sh
       - uses: actions/upload-artifact@v4
         with:
           name: blocksign-esign-jtl-shop
           path: build/blocksign-esign-jtl-shop.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-packagist-sources
+          path: build/packagist
       - run: scripts/build-prestashop-checkout.sh
       - run: unzip -q build/blocksign-checkout-prestashop.zip -d build && php tests/prestashop-checkout.php build/blocksigncheckout
       - uses: actions/upload-artifact@v4
@@ -109,6 +136,26 @@ jobs:
         with:
           name: blocksign-esign-qonekto
           path: build/blocksign-esign-qonekto.zip
+      - run: npm --prefix plugins/nextcloud ci
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
+      - run: npm --prefix plugins/nextcloud test
+      - run: scripts/build-nextcloud.sh
+      - run: |
+          mkdir -p build/nextcloud-package
+          unzip -q build/blocksign-esign-nextcloud.zip -d build/nextcloud-package
+          npm --prefix build/nextcloud-package/blocksign-nextcloud/plugins/nextcloud ci
+          node --test build/nextcloud-package/blocksign-nextcloud/tests/nextcloud.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-nextcloud
+          path: build/blocksign-esign-nextcloud.zip
+      - run: npm --prefix plugins/node-red test
+      - run: scripts/build-node-red.sh
+      - run: unzip -q build/blocksign-esign-node-red.zip -d build && (cd build/blocksign-node-red && npm pack --dry-run)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-node-red
+          path: build/blocksign-esign-node-red.zip
       - run: scripts/build-n8n.sh
       - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
       - uses: actions/upload-artifact@v4

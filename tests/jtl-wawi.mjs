@@ -130,3 +130,76 @@ test("JTL Cloud uses the installed tenant and reuses a token to download an atta
   assert.deepEqual(source.pdf, pdf);
   assert.equal(tokens, 1);
 });
+
+function attachedOrder(target, options) {
+  const path = new URL(target).pathname;
+  const order = "/api/eazybusiness/sales-orders/" + orderId;
+  assert.equal(options.method, "GET");
+  if (path === order) return Response.json({ id: orderId });
+  if (path === order + "/files") return Response.json([{ id: fileId, salesOrderId: orderId, fileName: "order.pdf" }]);
+  assert.equal(path, order + "/files/" + fileId);
+  return new Response(pdf, { headers: { "Content-Type": "application/pdf" } });
+}
+
+test("JTL-Wawi never repeats a lost invitation and checks the signer and current order access before download", async (t) => {
+  let allowed = true;
+  let wrongSigner = true;
+  let downloads = 0;
+  const send = async (...args) => allowed ? attachedOrder(...args) : new Response(null, { status: 403 });
+  const simulate = (settings, store, transport, erp) => createApp(settings, store, async (...args) => {
+    const result = await transport(...args);
+    if (args[1].endsWith("/send")) throw new Error("Invitation accepted, response lost");
+    if (args[1].endsWith("/document")) downloads++;
+    if (result.completed && wrongSigner) result.signers[0].email = "different@example.org";
+    return result;
+  }, erp);
+  const app = await fixture(t, { createApp: simulate, root, config, send, level: "fes" });
+  const read = async () => (await app.get(root + "?record=" + orderId)).text();
+  const session = field(await read(), "session");
+  await app.start(session, fileId);
+  const pending = await read();
+  const job = field(pending, "job");
+  await app.start(session, fileId);
+  await app.post(session, "refresh", { job });
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+  assert.match(pending, /Versand unklar/);
+  app.finish();
+  await app.post(session, "refresh", { job });
+  assert.doesNotMatch(await read(), /Unterschrift bestätigt/);
+  assert.match((await app.post(session, "pdf", { job })).headers.get("location"), /error=1/);
+  wrongSigner = false;
+  await app.post(session, "refresh", { job });
+  assert.match(await read(), /Unterschrift bestätigt/);
+  allowed = false;
+  assert.equal((await app.post(session, "pdf", { job })).status, 422);
+  assert.equal(downloads, 0);
+  allowed = true;
+  assert.deepEqual(Buffer.from(await (await app.post(session, "pdf", { job })).arrayBuffer()), confirmed);
+  assert.equal(downloads, 1);
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+});
+
+test("JTL-Wawi rejects duplicate record parameters before reading an order", async (t) => {
+  let calls = 0;
+  const send = async (...args) => { calls++; return attachedOrder(...args); };
+  const app = await fixture(t, { createApp, root, config, send, level: "aes" });
+  for (const second of [otherOrder, orderId, ""]) {
+    assert.equal((await app.get(root + "?record=" + orderId + "&record=" + second)).status, 422);
+  }
+  assert.equal(calls, 0);
+});
+
+test("JTL-Wawi delivery proof stays separate from signatures and repeated starts reuse the invitation", async (t) => {
+  const app = await fixture(t, { createApp, root, config, send: attachedOrder, level: "pod" });
+  const read = async () => (await app.get(root + "?record=" + orderId)).text();
+  const session = field(await read(), "session");
+  await Promise.all([app.start(session, fileId), app.start(session, fileId)]);
+  const job = field(await read(), "job");
+  app.finish();
+  await app.post(session, "refresh", { job });
+  const done = await read();
+  assert.match(done, /Zustellung bestätigt/);
+  assert.doesNotMatch(done, /Audit-Trail herunterladen/);
+  assert.deepEqual(Buffer.from(await (await app.post(session, "pdf", { job })).arrayBuffer()), confirmed);
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+});

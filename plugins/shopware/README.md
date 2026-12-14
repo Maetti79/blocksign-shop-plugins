@@ -4,7 +4,7 @@
 
 ## Installation und Betrieb
 
-1. Installiere `blocksign-esign-shopware.zip` in einem **Shopware-6.7-Testshop** unter **Erweiterungen → Meine Erweiterungen**. Das ZIP lässt sich mit `scripts/build-shopware.sh` bauen.
+1. Installiere `blocksign-esign-shopware.zip` in einem **Shopware-6.7-Testshop** unter **Erweiterungen → Meine Erweiterungen**. Das ZIP lässt sich mit `scripts/build-shopware.sh` bauen. Bei Composer-verwalteten Shops ist alternativ `composer require blocksign/shopware-esign` vorgesehen.
 2. Hinterlege in der Erweiterungskonfiguration den API-Key und einen absoluten Pfad zu einem privaten PDF-Verzeichnis außerhalb von `public`. Alternativ verwaltet der Server die Werte über `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_ESIGN_FILES`. Serverwerte haben Vorrang. Gib die Dateien auch über Webserver-Aliase nicht öffentlich frei.
 3. Lege `agreement.pdf` und für Download-Produkte `download.pdf` im privaten Verzeichnis ab. Verwende für geschützte Downloads weder Shopwares öffentlich erreichbare Medien-URLs noch Shopwares nativ ausgelieferte Download-Dateien.
 4. Lege den Verkaufskanal, das Signaturniveau und den Zeitpunkt fest. Aktiviere die Erweiterung für den betreffenden Verkaufskanal.

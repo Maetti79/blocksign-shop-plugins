@@ -1,24 +1,36 @@
 {
   "name": "@blocksign/esign-core",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "description": "BlockSign eSign client for Node.js, signature and delivery workflows, evidence downloads and order gates",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Maetti79/blocksign-shop-plugins.git",
+    "directory": "packages/typescript"
+  },
+  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"},
+  "engines": {"node": ">=22"},
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/gate.d.ts",
-      "default": "./dist/gate.js"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./blocksign": {
       "types": "./dist/blocksign.d.ts",
       "default": "./dist/blocksign.js"
     }
   },
-  "types": "./dist/gate.d.ts",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist/index.js", "dist/index.d.ts",
+    "dist/gate.js", "dist/gate.d.ts",
+    "dist/blocksign.js", "dist/blocksign.d.ts",
+    "dist/LICENSE"
   ],
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build && node -e \"require('node:fs').copyFileSync('../../LICENSE','dist/LICENSE')\"",
     "test": "npm run build && node ../../tests/gate.mjs"
   },
   "devDependencies": {

@@ -75,6 +75,7 @@ Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit P
 | Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
 | Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja | Ja |
 | Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Offen | Ja | Ja | Ja |
 | Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal | Ja · intern mit optionaler Vertragszuordnung |
 | Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen | Ja · Sichtbarkeit, Zuordnung und Dateiinhalt |
 | Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
@@ -114,21 +115,39 @@ In Odoo versendet das Team PDFs direkt aus Angeboten und Verkaufsaufträgen. Odo
 
 In Lexware Office sucht das Team offene Angebote und Auftragsbestätigungen nach Belegnummer. Die App versendet das jeweilige PDF über BlockSign und stellt die Nachweise zum Download bereit. Der Beleg bleibt unverändert. [Lexware Office einrichten](plugins/lexware-office/README.md)
 
+## Dokumentablage
+
+| Funktion | Nextcloud WebDAV |
+| --- | --- |
+| Paket | [Artefakt des jeweiligen Prüflaufs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDFs in einem fest konfigurierten persönlichen Nextcloud-Ordner |
+| Anmeldung | Eigener Benutzername und widerrufbares App-Passwort |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status und Nachweise herunterladen | Ja |
+| Bestätigtes PDF und Signatur-Audit-Trail ablegen | Ja · ausdrückliche Rückablage in einen konfigurierten Unterordner |
+| Änderungen an Quelldateien | Keine |
+| Automatisierte Funktionstests | Bestanden · simuliertes WebDAV und BlockSign |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei. Nachweise werden ausschließlich neu angelegt und anschließend per SHA-256 geprüft. Vorhandene Inhalte werden nicht überschrieben. [Nextcloud WebDAV einrichten](plugins/nextcloud/README.md)
+
 ## Automatisierung und MCP
 
-| Funktion | n8n | OpenAI MCP |
-| --- | --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
-| Einrichtung | [Teilworkflows importieren](plugins/n8n/README.md) | [BlockSign-MCP-Plugin](plugins/openai-mcp/README.md) |
-| BlockSign-Anmeldung | API-Key als n8n-Credential | OAuth |
-| PDF hochladen | Ja · Datei aus einem Workflow | Ja · PDF-Anhang |
-| Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · über MCP |
-| Elektronischer Zustellnachweis | Ja | Offen · gesondert zu prüfen |
-| Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
-| Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Download-Link |
-| Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · über MCP |
-| Rückablage im Quellsystem | Über den aufrufenden Workflow | Offen |
+| Funktion | n8n | Node-RED | OpenAI MCP |
+| --- | --- | --- | --- |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-node-red.zip) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| Einrichtung | [Teilworkflows importieren](plugins/n8n/README.md) | [Node-Modul installieren](plugins/node-red/README.md) | [BlockSign-MCP-Plugin](plugins/openai-mcp/README.md) |
+| BlockSign-Anmeldung | API-Key als n8n-Credential | API-Key im Node-RED-Konfigurations-Credential | OAuth |
+| PDF hochladen | Ja · Datei aus einem Workflow | Ja · Buffer aus einem Flow | Ja · PDF-Anhang |
+| Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · EES, FES und QES | Ja · über MCP |
+| Elektronischer Zustellnachweis | Ja | Ja | Offen · gesondert zu prüfen |
+| Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
+| Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Buffer im Flow | Ja · Download-Link |
+| Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · JSON | Ja · über MCP |
+| Rückablage im Quellsystem | Über den aufrufenden Workflow | Über den aufrufenden Flow | Offen |
 
+Das Node-RED-Modul enthält getrennte Nodes für Upload, Einladung, Status und Nachweise. Ein stabiler Idempotenzschlüssel und persistenter Flow-Context schützen nach unklaren Antworten vor wiederholten Schreibvorgängen. [Node-RED einrichten](plugins/node-red/README.md)
 ## Anwendungsfälle und Rechtsgrundlagen
 
 Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der Zahlung oder bei einer Bestellung ohne Zahlung einholen. Welche Abläufe sich mit welchen Zahlungsarten umsetzen lassen, steht in der jeweiligen Shop-README. CRM- und ERP-Prozesse starten am jeweiligen Datensatz. Die Beispiele beziehen sich auf Deutschland und das EU-Recht.
@@ -155,9 +174,13 @@ Der Shop kann die Bestätigung vor der Bestellabgabe, vor der Zahlung, nach der 
 - **Zahlungspflichtige Bestellung.** Im Anwendungsbereich von § 312j Abs. 3 und 4 BGB muss der Verbraucher die Zahlungspflicht ausdrücklich bestätigen. Wird eine Bestellschaltfläche verwendet, muss sie die Zahlungspflicht eindeutig benennen. [§ 312j Abs. 3 und 4 BGB](https://www.gesetze-im-internet.de/bgb/__312j.html)
 - **Elektronische Widerrufsfunktion.** Für erfasste Verbraucher-Fernabsatzverträge über eine Online-Benutzeroberfläche verlangt § 356a BGB während der Widerrufsfrist eine leicht zugängliche Widerrufsfunktion und nach Abgabe unverzüglich eine Eingangsbestätigung auf einem dauerhaften Datenträger. Der Unternehmer muss die Funktion bereitstellen. [§ 356a BGB](https://www.gesetze-im-internet.de/bgb/__356a.html)
 
+## Entwicklerpakete
+
+Das [npm-Paket für Node.js und TypeScript](packages/typescript/README.md) und die [Composer-Bibliothek für PHP](packages/php/README.md) liegen im Artefakt `blocksign-esign-sdks` unter [Check packages](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml). Lokal mit `npm --prefix packages/typescript ci` und `bash scripts/build-sdk.sh` bauen.
+
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi und Lexware Office. Die CRM- und ERP-Anbindungen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`
