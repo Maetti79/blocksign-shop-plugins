@@ -80,7 +80,8 @@ export class Jtl implements Records {
   }
 
   id(query: URLSearchParams): string | undefined {
-    return uuid(query.get("record")?.trim());
+    const records = query.getAll("record");
+    return records.length === 1 ? uuid(records[0].trim()) : undefined;
   }
 
   private async request(id: number | string, suffix = "", method = "GET", body?: string): Promise<Response> {

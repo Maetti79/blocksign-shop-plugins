@@ -1,10 +1,12 @@
-# BlockSign eSign für JTL-Wawi
+# BlockSign eSign für JTL-Wawi · 0.1.1
 
-[Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip)
+[Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP im jeweiligen Prüflauf unter blocksign-esign-jtl-wawi](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
 Die Web-App arbeitet mit Verkaufsaufträgen der JTL-Wawi-API v2. Öffne einen Auftrag über seine interne UUID, erzeuge ein PDF aus dem Auftrag oder wähle einen PDF-Anhang. Gib die E-Mail-Adresse des Empfängers ein und wähle EES, FES, QES oder Zustellnachweis. Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
 
 Öffne den Auftrag später erneut und wähle **Status aktualisieren**. Nach Bestätigung kannst du das PDF herunterladen und direkt am Auftrag ablegen. Bei Signaturen steht außerdem der Audit-Trail als JSON zum Download bereit. Wenn der Ausgang einer Ablage unklar ist, prüft **Ablage prüfen** Dateiname und Inhalt am Auftrag.
+
+Bei **Versand unklar** fragt **Status aktualisieren** den vorhandenen Signaturauftrag bei BlockSign ab. Auch ein erneutes Absenden desselben Formulars löst dann keine zweite Einladung aus. Das gilt auch für alte Vorgänge in der Phase `send`. Bleibt der Versand unklar, prüfe die angezeigte Referenz in BlockSign, bevor du einen neuen Vorgang startest.
 
 ## Einrichtung
 
@@ -22,6 +24,21 @@ Die Web-App arbeitet mit Verkaufsaufträgen der JTL-Wawi-API v2. Öffne einen Au
 | `JTL_WAWI_FORM_ID` | Optional. Vorlagen-UUID für den PDF-Export |
 | `JTL_WAWI_COMPANY_ID` | Optional. Firmen-ID für den API-Header `x-companyid` |
 | `HOST`, `PORT` | Optional. Standard `127.0.0.1:3000` |
+
+Beispiel für einen lokalen Dienst mit vorgeschaltetem Team-Login. Ersetze die leeren Werte gemäß den Tabellen und halte die Konfiguration außerhalb öffentlich zugänglicher Verzeichnisse.
+
+```dotenv
+BLOCKSIGN_ESIGN_API_KEY=
+JTL_WAWI_PUBLIC_URL=https://esign.example.org
+JTL_WAWI_PROXY_SECRET=
+JTL_WAWI_STORAGE_DIR=/var/lib/blocksign/jtl-wawi
+JTL_WAWI_STORAGE_KEY=
+JTL_WAWI_API_BASE=http://127.0.0.1:64110/api/eazybusiness/
+JTL_WAWI_API_KEY=
+JTL_WAWI_APP_ID=
+JTL_WAWI_APP_VERSION=
+JTL_WAWI_CHALLENGE=
+```
 
 ### Lokale JTL-Wawi-API
 
@@ -47,6 +64,8 @@ Registriere die App im JTL Partner Portal und stelle sicher, dass der Zielmandan
 | `JTL_WAWI_CLIENT_SECRET` | Client-Secret aus dem JTL Partner Portal |
 
 ### Dienst starten
+
+Übergebe die Variablen an den Dienstprozess. Verwende in Direktlinks genau einen `record`-Parameter mit der Auftrags-UUID. Mehrere Angaben führen zu HTTP 422.
 
 ```sh
 npm --prefix plugins/jtl-wawi start
