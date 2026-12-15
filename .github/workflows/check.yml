@@ -58,7 +58,10 @@ jobs:
           name: blocksign-esign-prestashop
           path: build/blocksign-esign-prestashop.zip
       - run: scripts/build-shopware.sh
-      - run: unzip -q build/blocksign-esign-shopware.zip -d build && php tests/shopware-pilot.php build/BlockSignEsign
+      - run: |
+          unzip -q build/blocksign-esign-shopware.zip -d build
+          php tests/shopware-pilot.php build/BlockSignEsign
+          php tests/shopware-fulfillment.php build/BlockSignEsign
       - uses: actions/upload-artifact@v4
         with:
           name: blocksign-esign-shopware
