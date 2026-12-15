@@ -1,294 +1,36 @@
-name: Check packages
+name: Publish tested Connect packages
 on:
   push:
-    branches: ['**']
-    tags: ['v[0-9]*']
-  pull_request:
+    branches: ['release/connect-v2026.12.15.1']
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          extensions: curl, zip
-          tools: composer:v2
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: node --test tests/docs.mjs
-      - run: find packages/php plugins tests -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: |
-          for manifest in \
-            composer.json \
-            packages/php/composer.json \
-            plugins/shopware/composer.json \
-            plugins/woocommerce/composer.json \
-            plugins/prestashop/composer.json \
-            plugins/prestashop-checkout/composer.json \
-            plugins/jtl-shop/composer.json
-          do
-            composer validate --strict --no-check-publish "$manifest"
-          done
-      - run: php tests/gate.php
-      - run: php tests/evidence.php
-      - run: php tests/delivery.php
-      - run: npm --prefix packages/typescript ci
-      - run: npm --prefix packages/typescript test
-      - run: bash scripts/build-sdk.sh
-      - run: bash tests/sdk.sh
-      - run: node --test tests/connect.mjs
-      - run: php tests/connect.php
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-sdks
-          path: |
-            build/blocksign-esign-core-*.tgz
-            build/blocksign-esign-core-*.zip
-            build/blocksign-cli-*.tgz
-            build/blocksign-cli-*.zip
-            build/blocksign-versions.json
-      - run: scripts/build-woocommerce.sh
-      - run: unzip -q build/blocksign-esign-woocommerce.zip -d build && php tests/woocommerce-pilot.php build/blocksign-esign
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-woocommerce
-          path: build/blocksign-esign-woocommerce.zip
-      - run: scripts/build-prestashop.sh
-      - run: unzip -q build/blocksign-esign-prestashop.zip -d build && php tests/prestashop-pilot.php build/blocksignesign
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-prestashop
-          path: build/blocksign-esign-prestashop.zip
-      - run: scripts/build-shopware.sh
-      - run: |
-          unzip -q build/blocksign-esign-shopware.zip -d build
-          php tests/shopware-pilot.php build/BlockSignEsign
-          php tests/shopware-fulfillment.php build/BlockSignEsign
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-shopware
-          path: build/blocksign-esign-shopware.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/shopify/tsconfig.json
-      - run: scripts/build-shopify.sh
-      - run: unzip -q build/blocksign-esign-shopify.zip -d build && node --test build/blocksign-shopify/tests/shopify.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-shopify
-          path: build/blocksign-esign-shopify.zip
-      - run: scripts/build-jtl-shop.sh
-      - run: unzip -q build/blocksign-esign-jtl-shop.zip -d build && php tests/jtl-shop-pilot.php build/blocksign_esign
-      - run: scripts/build-packagist-sources.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-jtl-shop
-          path: build/blocksign-esign-jtl-shop.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-packagist-sources
-          path: build/packagist
-      - run: scripts/build-prestashop-checkout.sh
-      - run: unzip -q build/blocksign-checkout-prestashop.zip -d build && php tests/prestashop-checkout.php build/blocksigncheckout
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-checkout-prestashop
-          path: build/blocksign-checkout-prestashop.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/onoffice/tsconfig.json
-      - run: scripts/build-onoffice.sh
-      - run: unzip -q build/blocksign-esign-onoffice.zip -d build && node --test build/blocksign-onoffice/tests/onoffice.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-onoffice
-          path: build/blocksign-esign-onoffice.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/assfinet/tsconfig.json
-      - run: scripts/build-assfinet.sh
-      - run: unzip -q build/blocksign-esign-assfinet.zip -d build && node --test build/blocksign-assfinet/tests/assfinet.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-assfinet
-          path: build/blocksign-esign-assfinet.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/propstack/tsconfig.json
-      - run: scripts/build-propstack.sh
-      - run: unzip -q build/blocksign-esign-propstack.zip -d build && node --test build/blocksign-propstack/tests/propstack.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-propstack
-          path: build/blocksign-esign-propstack.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/jtl-wawi/tsconfig.json
-      - run: scripts/build-record-app.sh jtl-wawi
-      - run: unzip -q build/blocksign-esign-jtl-wawi.zip -d build && node --test build/blocksign-jtl-wawi/tests/jtl-wawi.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-jtl-wawi
-          path: build/blocksign-esign-jtl-wawi.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/pipedrive/tsconfig.json
-      - run: scripts/build-record-app.sh pipedrive
-      - run: unzip -q build/blocksign-esign-pipedrive.zip -d build && node --test build/blocksign-pipedrive/tests/pipedrive.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-pipedrive
-          path: build/blocksign-esign-pipedrive.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/hubspot/tsconfig.json
-      - run: scripts/build-record-app.sh hubspot
-      - run: unzip -q build/blocksign-esign-hubspot.zip -d build && node --test build/blocksign-hubspot/tests/hubspot.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-hubspot
-          path: build/blocksign-esign-hubspot.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/lexware-office/tsconfig.json
-      - run: scripts/build-record-app.sh lexware-office
-      - run: unzip -q build/blocksign-esign-lexware-office.zip -d build && node --test build/blocksign-lexware-office/tests/lexware-office.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-lexware-office
-          path: build/blocksign-esign-lexware-office.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/qonekto/tsconfig.json
-      - run: scripts/build-record-app.sh qonekto
-      - run: unzip -q build/blocksign-esign-qonekto.zip -d build && node --test build/blocksign-qonekto/tests/qonekto.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-qonekto
-          path: build/blocksign-esign-qonekto.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/erpnext/tsconfig.json
-      - run: scripts/build-record-app.sh erpnext
-      - run: unzip -q build/blocksign-esign-erpnext.zip -d build && node --test build/blocksign-erpnext/tests/erpnext.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-erpnext
-          path: build/blocksign-esign-erpnext.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/dolibarr/tsconfig.json
-      - run: scripts/build-record-app.sh dolibarr
-      - run: unzip -q build/blocksign-esign-dolibarr.zip -d build && node --test build/blocksign-dolibarr/tests/dolibarr.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-dolibarr
-          path: build/blocksign-esign-dolibarr.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/personio/tsconfig.json
-      - run: scripts/build-record-app.sh personio
-      - run: unzip -q build/blocksign-esign-personio.zip -d build && node --test build/blocksign-personio/tests/personio.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-personio
-          path: build/blocksign-esign-personio.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/easyverein/tsconfig.json
-      - run: scripts/build-record-app.sh easyverein
-      - run: unzip -q build/blocksign-esign-easyverein.zip -d build && node --test build/blocksign-easyverein/tests/easyverein.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-easyverein
-          path: build/blocksign-esign-easyverein.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/epilot/tsconfig.json
-      - run: scripts/build-record-app.sh epilot
-      - run: unzip -q build/blocksign-esign-epilot.zip -d build && node --test build/blocksign-epilot/tests/epilot.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-epilot
-          path: build/blocksign-esign-epilot.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/smartrecruiters/tsconfig.json
-      - run: scripts/build-record-app.sh smartrecruiters
-      - run: unzip -q build/blocksign-esign-smartrecruiters.zip -d build && node --test build/blocksign-smartrecruiters/tests/smartrecruiters.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-smartrecruiters
-          path: build/blocksign-esign-smartrecruiters.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/business-central/tsconfig.json
-      - run: scripts/build-record-app.sh business-central
-      - run: unzip -q build/blocksign-esign-business-central.zip -d build && node --test build/blocksign-business-central/tests/business-central.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-business-central
-          path: build/blocksign-esign-business-central.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/openproject/tsconfig.json
-      - run: scripts/build-record-app.sh openproject
-      - run: unzip -q build/blocksign-esign-openproject.zip -d build && node --test build/blocksign-openproject/tests/openproject.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-openproject
-          path: build/blocksign-esign-openproject.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/casavi/tsconfig.json
-      - run: scripts/build-record-app.sh casavi
-      - run: unzip -q build/blocksign-esign-casavi.zip -d build && node --test build/blocksign-casavi/tests/casavi.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-casavi
-          path: build/blocksign-esign-casavi.zip
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/rentman/tsconfig.json
-      - run: scripts/build-record-app.sh rentman
-      - run: unzip -q build/blocksign-esign-rentman.zip -d build && node --test build/blocksign-rentman/tests/rentman.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-rentman
-          path: build/blocksign-esign-rentman.zip
-      - run: npm --prefix plugins/nextcloud ci
-      - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
-      - run: npm --prefix plugins/nextcloud test
-      - run: scripts/build-nextcloud.sh
-      - run: |
-          mkdir -p build/nextcloud-package
-          unzip -q build/blocksign-esign-nextcloud.zip -d build/nextcloud-package
-          npm --prefix build/nextcloud-package/blocksign-nextcloud/plugins/nextcloud ci
-          node --test build/nextcloud-package/blocksign-nextcloud/tests/nextcloud.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-nextcloud
-          path: build/blocksign-esign-nextcloud.zip
-      - run: node tests/connect-packages.mjs
-      - run: npm --prefix plugins/node-red test
-      - run: scripts/build-node-red.sh
-      - run: |
-          unzip -q build/blocksign-esign-node-red.zip -d build
-          node tests/node-red-package.mjs build/blocksign-node-red
-          (cd build/blocksign-node-red && npm pack --dry-run)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-node-red
-          path: build/blocksign-esign-node-red.zip
-      - run: scripts/build-n8n.sh
-      - run: unzip -q build/blocksign-esign-n8n.zip -d build && node tests/n8n-runtime.mjs build/blocksign-n8n/workflows
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-n8n
-          path: build/blocksign-esign-n8n.zip
-      - run: node tests/connect-automation.mjs build/blocksign-n8n build/blocksign-node-red
-      - run: scripts/build-openai-mcp.sh && unzip -tq build/blocksign-mcp-openai.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-mcp-openai
-          path: build/blocksign-mcp-openai.zip
-  odoo:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python3 -m pip install requests
-      - run: python3 -B tests/connect-odoo.py
-      - run: scripts/build-odoo.sh
-      - run: unzip -q build/blocksign-esign-odoo.zip -d build/odoo-addons && tests/odoo-runtime.sh build/odoo-addons
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blocksign-esign-odoo
-          path: build/blocksign-esign-odoo.zip
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [test, odoo]
+    if: github.event.before == '479fe942c50189e3bed5f5883a69509bd2acf337'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 479fe942c50189e3bed5f5883a69509bd2acf337
+          persist-credentials: false
+      - name: Confirm successful main build and source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Maetti79/blocksign-shop-plugins/actions/runs/49584807811 | jq -e '.conclusion=="success" and .head_branch=="main" and .event=="push" and .head_sha=="479fe942c50189e3bed5f5883a69509bd2acf337" and .path==".github/workflows/check.yml"'
       - uses: actions/download-artifact@v4
         with:
+          github-token: ${{ github.token }}
+          run-id: 49584807811
           path: release-packages
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-          BLOCKSIGN_TAG: ${{ github.ref_name }}
+          BLOCKSIGN_TAG: v2026.12.15.1
         run: |
           set -euo pipefail
           mapfile -t filenames < <(awk -F'|' '/^\| \[/ {gsub(/ /, "", $8); print $8}' docs/connect-matrix.md | sort -u)
@@ -304,7 +46,7 @@ jobs:
               exit 1
             fi
           else
-            gh release create "$BLOCKSIGN_TAG" --verify-tag --draft --generate-notes
+            gh release create "$BLOCKSIGN_TAG" --target 479fe942c50189e3bed5f5883a69509bd2acf337 --draft --title "BlockSign Connect · 29 integrations · v2026.12.15.1" --notes "Tested integration packages for PHP, Node.js, Odoo and automation. PrestaShop Checkout inherits the main module connection. OpenAI MCP uses OAuth with PKCE. HubSpot and Dolibarr require production Connect activation or an existing API key. Check granted signature permissions before sending. See [setup and limitations](https://github.com/Maetti79/blocksign-shop-plugins/blob/v2026.12.15.1/docs/connect-matrix.md)."
           fi
           gh release upload "$BLOCKSIGN_TAG" "${assets[@]}" --clobber
           test "$(gh release view "$BLOCKSIGN_TAG" --json assets --jq '.assets[].name' | sort)" = "$(printf '%s\n' "${filenames[@]}")"
