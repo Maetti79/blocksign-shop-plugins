@@ -10,7 +10,7 @@ export function createApp(config: LexwareConfig & { origin: string; proxySecret:
   blocksign: Transport, send = pacedFetch()) {
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "Lexware Office", path: root,
-    recordLabel: "", idLabel: "Beleg",
+    recordLabel: "", idLabel: "Beleg", verifySendOnRetry: true,
   }, store, blocksign, new Lexware(config, send));
 }
 
