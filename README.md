@@ -65,7 +65,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | Professional services | MOCO | 0.1.2 | [Guide](plugins/moco/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.3 | [Guide](plugins/personio/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Recruitment | SmartRecruiters | 0.2.2 | [Guide](plugins/smartrecruiters/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Association | easyVerein | 0.2.2 | [Guide](plugins/easyverein/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Association | easyVerein | 0.2.3 | [Guide](plugins/easyverein/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Utility | epilot | 0.2.2 | [Guide](plugins/epilot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Property management | casavi | 0.2.2 | [Guide](plugins/casavi/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Construction | OpenProject | 0.2.2 | [Guide](plugins/openproject/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

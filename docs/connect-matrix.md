@@ -23,7 +23,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [assfinet](../plugins/assfinet/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + settings | blocksign-esign-assfinet.zip |
 | [business-central](../plugins/business-central/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-business-central.zip |
 | [casavi](../plugins/casavi/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-casavi.zip |
-| [easyverein](../plugins/easyverein/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-easyverein.zip |
+| [easyverein](../plugins/easyverein/README.md) | 0.2.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-easyverein.zip |
 | [epilot](../plugins/epilot/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-epilot.zip |
 | [erpnext](../plugins/erpnext/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-erpnext.zip |
 | [dolibarr](../plugins/dolibarr/README.md) | 0.1.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-dolibarr.zip |

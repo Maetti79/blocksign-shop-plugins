@@ -100,6 +100,17 @@ test("easyVerein token, member assignment and source preview", async (t) => {
   assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
 });
 
+test("separate easyVerein pages use one content-bound invitation", async (t) => {
+  const app = await setup(t);
+  const first = await app.open();
+  const second = await app.open();
+  await Promise.all([
+    app.start(field(first, "session"), choice(first)),
+    app.start(field(second, "session"), choice(second)),
+  ]);
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+});
+
 for (const level of ["aes", "fes", "qes", "pod"]) {
   test(level + " · invitation, evidence and verified filing on the member", async (t) => {
     const app = await setup(t, level);

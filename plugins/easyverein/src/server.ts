@@ -11,7 +11,7 @@ export function createApp(config: EasyVereinConfig & { origin: string; proxySecr
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "easyVerein", path: root,
     recordLabel: "Mitglied", idLabel: "easyVerein-Mitglieds-ID", verifySendOnRetry: true,
-    archiveSizeLimit: sourceLimit, preview: true,
+    archiveSizeLimit: sourceLimit, preview: true, stableInvitationKey: true,
     documentHint: "Prüfen Sie den easyVerein-Mitgliedsantrag vor dem Versand. Die Rückablage ersetzt erst nach Abschluss die Antrags-PDF am selben Mitglied.",
   }, store, blocksign, new EasyVerein(config, send));
 }
