@@ -1,6 +1,6 @@
 {
   "name": "@blocksign/esign-core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "BlockSign eSign client for Node.js, signature and delivery workflows, evidence downloads and order gates",
   "repository": {
     "type": "git",
@@ -48,7 +48,8 @@
     "dist/connect-cli.js",
     "dist/connect-cli.d.ts",
     "dist/connect-guide.js",
-    "dist/connect-guide.d.ts"
+    "dist/connect-guide.d.ts",
+    "dist/qr-encoder.mjs"
   ],
   "scripts": {
     "build": "tsc",

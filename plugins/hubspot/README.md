@@ -1,4 +1,4 @@
-# BlockSign eSign für HubSpot · 0.1.1
+# BlockSign eSign für HubSpot · 0.1.2
 
 [Projektübersicht auf Deutsch](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -52,6 +52,6 @@ Die Tests verwenden ausschließlich synthetische Daten und simulierte HubSpot-/B
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
 
 HubSpot ist im Connect-Manifest aktiviert. Prüfe die tatsächlich gewährten Rechte beim Setup. Ein vorhandener serverseitiger API-Key hat Vorrang.

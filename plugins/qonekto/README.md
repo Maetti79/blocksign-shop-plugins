@@ -67,4 +67,4 @@ Im Quellcode-Repository erstellt `scripts/build-record-app.sh qonekto` das Paket
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

@@ -6,7 +6,7 @@ To install a downloaded ZIP, place it in a dedicated local directory, e.g. `arti
 
 ```sh
 composer config repositories.blocksign artifact "$PWD/artifacts"
-composer require blocksign/esign-core:0.4.0
+composer require blocksign/esign-core:0.5.0
 ```
 
 The GitHub repository also supports installation from source. Use `composer config repositories.blocksign vcs https://github.com/Maetti79/blocksign-shop-plugins` and `composer require blocksign/esign-core:dev-main`. Commit your lockfile. Once indexed on Packagist the VCS configuration is optional. The ZIP version is separate from repository tags.

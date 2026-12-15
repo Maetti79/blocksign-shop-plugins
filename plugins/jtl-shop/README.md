@@ -27,4 +27,4 @@ Der erste Adapter deckt Bestellungen mit Kundenkonto ab. Vorab-Signatur im Check
 
 ## BlockSign Connect
 
-Install the complete plugin ZIP. Set `BLOCKSIGN_CONNECT_FILE` outside the web root for the shop and its workers. In the installed module directory run `php blocksign.php setup`. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Install the complete plugin ZIP. Set `BLOCKSIGN_CONNECT_FILE` outside the web root for the shop and its workers. In the installed module directory run `php blocksign.php connect`. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

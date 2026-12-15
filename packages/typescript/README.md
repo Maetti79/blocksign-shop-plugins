@@ -2,7 +2,7 @@
 
 Node.js 22+ ESM client and TypeScript declarations for BlockSign eSign. Supports EES (`aes`), FES, QES, delivery proof (`pod`), PDF and signature audit downloads. GPL-3.0-or-later.
 
-Install the downloaded package with `npm install ./blocksign-esign-core-0.4.0.tgz`. After npm publication use `npm install @blocksign/esign-core`. TypeScript users need TypeScript 5.7+ and matching `@types/node`.
+Install the downloaded package with `npm install ./blocksign-esign-core-0.5.0.tgz`. After npm publication use `npm install @blocksign/esign-core`. TypeScript users need TypeScript 5.7+ and matching `@types/node`.
 
 ```js
 import { allows, placement, transport } from "@blocksign/esign-core";

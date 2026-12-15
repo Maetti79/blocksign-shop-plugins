@@ -1,25 +1,20 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { billing, ConnectError, issuer, signingScopes, type ConnectStatus } from "./connect.ts";
+import { billing, completeUri, ConnectError, issuer, signingScopes, type ConnectStatus } from "./connect.ts";
+import { qrcode } from "./qr-encoder.mjs";
 
-// Static QR v3-M matrices, four-module border, 37 bits per row, MSB first.
-// The printed user code is entered separately. No third-party QR service or credential in either URL.
-const matrices = new Map([
-  ["https://blocksign.io/connect", "AAAAAAAAAAAAAAAAAAAAAAAAAP7AY/gEEwaQQC6DfLoBdUdF0Auo7i6AQWupBAP6qq/gABpLAACLp8/IAkWDX8AG7csiAEGbsrALNUTBADxXU/wC/AO7oBUOTBMA1h/MEAZMgR7AC6XBSgAjm/UwDnLE/IAAd0xEA/vD66AQRkkTALrfv9gF06OggC6Uzx4BBKMXsA/soO0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="],
-  ["https://blocksign.io/workspace/billing", "AAAAAAAAAAAAAAAAAAAAAAAAAP5yI/gEFvZQQC6wRroBdbuF0Auhia6AQTs1BAP6qq/gABpXAACCiFZwA+o7zYA0pdvAAftZPYAAaEiwgBz8z8wCf6e1gAqjEaUAqyhQYAcnPN3AMY5/cgFzCnoAC/+1+4AAWZRgA/iG64AQQXERALoGn8gF0lljQC6a//wBBMQM0A/v9SoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="],
-]);
-
-export function terminalQr(url: string) {
-  const matrix = matrices.get(url);
-  if (!matrix) return "";
-  const bytes = Buffer.from(matrix, "base64");
-  const pixel = (n: number) => (bytes[n >> 3] >> (7 - (n & 7))) & 1;
+// Only public endpoints or the verified code fragment. Four white modules on all sides.
+export function terminalQr(url: string, code = "", columns = 0) {
+  if (url !== issuer + "/connect" && url !== billing && !completeUri(code, url)) return "";
+  const qr = qrcode(0, "M");
+  qr.addData(url, "Byte");
+  qr.make();
+  const size = qr.getModuleCount() + 8;
+  if (columns && columns <= size) return "";
+  const pixel = (x: number, y: number) => Number(x >= 4 && x < size - 4 && y >= 4 && y < size - 4 && qr.isDark(y - 4, x - 4));
   let result = "";
-  for (let y = 0; y < 37; y += 2) {
+  for (let y = 0; y < size; y += 2) {
     let line = "";
-    for (let x = 0; x < 37; x++) {
-      const n = y * 37 + x;
-      line += " ▀▄█"[pixel(n) + 2 * pixel(n + 37)];
-    }
+    for (let x = 0; x < size; x++) line += " ▀▄█"[pixel(x, y) + 2 * pixel(x, y + 1)];
     result += "\x1b[30;107m" + line + "\x1b[0m\n";
   }
   return result;
@@ -45,6 +40,7 @@ type Flow = {
   status: (remainingMs: number) => Promise<ConnectStatus>;
   show: (url: string, state: string, waiting: boolean) => void;
   wait: boolean;
+  sameBrowser?: boolean;
   available?: () => Promise<boolean>;
   pause?: (ms: number) => Promise<void>;
   now?: () => number;
@@ -58,10 +54,10 @@ export async function guideBilling(id: string, initial: ConnectStatus, flow: Flo
   const authorized = () => signingScopes.every(s => s === "offline_access" || info.scopes.includes(s));
   if (!authorized()) return {info};
   if (id === "shopify") return {info, action:"use_shop_admin"};
-  if (info.billing_manage_url !== billing || !await (flow.available ?? billingAvailable)()) {
+  if (info.billing_manage_url !== billing || (!flow.sameBrowser && !await (flow.available ?? billingAvailable)())) {
     return {info, action:"billing_page_unavailable"};
   }
-  flow.show(billing, info.billing_state, flow.wait);
+  flow.show(flow.sameBrowser ? "" : billing, info.billing_state, flow.wait);
   if (!flow.wait) return {info, action:"check_status_after_billing"};
   const now = flow.now ?? (() => performance.now());
   const deadline = now() + 300_000;

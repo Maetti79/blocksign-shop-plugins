@@ -177,6 +177,15 @@ final class Connect
         return $this->read($this->file) !== null;
     }
 
+    public static function completeUri(string $code, mixed $candidate): ?string
+    {
+        if (!preg_match('/^[A-Za-z0-9 -]{3,48}$/D', $code) || !preg_match('/[A-Za-z0-9]/', $code)) {
+            return null;
+        }
+        $expected = self::ORIGIN . '/connect#code=' . rawurlencode($code);
+        return $candidate === $expected ? $expected : null;
+    }
+
     public function begin(string $owner): array
     {
         if ($this->linked()) {
@@ -200,16 +209,19 @@ final class Connect
             'client_id' => $client['client_id'], 'scope' => implode(' ', array_intersect(self::REQUIRED, $client['scopes'])),
         ]);
         if (($result['verification_uri'] ?? '') !== self::ORIGIN . '/connect' ||
-            !preg_match('/^[A-Za-z0-9 -]{3,48}$/D', $result['user_code'] ?? '') ||
+            !is_string($result['user_code'] ?? null) || !preg_match('/^[A-Za-z0-9 -]{3,48}$/D', $result['user_code']) ||
+            !preg_match('/[A-Za-z0-9]/', $result['user_code']) || $result['user_code'] === ($result['device_code'] ?? null) ||
             !is_int($result['expires_in'] ?? null) || $result['expires_in'] < 1 || $result['expires_in'] > 3600) {
             throw new RuntimeException('invalid_challenge');
         }
-        $interval = max(1, (int) ($result['interval'] ?? 5));
+        $complete = self::completeUri($result['user_code'], $result['verification_uri_complete'] ?? null);
+        $interval = min($result['expires_in'], max(1, (int) ($result['interval'] ?? 5), (int) ($result['retry_after'] ?? 0)));
         $this->save($this->pendingFile($owner), [
             'device' => self::secret($result['device_code'] ?? null), 'client' => $client['client_id'],
             'expires' => $this->now() + $result['expires_in'], 'interval' => $interval, 'after' => $this->now() + $interval,
         ]);
-        return ['uri' => self::ORIGIN . '/connect', 'code' => $result['user_code'], 'interval' => $interval, 'seconds' => $result['expires_in']];
+        return ['uri' => self::ORIGIN . '/connect', 'code' => $result['user_code'], 'interval' => $interval,
+            'seconds' => $result['expires_in']] + ($complete ? ['complete' => $complete] : []);
     }
 
     private function pendingFile(string $owner): string

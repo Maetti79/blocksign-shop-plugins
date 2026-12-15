@@ -79,22 +79,22 @@ function platformStep(id: string) {
 
 export async function cli(args: string[], packagedId?: string, probe?: (env: NodeJS.ProcessEnv) => Promise<boolean>) {
   const json = args.includes("--json");
-  const nonInteractive = json || args.includes("--non-interactive") || !process.stdin.isTTY;
+  const nonInteractive = json || args.includes("--non-interactive") || !process.stdin.isTTY || !process.stderr.isTTY;
   const interactive = !nonInteractive && !json;
-  const showLink = (url: string) => {
+  const showLink = (url: string, complete?: string, code?: string) => {
     process.stderr.write(url + "\n");
-    if (interactive && process.stderr.isTTY && !args.includes("--no-qr") && !process.env.NO_COLOR &&
-        process.env.TERM !== "dumb" && (!process.stderr.columns || process.stderr.columns > 37)) {
-      process.stderr.write(terminalQr(url));
+    if (interactive && !args.includes("--no-qr") && !process.env.NO_COLOR &&
+        process.env.TERM !== "dumb") {
+      process.stderr.write(terminalQr(complete ?? url, code, process.stderr.columns || Number(process.env.COLUMNS)));
     }
   };
   const report = (data: Record<string, unknown>) => console.log(json ? JSON.stringify(data) :
     Object.entries(data).map(([k,v]) => k + "  " + (Array.isArray(v) ? v.join(", ") : v)).join("\n"));
   const value = (key: string) => args.includes(key) ? args[args.indexOf(key) + 1] : undefined;
   try {
-    const cmd = args[0] ?? "help";
+    const cmd = args[0] === "connect" ? "setup" : args[0] ?? "help";
     if (cmd === "help" || args.includes("--help")) {
-      report({usage: "blocksign setup|login|status|test|doctor|billing|logout|update --integration ID [--config FILE] [--json] [--non-interactive] [--no-qr] [--no-wait]"});
+      report({usage: "blocksign connect|setup|login|status|test|doctor|billing|logout|update --integration ID [--config FILE] [--json] [--non-interactive] [--no-qr] [--no-wait]"});
       return;
     }
     const id = packagedId || value("--integration");
@@ -117,6 +117,17 @@ export async function cli(args: string[], packagedId?: string, probe?: (env: Nod
       if (!args.includes("--yes") && (nonInteractive || await ask("Installation trennen? [ja]") !== "ja")) throw new ConnectError("confirmation_required");
       await client.logout();
       return report({disconnected:true});
+    }
+    if (!key && !store.read() && (nonInteractive || !["login","setup"].includes(cmd))) {
+      report({connected:false, next_action:"login", missingSettings:missing()});
+      process.exitCode = 2;
+      return;
+    }
+    const status = () => key ? client.testKey(key) : client.status();
+    const previous = key || store.read() ? await status() : undefined;
+    if (key && previous && existsSync(file + ".organization") &&
+        readPrivate(file + ".organization") !== JSON.stringify([id, previous.organization?.id])) {
+      throw new ConnectError("connection_mismatch");
     }
     if (cmd === "setup" && interactive && missing().length) {
       const dir = dirname(file);
@@ -142,34 +153,30 @@ export async function cli(args: string[], packagedId?: string, probe?: (env: Nod
       });
       if (!json) report({privateSettings:app, proxy:"Configure the reverse proxy as described in the integration README."});
     }
-    if (!key && !store.read() && (nonInteractive || !["login","setup"].includes(cmd))) {
-      report({connected:false, next_action:"login", missingSettings:missing()});
-      process.exitCode = 2;
-      return;
-    }
-    const status = () => key ? client.testKey(key) : client.status();
-    let info = key || store.read() ? await status() :
-      await client.login(({uri,code,seconds}) => {
-        process.stderr.write("Bei BlockSign anmelden oder registrieren und die Organisation auswählen.\n");
-        showLink(uri);
+    let sameBrowser = false;
+    let info = previous ??
+      await client.login(({uri,code,seconds,complete}) => {
+        sameBrowser = !!complete;
+        process.stderr.write("BlockSign Connect · " + id + "\n");
+        process.stderr.write("Bei BlockSign anmelden oder registrieren. Beim Öffnen des Textlinks den Kurzcode eingeben.\n");
+        showLink(uri, complete, code);
         process.stderr.write("Code: " + code + " (" + seconds + " s)\n");
+        process.stderr.write("Code im Browser vergleichen und nur bei Übereinstimmung Workspace und Rechte bestätigen.\n");
       });
     const missingRights = () => signingScopes.filter(s => s !== "offline_access" && !info.scopes.includes(s));
-    if (key && existsSync(file + ".organization") &&
-        readPrivate(file + ".organization") !== JSON.stringify([id, info.organization?.id])) {
-      throw new ConnectError("connection_mismatch");
-    }
     let action: string | undefined;
     let publicLink: string | undefined;
     if ((cmd === "billing" || (cmd === "setup" && interactive && !missing().length)) && !missingRights().length) {
       const flow = await guideBilling(id, info, {
+        sameBrowser,
         status: remaining => client.pollStatus(remaining, key), wait: cmd === "setup" && !args.includes("--no-wait"),
         show(url, state, waiting) {
           if (!interactive) { publicLink = url; return; }
           process.stderr.write("Organisation  " + safeName(info.organization?.name) + "\n");
           process.stderr.write(state === "past_due" ? "Bitte Abrechnung im Browser prüfen.\n" :
             "Bitte Abrechnung im Browser einrichten. Die CLI erfasst keine Zahlungsdaten.\n");
-          showLink(url);
+          if (url) showLink(url);
+          else process.stderr.write("Im selben Browser fortfahren. Kein weiterer Scan nötig.\n");
           if (waiting) process.stderr.write("Warte bis zu fünf Minuten auf die Bestätigung von BlockSign.\n");
         },
       });

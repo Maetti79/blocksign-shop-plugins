@@ -1,4 +1,4 @@
-# BlockSign eSign für onOffice enterprise · 0.2.1
+# BlockSign eSign für onOffice enterprise · 0.2.2
 
 BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein vorhandenes PDF aus einem **Kontakt** oder **Immobilienobjekt** und versendet eine Einladung zur elektronischen Signatur (EES, FES, QES) oder zum bestätigten Empfang (Zustellnachweis). Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen, Sondervereinbarungen und Objektunterlagen.
 
@@ -41,4 +41,4 @@ Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der signierten Sitz
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

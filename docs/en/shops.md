@@ -36,7 +36,7 @@ Magento is intentionally scoped to already issued invoices and does not change c
 
 | Feature | Magento Open Source / Adobe Commerce 2.4 |
 | --- | --- |
-| Package | Tested CI ZIP · version 0.1.1 |
+| Package | Tested CI ZIP · version 0.1.2 |
 | Source document | Existing Magento invoice PDF |
 | Recipient and record binding | Yes · assigned order customer, invoice ID, order ID and PDF SHA-256 |
 | EES, FES and QES | Yes |

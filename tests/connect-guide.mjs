@@ -17,7 +17,7 @@ function mock(next = ready) {
   };
   return {calls, flow};
 }
-test("terminal QR only uses the two public URLs",()=>{
+test("terminal QR without a matching challenge only allows the two public URLs",()=>{
   for (const url of ["https://blocksign.io/connect",billing]) {
     const qr = terminalQr(url);
     assert.equal(qr.trimEnd().split("\n").length,19);
@@ -107,4 +107,20 @@ test("incomplete grants, cancellation and revoked sessions never trigger another
   flow.pause = async () => { throw new Error("cancelled"); };
   await assert.rejects(guideBilling("lexware-office",setup,flow),/cancelled/);
   await assert.rejects(guideBilling("qonekto",setup,flow),/connection_mismatch/);
+});
+
+test("single scan continues in the same browser without a billing preflight or second QR",async()=>{
+  for (const first of [setup,debt]) {
+    const {flow,calls} = mock();
+    flow.sameBrowser = true;
+    flow.available = () => assert.fail("unexpected public billing request");
+    flow.show = (url,state,waiting) => {
+      assert.equal(url,"");
+      assert.equal(state,first.billing_state);
+      assert.equal(waiting,true);
+      calls.shown++;
+    };
+    assert.deepEqual(await guideBilling(first.integration_id,first,flow),{info:ready});
+    assert.deepEqual(calls,{shown:1,reads:1,elapsed:5000});
+  }
 });

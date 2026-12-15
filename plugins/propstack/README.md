@@ -1,4 +1,4 @@
-# BlockSign eSign für Propstack · 0.3.1
+# BlockSign eSign für Propstack · 0.3.2
 
 Über die selbst gehostete Web-App versenden Mitarbeitende vorhandene PDFs aus **Kontakten, Immobilien oder Projekten**. BlockSign holt eine einfache, fortgeschrittene oder qualifizierte elektronische Signatur (EES, FES, QES) oder einen elektronischen Zustellnachweis ein. Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen und Objektunterlagen. Bestätigte PDFs lassen sich privat am ursprünglichen Datensatz ablegen. [Propstack-Dokument-API](https://docs.propstack.de/reference/dokumente) · [Zuletzt veröffentlichte Version auf GitHub](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip)
 
@@ -79,4 +79,4 @@ Der Anwendungsport bleibt im internen Netz. API-Keys, Proxy-Header und signierte
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

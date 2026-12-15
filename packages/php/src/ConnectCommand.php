@@ -5,15 +5,31 @@ namespace BlockSign\ESign;
 
 final class ConnectCommand
 {
+    private static function columns(): int
+    {
+        $columns = (int) getenv('COLUMNS');
+        if ($columns > 0 || !function_exists('proc_open') || !is_executable('/usr/bin/stty')) {
+            return $columns;
+        }
+        // SSH and Docker often provide a PTY without exporting COLUMNS.
+        $process = @proc_open(['/usr/bin/stty', 'size'], [0 => STDERR, 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+        if (!is_resource($process)) {
+            return 0;
+        }
+        $size = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        return proc_close($process) === 0 && preg_match('/^\d+\s+(\d+)$/', (string) $size, $match) ? (int) $match[1] : 0;
+    }
+
     public static function run(array $argv, ?string $integration = null): int
     {
         $json = in_array('--json', $argv, true);
-        $interactive = !$json && !in_array('--non-interactive', $argv, true) && stream_isatty(STDIN);
-        $showLink = static function (string $url) use ($interactive, $argv): void {
+        $interactive = !$json && !in_array('--non-interactive', $argv, true) && stream_isatty(STDIN) && stream_isatty(STDERR);
+        $showLink = static function (string $url, ?string $complete = null, string $code = '') use ($interactive, $argv): void {
             fwrite(STDERR, $url . PHP_EOL);
-            if ($interactive && stream_isatty(STDERR) && !in_array('--no-qr', $argv, true)
-                && !getenv('NO_COLOR') && getenv('TERM') !== 'dumb' && (!getenv('COLUMNS') || (int) getenv('COLUMNS') > 37)) {
-                fwrite(STDERR, ConnectGuide::terminalQr($url));
+            if ($interactive && !in_array('--no-qr', $argv, true)
+                && !getenv('NO_COLOR') && getenv('TERM') !== 'dumb') {
+                fwrite(STDERR, ConnectGuide::terminalQr($complete ?? $url, $code, self::columns()));
             }
         };
         $option = static function (string $flag) use ($argv): ?string {
@@ -29,9 +45,9 @@ final class ConnectCommand
                 }
             }
         };
-        $cmd = $argv[1] ?? '--help';
+        $cmd = ($argv[1] ?? '') === 'connect' ? 'setup' : ($argv[1] ?? '--help');
         if (in_array('--help', $argv, true) || $cmd === '--help' || $cmd === 'help') {
-            $write(['usage' => 'blocksign setup|login|status|test|doctor|billing|logout|update --integration ID --config FILE [--json] [--non-interactive] [--no-qr] [--no-wait]']);
+            $write(['usage' => 'blocksign connect|setup|login|status|test|doctor|billing|logout|update --integration ID --config FILE [--json] [--non-interactive] [--no-qr] [--no-wait]']);
             return 0;
         }
         if ($cmd === 'billing' && ($integration ?? $option('--integration')) === 'shopify') {
@@ -60,6 +76,7 @@ final class ConnectCommand
                 $write(['disconnected' => true]);
                 return 0;
             }
+            $sameBrowser = false;
             if ($key) {
                 $status = $client->testKey($key);
                 $client->checkBinding($status);
@@ -67,9 +84,12 @@ final class ConnectCommand
                 $status = $client->status();
             } elseif (in_array($cmd, ['setup','login'], true) && $interactive) {
                 $device = $client->begin('cli');
-                fwrite(STDERR, "Bei BlockSign anmelden oder registrieren und die Organisation auswählen." . PHP_EOL);
-                $showLink($device['uri']);
+                $sameBrowser = isset($device['complete']);
+                fwrite(STDERR, 'BlockSign Connect · ' . $integration . PHP_EOL);
+                fwrite(STDERR, "Bei BlockSign anmelden oder registrieren. Beim Öffnen des Textlinks den Kurzcode eingeben." . PHP_EOL);
+                $showLink($device['uri'], $device['complete'] ?? null, $device['code']);
                 fwrite(STDERR, 'Code: ' . $device['code'] . '  (' . $device['seconds'] . ' s)' . PHP_EOL);
+                fwrite(STDERR, 'Code im Browser vergleichen und nur bei Übereinstimmung Workspace und Rechte bestätigen.' . PHP_EOL);
                 $wait = $device['interval'];
                 do {
                     sleep($wait);
@@ -93,11 +113,15 @@ final class ConnectCommand
                         fwrite(STDERR, 'Organisation  ' . self::name($status) . PHP_EOL);
                         fwrite(STDERR, ($state === 'past_due' ? 'Bitte Abrechnung im Browser prüfen.' :
                             'Bitte Abrechnung im Browser einrichten. Die CLI erfasst keine Zahlungsdaten.') . PHP_EOL);
-                        $showLink($url);
+                        if ($url !== '') {
+                            $showLink($url);
+                        } else {
+                            fwrite(STDERR, 'Im selben Browser fortfahren. Kein weiterer Scan nötig.' . PHP_EOL);
+                        }
                         if ($waiting) {
                             fwrite(STDERR, 'Warte bis zu fünf Minuten auf die Bestätigung von BlockSign.' . PHP_EOL);
                         }
-                    }, $cmd === 'setup' && !in_array('--no-wait', $argv, true)
+                    }, $cmd === 'setup' && !in_array('--no-wait', $argv, true), sameBrowser: $sameBrowser
                 );
             }
             $ready = $status['can_send'] && $status['billing_state'] === 'ready' &&

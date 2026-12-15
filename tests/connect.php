@@ -60,6 +60,22 @@ try {
         $client = new Connect($id, $file, $send, $clock);
         $worker = new Connect($id, $file, $send, $clock);
         checkConnect(!$client->linked());
+        $base = 'https://blocksign.io/connect';
+        $expected = $base . '#code=F7%20P9';
+        $f['challenge']['user_code'] = 'F7 P9';
+        foreach ([$expected, null, [], $base . '#code=F7+P9', $base . '#code=F7 P9',
+                  $expected . '#bad', $expected . '&extra=1', $expected . '?extra=1', $expected . "\n",
+                  'https://blocksign.io:443/connect#code=F7%20P9', 'https://blocksign.io//connect#code=F7%20P9'] as $candidate) {
+            $f['challenge']['verification_uri_complete'] = $candidate;
+            $result = $client->begin('test');
+            checkConnect(($result['complete'] ?? null) === ($candidate === $expected ? $expected : null));
+            checkConnect(!str_contains(file_get_contents($file . '.pending-' . hash('sha256','test')), 'F7'));
+        }
+        $f['challenge']['user_code'] = 'ABCD-EFGH';
+        unset($f['challenge']['verification_uri_complete']);
+        $f['challenge']['verification_uri'] .= '?next=x';
+        failsWith(fn() => $client->begin('a'), 'invalid_challenge');
+        $f['challenge']['verification_uri'] = $base;
         checkConnect($client->begin('a')['code'] === 'ABCD-EFGH');
         failsWith(fn() => $client->poll('b'), 'expired_token');
         checkConnect($client->poll('a')['wait'] === 2);

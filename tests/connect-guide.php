@@ -82,3 +82,18 @@ foreach (['cancelled', 'reauthorize'] as $error) {
     } catch (RuntimeException $e) { verifyGuide($e->getMessage() === $error); }
 }
 echo "PASS PHP server delay, throttling, reduced grant, cancellation and revoked access\n";
+
+foreach ([$setup, $debt] as $initial) {
+    $shown = 0;
+    $result = ConnectGuide::guideBilling(
+        'woocommerce', $initial, static fn() => $ready,
+        static function ($url) use (&$shown) { verifyGuide($url === ''); ++$shown; },
+        true, static fn() => throw new LogicException('Unexpected billing request'), static fn() => null,
+        sameBrowser: true
+    );
+    verifyGuide($shown === 1 && $result === [$ready, null]);
+}
+$uri = 'https://blocksign.io/connect#code=ABCD-EFGH';
+verifyGuide(str_contains(ConnectGuide::approvalSvg($uri, 'ABCD-EFGH'), '<svg'));
+verifyGuide(ConnectGuide::approvalSvg($uri, 'ABCD-OTHER') === '');
+verifyGuide(ConnectGuide::terminalQr($uri, 'ABCD-OTHER') === '');

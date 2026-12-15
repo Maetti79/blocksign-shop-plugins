@@ -33,6 +33,7 @@ function mock(t, id = "lexware-office") {
     if (errors.length) {
       const error = errors.shift();
       if (error === "lost") throw Error();
+      if (typeof error === "object") return Response.json({error:error.reason},{status:400,headers:{"retry-after":error.retry}});
       return Response.json({error},{status:400});
     }
     return Response.json(f.tokens);
@@ -147,4 +148,26 @@ test("matrix and CI agree on every release filename and versioned Node package",
     }
   }
   assert.equal(names.size,plugins.length);
+});
+
+test("device display verifies the raw fragment and keeps all public codes out of storage",async t=>{
+  const base = issuer+"/connect";
+  const expected = base+"#code=F7%20P9";
+  for (const complete of [expected, undefined, null, {}, base+"#code=F7+P9", base+"#code=F7 P9",
+      expected+"#other", expected+"&next=1", expected+"?x=1", expected+"\n", base+"#code=F7%20P0",
+      issuer+":443/connect#code=F7%20P9", issuer+"//connect#code=F7%20P9", issuer+".invalid/connect#code=F7%20P9"]) {
+    const {client,f,file,errors,waits} = mock(t);
+    Object.assign(f.challenge,{user_code:"F7 P9",verification_uri_complete:complete});
+    errors.push({reason:"authorization_pending",retry:"9"},{reason:"slow_down",retry:"18"});
+    await client.login(data=>assert.deepEqual(data,{uri:base, code:"F7 P9", seconds:120,
+      ...(complete===expected?{complete:expected}:{})}));
+    assert.deepEqual(waits,[2000,9000,18000]);
+    assert.doesNotMatch(readFileSync(file,"utf8"),/F7|#code=|test-private/);
+  }
+  for (const invalid of [{user_code:"A\nB"}, {user_code:"   "}, {device_code:"ABCD-EFGH"},
+      {verification_uri:base+"?invalid=1"}, {expires_in:3601}]) {
+    const {client,f} = mock(t);
+    Object.assign(f.challenge, invalid);
+    await assert.rejects(client.login(()=>assert.fail("invalid challenge shown")),/invalid_challenge/);
+  }
 });

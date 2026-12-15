@@ -8,7 +8,9 @@ import { randomBytes } from "node:crypto";
 const [n8n, red] = process.argv.slice(2).map(p=>resolve(p));
 for (const dir of [n8n,red]) {
   const help = execFileSync(process.execPath,[join(dir,"blocksign.mjs"),"setup","--help","--json"]);
-  assert.ok(JSON.parse(help).usage);
+  assert.ok(JSON.parse(help).usage.includes("connect|setup"));
+  assert.equal(JSON.parse(readFileSync(join(dir,"package.json"))).scripts.connect,"node blocksign.mjs connect");
+  assert.ok(readdirSync(join(dir,"connect")).includes("qr-encoder.mjs"));
   assert.equal(JSON.parse(readFileSync(join(dir,"package.json"))).scripts.setup,"node blocksign.mjs setup");
   assert.match(readFileSync(join(dir,"CONNECT.de.md"),"utf8"),/npm run setup/);
 }
