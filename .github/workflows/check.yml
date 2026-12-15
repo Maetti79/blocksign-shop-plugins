@@ -131,6 +131,13 @@ jobs:
         with:
           name: blocksign-esign-pipedrive
           path: build/blocksign-esign-pipedrive.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/hubspot/tsconfig.json
+      - run: scripts/build-record-app.sh hubspot
+      - run: unzip -q build/blocksign-esign-hubspot.zip -d build && node --test build/blocksign-hubspot/tests/hubspot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-hubspot
+          path: build/blocksign-esign-hubspot.zip
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/lexware-office/tsconfig.json
       - run: scripts/build-record-app.sh lexware-office
       - run: unzip -q build/blocksign-esign-lexware-office.zip -d build && node --test build/blocksign-lexware-office/tests/lexware-office.mjs

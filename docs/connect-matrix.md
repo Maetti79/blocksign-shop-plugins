@@ -4,7 +4,7 @@
 
 Each direct integration supports device authorization alongside the existing API key. PrestaShop Checkout inherits the parent connection. OpenAI MCP retains its dedicated OAuth client with PKCE. The version column refers to this source tree. Download the matching artifact from a successful build. Public release ZIPs may predate Connect.
 
-**S** requires `documents:read`, `documents:write`, `signatures:read`, `signatures:write`, `signatures:send` and `offline_access`. **P** marks the seven clients where the production manifest on 2026-12-15 lacked `signatures:write`. Signature preparation requires this permission. The runtime checks the actual grant.
+**S** requires `documents:read`, `documents:write`, `signatures:read`, `signatures:write`, `signatures:send` and `offline_access`. **P** marks the seven clients where the production manifest on 2026-12-15 lacked `signatures:write`. **M** means that the new integration still needs activation in the production Connect manifest; the existing BlockSign API key remains usable. Signature preparation requires the complete grant. The runtime checks the actual grant.
 
 Tests use simulated credentials. “Provider” means a read-only check is available during setup. “Settings” requires separate confirmation on the platform. Adapter tests run outside the automation editor. The original n8n workflows run in Docker in CI. The MCP check covers configuration only. No live tenant login, checkout or signature is included.
 
@@ -16,6 +16,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [easyverein](../plugins/easyverein/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-easyverein.zip |
 | [epilot](../plugins/epilot/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-epilot.zip |
 | [erpnext](../plugins/erpnext/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-erpnext.zip |
+| [hubspot](../plugins/hubspot/README.md) | 0.1.0 | ZIP · npm run setup | Deployment / private Node file | M | Node + provider | blocksign-esign-hubspot.zip |
 | [jtl-shop](../plugins/jtl-shop/README.md) | 0.2.0 | PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-jtl-shop.zip |
 | [jtl-wawi](../plugins/jtl-wawi/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + optional record | blocksign-esign-jtl-wawi.zip |
 | [lexware-office](../plugins/lexware-office/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-lexware-office.zip |

@@ -51,6 +51,7 @@ Platform-specific support and limitations are documented in the detailed matrice
 | CRM | assfinet Cloud | 0.2.0 | [Guide](plugins/assfinet/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
 | CRM | Propstack | 0.3.0 | [Guide](plugins/propstack/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
 | CRM | Pipedrive | 0.2.0 | [Guide](plugins/pipedrive/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
+| CRM | HubSpot | 0.1.0 | [Guide](plugins/hubspot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | AMEISE via Qonekto | 0.2.0 | [Guide](plugins/qonekto/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | JTL-Wawi | 0.2.0 | [Guide](plugins/jtl-wawi/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
 | ERP | Odoo 19 | 19.0.1.1.0 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |

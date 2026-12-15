@@ -61,7 +61,7 @@ test("every plugin appears exactly once in both integration catalogs", () => {
   const english = catalog(read("README.md"), "## Integrations and packages", "## Documentation by system type");
   const german = catalog(read("liesmich.md"), "## Integrationen und Pakete", "## Dokumentation nach Systemtyp");
 
-  assert.equal(plugins.length, 27, "Update the catalog test when adding or removing plugins");
+  assert.equal(plugins.length, 28, "Update the catalog test when adding or removing plugins");
   for (const plugin of plugins) {
     const guide = `plugins/${plugin}/README.md`;
     assert.ok(existsSync(join(root, guide)), `${plugin} has no README.md`);
