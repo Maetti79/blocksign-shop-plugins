@@ -2,6 +2,24 @@
 
 [Documentation index](../README.md) · [Deutsch](../de/others.md) · [Repository overview](../../README.md)
 
+## Professional services integrations
+
+| Feature | MOCO |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source document | Current PDF generated for one MOCO offer |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes |
+| Secure return filing | Yes · new offer attachment with complete SHA-256 digest in its deterministic name |
+| Rights and record assignment check | Yes · API-key rights, exact offer, customer-approval assignment, email and offer revision |
+| Platform constraints | Customer approval with email must already exist; attachment API has no content re-download, so verification uses the accepted API response and digest-bearing name |
+| Automated package and functional tests | Passed · simulated APIs |
+| End-to-end acceptance with an authorized account | Open |
+
+Agency and consulting teams review the current MOCO offer PDF, request a signature or proof of delivery and file the confirmed version as a content-addressed attachment on the same offer. [Set up MOCO](../../plugins/moco/README.md)
+
 ## HR integrations
 
 | Feature | Personio |

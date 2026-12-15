@@ -59,6 +59,7 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 | ERP | ERPNext / Frappe | 0.2.0 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.0 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dynamics 365 Business Central | 0.2.0 | [Anleitung](plugins/business-central/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Dienstleistungen | MOCO | 0.1.0 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.0 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Personalvermittlung | SmartRecruiters | 0.2.0 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Verein | easyVerein | 0.2.0 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
@@ -78,6 +79,7 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 | Shops | [Shop-Integrationen](docs/de/shops.md) |
 | CRM | [CRM-Integrationen](docs/de/crm.md) |
 | ERP | [ERP-Integrationen](docs/de/erp.md) |
+| Dienstleistungen | [Dienstleistungs-Integrationen](docs/de/others.md#dienstleistungs-integrationen) |
 | HR | [HR-Integrationen](docs/de/others.md#hr-integrationen) |
 | Personalvermittlung | [Personalvermittlungs-Integrationen](docs/de/others.md#personalvermittlungs-integrationen) |
 | Vereine | [Vereins-Integrationen](docs/de/others.md#vereins-integrationen) |

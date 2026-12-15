@@ -166,6 +166,13 @@ jobs:
         with:
           name: blocksign-esign-dolibarr
           path: build/blocksign-esign-dolibarr.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/moco/tsconfig.json
+      - run: scripts/build-record-app.sh moco
+      - run: unzip -q build/blocksign-esign-moco.zip -d build && node --test build/blocksign-moco/tests/moco.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-moco
+          path: build/blocksign-esign-moco.zip
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/personio/tsconfig.json
       - run: scripts/build-record-app.sh personio
       - run: unzip -q build/blocksign-esign-personio.zip -d build && node --test build/blocksign-personio/tests/personio.mjs

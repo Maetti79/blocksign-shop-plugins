@@ -2,6 +2,24 @@
 
 [Dokumentationsindex](../README.md) · [English](../en/others.md) · [Repository-Übersicht](../../liesmich.md)
 
+## Dienstleistungs-Integrationen
+
+| Funktion | MOCO |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokument | Aktuell erzeugte PDF eines MOCO-Angebots |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Sichere Rückablage | Ja · neuer Angebotsanhang mit vollständigem SHA-256-Wert im deterministischen Namen |
+| Rechte und Datensatzzuordnung prüfen | Ja · API-Key-Rechte, konkretes Angebot, Kundenfreigabe-Zuordnung, E-Mail und Angebotsrevision |
+| Plattformbeschränkungen | Kundenfreigabe mit E-Mail muss bereits bestehen; die Anhang-API bietet keinen Inhaltsdownload, daher Prüfung über angenommene API-Antwort und Digest im Namen |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Agenturen und Beratungen prüfen das aktuelle MOCO-Angebots-PDF, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte Fassung als inhaltsadressierten Anhang am selben Angebot ab. [MOCO einrichten](../../plugins/moco/README.md)
+
 ## HR-Integrationen
 
 | Funktion | Personio |
