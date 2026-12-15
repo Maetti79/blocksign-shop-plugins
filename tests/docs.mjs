@@ -25,6 +25,11 @@ function read(relativePath) {
   return readFileSync(join(root, relativePath), "utf8");
 }
 
+function anchors(markdown) {
+  return new Set([...markdown.matchAll(/^#{1,6}\s+(.+)$/gm)].map(([, heading]) => heading
+    .trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, "").replace(/ /g, "-")));
+}
+
 function catalog(markdown, start, end) {
   const startIndex = markdown.indexOf(start);
   const endIndex = markdown.indexOf(end, startIndex);
@@ -71,11 +76,15 @@ test("local links in the new documentation system resolve", () => {
     for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
       const target = match[1].trim();
       if (/^(?:https?:|mailto:|#)/.test(target)) continue;
-      const localTarget = target.split("#", 1)[0];
+      const [localTarget, anchor] = target.split("#", 2);
+      const resolved = resolve(root, dirname(relativePath), localTarget);
       assert.ok(
-        existsSync(resolve(root, dirname(relativePath), localTarget)),
+        existsSync(resolved),
         `${relativePath} contains a broken local link: ${target}`,
       );
+      if (anchor && resolved.endsWith(".md")) {
+        assert.ok(anchors(readFileSync(resolved, "utf8")).has(anchor), `${relativePath} contains a broken heading link: ${target}`);
+      }
     }
   }
 });

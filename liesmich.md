@@ -76,7 +76,15 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 | Shops | [Shop-Integrationen](docs/de/shops.md) |
 | CRM | [CRM-Integrationen](docs/de/crm.md) |
 | ERP | [ERP-Integrationen](docs/de/erp.md) |
-| Weitere Typen | [HR, Personalvermittlung, Vereine, Stadtwerke, Hausverwaltung, Bau, Vermietung, Ablage und Automatisierung](docs/de/others.md) |
+| HR | [HR-Integrationen](docs/de/others.md#hr-integrationen) |
+| Personalvermittlung | [Personalvermittlungs-Integrationen](docs/de/others.md#personalvermittlungs-integrationen) |
+| Vereine | [Vereins-Integrationen](docs/de/others.md#vereins-integrationen) |
+| Stadtwerke | [Stadtwerke-Integrationen](docs/de/others.md#stadtwerke-integrationen) |
+| Hausverwaltung | [Hausverwaltungs-Integrationen](docs/de/others.md#hausverwaltungs-integrationen) |
+| Bau | [Bau- und Projektmanagement-Integrationen](docs/de/others.md#bau--und-projektmanagement-integrationen) |
+| Vermietung | [Vermietungs-Integrationen](docs/de/others.md#vermietungs-integrationen) |
+| Ablage | [Dokumentablage](docs/de/others.md#dokumentablage) |
+| Automatisierung und MCP | [Automatisierung und MCP](docs/de/others.md#automatisierung-und-mcp) |
 | Anwendungsfälle | [Anwendungsfälle und Rechtsgrundlagen](docs/de/use-cases.md) |
 | Entwicklung | [SDKs, Tests und Entwicklung](docs/de/development.md) |
 
