@@ -110,6 +110,17 @@ test("Personio OAuth, person rights and source preview", async (t) => {
   assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
 });
 
+test("Identical invitations from separate Personio pages are idempotent", async (t) => {
+  const app = await setup(t, "qes");
+  const first = await app.open();
+  const second = await app.open();
+  await Promise.all([
+    app.start(field(first, "session"), choice(first)),
+    app.start(field(second, "session"), choice(second)),
+  ]);
+  assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+});
+
 for (const level of ["aes", "fes", "qes", "pod"]) {
   test(level + " · invitation, evidence and verified filing in the employee record", async (t) => {
     const app = await setup(t, level);

@@ -29,7 +29,7 @@ Agency and consulting teams review the current MOCO offer PDF, request a signatu
 | Simple, advanced and qualified electronic signatures | Yes |
 | Electronic proof of delivery | Yes |
 | Status, confirmed PDF and signature audit trail | Yes |
-| Prevent a repeated invitation after an ambiguous send response | Yes |
+| Prevent repeated invitations | Yes · including parallel pages, content-bound idempotency |
 | File and verify the confirmed PDF in the employee record | Yes · configured document category and SHA-256 verification |
 | Rights and record assignment check | Yes · Personio custom-integration permissions, person, owner and category |
 | Platform limitation | Personio Payroll and DATEV documents are unavailable through Documents v2 |

@@ -1,4 +1,4 @@
-# BlockSign eSign für Personio
+# BlockSign eSign für Personio · 0.2.2
 
 Die selbst gehostete Web-App liest freigegebene PDF-Dokumente aus der Personalakte eines Mitarbeiters, zeigt das Original vor dem Versand an und startet EES, FES, QES oder einen Zustellnachweis über BlockSign. Bestätigte PDFs können anschließend in eine fest konfigurierte Personio-Dokumentkategorie zurückgeschrieben werden.
 
@@ -25,14 +25,14 @@ Die selbst gehostete Web-App liest freigegebene PDF-Dokumente aus der Personalak
 1. Die Personio-Personen-ID öffnen, beispielsweise `/personio?record=123`.
 2. Die App prüft die Person über `/v2/persons/{id}` und listet höchstens 20 Dokumente pro Seite. Nur PDFs bis 10 MiB mit Personio-Virenscanstatus `safe` werden angeboten. Payroll- und DATEV-Dokumente sind laut Personio nicht über die Documents-v2-Endpunkte verfügbar. [Dokumentliste](https://developer.personio.de/reference/get_v2-document-management-documents), [Dokumentdownload](https://developer.personio.de/reference/get_v2-document-management-documents-document-id-download)
 3. Original-PDF prüfen, Empfänger und EES/FES/QES oder Zustellnachweis wählen und senden. Der Vorgang bleibt dem angemeldeten Operator und dem Personio-Mitarbeiter zugeordnet.
-4. Status aktualisieren und bestätigtes PDF beziehungsweise Signatur-Audit-Trail herunterladen. Verlorene Versandantworten lösen keine zweite Einladung aus.
+4. Status aktualisieren und bestätigtes PDF beziehungsweise Signatur-Audit-Trail herunterladen. Bediener, Mitarbeiter, Dokument-ID, geprüfter PDF-Inhalt, Empfänger und Verfahren bilden einen stabilen Vorgangsschlüssel. Dadurch erzeugen auch mehrere parallel geöffnete Seiten nur eine Einladung; verlorene Versandantworten lösen ebenfalls keine zweite Einladung aus.
 5. **In Personio ablegen** schreibt das bestätigte PDF in die konfigurierte Kategorie. Bei unklarer Upload-Antwort sucht **Ablage prüfen** ausschließlich nach derselben Personen-ID, Kategorie und dem eindeutigen BlockSign-Dateinamen und vergleicht anschließend den SHA-256-Inhalt. Es wird nicht automatisch erneut hochgeladen.
 
 Die App verändert oder löscht keine Quelldokumente. API-Schlüssel, Dokumentinhalte und Personendaten gehören nicht in Proxy- oder Zugriffslogs. Ein eigenes, auf die erforderlichen Attribute und Dokumentrechte beschränktes Personio-Credential wird empfohlen.
 
 ## Tests und offene Live-Abnahme
 
-- `npm --prefix plugins/personio test` prüft OAuth, Rechte und Zuordnung, PDF-Auswahl und Vorschau, EES/FES/QES, Zustellnachweis, Status, Nachweise, Doppelversandschutz sowie sichere Rückablage mit simulierten Diensten.
+- `npm --prefix plugins/personio test` prüft OAuth, Rechte und Zuordnung, PDF-Auswahl und Vorschau, EES/FES/QES, Zustellnachweis, Status, Nachweise, Doppelversandschutz innerhalb einer und über getrennte Seiten sowie sichere Rückablage mit simulierten Diensten.
 - `scripts/build-record-app.sh personio` baut `build/blocksign-esign-personio.zip`.
 - Die Abnahme mit einer freigeschalteten Personio Custom Integration und einem BlockSign-Testkonto ist offen. Dabei sind insbesondere die tatsächlich vergebenen Dokumentrechte, Kategorien und das zeitverzögerte Ergebnis des Personio-Virenscans zu prüfen.
 

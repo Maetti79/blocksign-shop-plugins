@@ -63,7 +63,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | ERP | Dolibarr ERP & CRM | 0.1.1 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dynamics 365 Business Central | 0.2.1 | [Anleitung](plugins/business-central/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Dienstleistungen | MOCO | 0.1.1 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| HR | Personio | 0.2.1 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| HR | Personio | 0.2.2 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Personalvermittlung | SmartRecruiters | 0.2.1 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Verein | easyVerein | 0.2.1 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Stadtwerke | epilot | 0.2.1 | [Anleitung](plugins/epilot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
