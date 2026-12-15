@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - run: node --test tests/docs.mjs
       - run: find packages/php plugins tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: |
           for manifest in \
