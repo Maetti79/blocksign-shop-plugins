@@ -11,7 +11,7 @@ export function createApp(config: PersonioConfig & { origin: string; proxySecret
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "Personio", path: root,
     recordLabel: "Mitarbeiter", idLabel: "Personio-Personen-ID", verifySendOnRetry: true,
-    archiveSizeLimit: sourceLimit, preview: true,
+    archiveSizeLimit: sourceLimit, preview: true, stableInvitationKey: true,
     documentHint: "Prüfen Sie das Personio-Dokument vor dem Versand. Nur PDFs mit abgeschlossenem Virenscan werden angeboten.",
   }, store, blocksign, new Personio(config, send));
 }

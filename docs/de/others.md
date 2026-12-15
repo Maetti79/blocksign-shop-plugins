@@ -29,7 +29,7 @@ Agenturen und Beratungen prüfen das aktuelle MOCO-Angebots-PDF, fordern eine Si
 | EES, FES und QES | Ja |
 | Elektronischer Zustellnachweis | Ja |
 | Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
-| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Wiederholte Einladung verhindern | Ja · auch aus parallel geöffneten Seiten, inhaltsgebundene Idempotenz |
 | Bestätigtes PDF in der Personalakte ablegen und prüfen | Ja · konfigurierte Dokumentkategorie und SHA-256-Prüfung |
 | Rechte und Datensatzzuordnung prüfen | Ja · Rechte der Custom Integration, Person, Eigentümer und Kategorie |
 | Plattformbeschränkung | Personio-Payroll- und DATEV-Dokumente sind nicht über Documents v2 verfügbar |
