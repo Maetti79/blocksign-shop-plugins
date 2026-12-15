@@ -164,6 +164,13 @@ jobs:
         with:
           name: blocksign-esign-epilot
           path: build/blocksign-esign-epilot.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/smartrecruiters/tsconfig.json
+      - run: scripts/build-record-app.sh smartrecruiters
+      - run: unzip -q build/blocksign-esign-smartrecruiters.zip -d build && node --test build/blocksign-smartrecruiters/tests/smartrecruiters.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-smartrecruiters
+          path: build/blocksign-esign-smartrecruiters.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
