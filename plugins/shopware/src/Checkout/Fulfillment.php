@@ -45,7 +45,7 @@ final class Fulfillment
             if (array_diff($state['products'], array_keys($products))) {
                 return false;
             }
-        } elseif (array_diff_assoc($state['products'], $products)) {
+        } elseif (array_diff_assoc($state['products'], $products) || array_diff_assoc($products, $state['products'])) {
             return false;
         }
         foreach ($order->getTransactions() ?? [] as $transaction) {
