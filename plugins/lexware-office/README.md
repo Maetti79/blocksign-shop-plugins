@@ -44,6 +44,7 @@ Der Dienst speichert Vorgangsdaten und vorübergehend das Quell-PDF verschlüsse
 - Das Quell-PDF darf höchstens 10 MiB groß sein. Beim Versand prüft die App Firma, Beleg-ID, Version, Status und Archivkennzeichen erneut. Lade die Seite bei Änderungen neu und prüfe das Dokument vor einem erneuten Versand.
 - Die App verteilt Anfragen zeitlich auf alle [Lexware-Endpunkte](https://developers.lexware.io/docs/#api-rate-limits) und wiederholt einen Abruf nach einer kurzen Ratenbegrenzung höchstens einmal. Nutze einen eigenen Schlüssel für diese Instanz.
 - Bei unklarem Versandstatus prüfe zuerst die angezeigte Referenz in BlockSign. Ein neues Formular startet einen neuen Vorgang. **Status aktualisieren** kann einen ausstehenden Versand fortsetzen.
+- Vor dem EES-, FES- oder QES-Versand speichert die App die BlockSign-Vorgangs-ID. Geht die Versandantwort verloren, fragt **Status aktualisieren** genau diesen Vorgang ab und sendet keine zweite Einladung. Bei einer unklaren Zustellnachweis-Einladung bleibt der Vorgang zur manuellen Prüfung gesperrt.
 - Die automatisierten Tests verwenden simulierte APIs. Für die Abnahme mit Testkonten jeweils ein offenes Angebot und eine Auftragsbestätigung prüfen, den Empfänger kontrollieren und mit autorisierter Testadresse signieren bzw. den Empfang bestätigen. PDF, Signaturprotokoll und unveränderten Lexware-Beleg vergleichen. Die Abnahme mit echten Konten steht aus.
 
 ```sh

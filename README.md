@@ -105,7 +105,7 @@ Search AMEISE customers and policies via Qonekto, review the original PDF and re
 | Electronic proof of delivery | Yes | Yes | Yes | Yes |
 | Refresh request status | Yes · manually | Yes · automatic or on request | Yes · manually | Yes · manually |
 | Download the confirmed PDF and signature audit trail | Yes | Yes | Yes | Yes |
-| Prevent a repeated invitation after an ambiguous send response | Yes | Open | Open | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes | Open | Yes | Yes |
 | File and verify the confirmed PDF on the order | Yes | Yes · automatic filing on the order | No · read-only access | Yes · private file on the original quotation or sales order |
 | Rights and record assignment check | Yes | Yes | Yes · organization and document | Yes · Frappe user roles, DocType and document name |
 | Automated package and functional tests | Passed · simulated APIs | Odoo 19 integration tests · simulated BlockSign | Passed · simulated APIs | Passed · simulated APIs |

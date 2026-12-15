@@ -8,7 +8,7 @@ const config = { apiKey: "lexware-test-key", organizationId: "aa93e8a8-2aa3-470b
 const id = "424f784e-1f4e-439e-8f71-19673e6d6583";
 const other = "e9066f04-8cc7-4616-93f8-ac9ecc8479c8";
 
-async function setup(t, level = "qes", type = "quotation") {
+async function setup(t, level = "qes", type = "quotation", appFactory = createApp) {
   const resource = type === "quotation" ? "quotations" : "order-confirmations";
   const record = type + ":" + id;
   const target = root + "?record=" + encodeURIComponent(record);
@@ -39,8 +39,40 @@ async function setup(t, level = "qes", type = "quotation") {
     if (url.pathname === "/v1/" + resource + "/" + id) return Response.json(doc);
     assert.fail("Unexpected Lexware request");
   };
-  const app = await fixture(t, { createApp, root, config, send, level });
+  const app = await fixture(t, { createApp: appFactory, root, config, send, level });
   return { ...app, doc, target, page, files, calls, send, resource, open: async (user) => (await app.get(target, user)).text() };
+}
+
+for (const level of ["qes", "pod"]) {
+  test(level + " · a lost invitation response never causes Lexware to send twice", async (t) => {
+    const loseResponse = (cfg, store, transport, send) => createApp(cfg, store, async (...args) => {
+      const result = await transport(...args);
+      if (args[1].endsWith("/send") || args[1] === "/api/invite-for-sign") throw new Error("Invitation response lost");
+      return result;
+    }, send);
+    const type = level === "pod" ? "orderconfirmation" : "quotation";
+    const app = await setup(t, level, type, loseResponse);
+    const html = await app.open();
+    const session = field(html, "session");
+    const file = field(html, "file");
+    await app.start(session, file);
+    const pending = await app.open();
+    assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+    app.doc.version++;
+    app.doc.archived = true;
+    if (level === "pod") {
+      assert.match(pending, /Versandstatus unklar/);
+      await app.start(session, file);
+      assert.match(await app.open(), /Versandstatus unklar/);
+    } else {
+      const job = field(pending, "job");
+      await app.post(session, "refresh", { job });
+      app.finish();
+      await app.post(session, "refresh", { job });
+      assert.match(await app.open(), /PDF herunterladen/);
+    }
+    assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+  });
 }
 
 test("Authenticated search filters both sales types, preserves filters and encodes special characters", async (t) => {
