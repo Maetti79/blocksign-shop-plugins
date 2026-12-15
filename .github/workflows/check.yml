@@ -151,6 +151,13 @@ jobs:
         with:
           name: blocksign-esign-hubspot
           path: build/blocksign-esign-hubspot.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/salesforce/tsconfig.json
+      - run: scripts/build-record-app.sh salesforce
+      - run: unzip -q build/blocksign-esign-salesforce.zip -d build && node --test build/blocksign-salesforce/tests/salesforce.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-salesforce
+          path: build/blocksign-esign-salesforce.zip
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/lexware-office/tsconfig.json
       - run: scripts/build-record-app.sh lexware-office
       - run: unzip -q build/blocksign-esign-lexware-office.zip -d build && node --test build/blocksign-lexware-office/tests/lexware-office.mjs

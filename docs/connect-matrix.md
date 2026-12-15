@@ -8,13 +8,13 @@ Each direct integration supports device authorization alongside the existing API
 
 ## Single-scan setup · 15 December 2026
 
-The production manifest lists all 32 entries, including Magento Open Source and Microsoft SharePoint. The public Connect page accepts a code before sign-in. Registration, workspace selection, approval and the Stripe test webhook require separate end-to-end verification.
+The production manifest lists all 33 entries, including Magento Open Source, Microsoft SharePoint and Salesforce. The public Connect page accepts a code before sign-in. Registration, workspace selection, approval and the Stripe test webhook require separate end-to-end verification.
 
 `connect` and `setup` run the same wizard. Use `php blocksign.php connect` in PHP modules with a private `BLOCKSIGN_CONNECT_FILE`, or supply `--config`. Standalone CLIs require `--integration ID`. Run `npm run dependencies` first in Nextcloud. Odoo displays the trusted link in company administration. WooCommerce and PrestaShop also offer a protected local QR.
 
 The public OpenAPI documents the optional `verification_uri_complete`. The clients accept only `https://blocksign.io/connect#code=` followed by the RFC 3986 encoded public code from the same response. The one-scan path continues billing in the browser. Node, PHP and Odoo validate the public code before display or polling. A code has 4–24 ASCII characters (letters, digits, spaces and hyphens) including at least one letter or digit. Padding cannot satisfy the minimum. The browser accepts at most 32 characters after `#code=`, where each space counts as three characters (`%20`). Longer encodings, missing links and mismatches fall back to manual entry. The CLI and admin panel use the bundled MIT-licensed QR Code Generator by Kazuhiko Arase. Both encoders include the license and upstream revision. No QR service receives user data.
 
-CLI 0.3.1 and SDK 0.5.1 are distributed together in the CI artifact. There are 22 server applications, two automation adapters and five PHP shops with a command-line setup. The remaining integrations use the parent module, company settings or MCP authorization. The table tracks the source versions in CI. Check the tag before using older ZIPs.
+CLI 0.3.1 and SDK 0.5.1 are distributed together in the CI artifact. There are 23 server applications, two automation adapters and five PHP shops with a command-line setup. The remaining integrations use the parent module, company settings or MCP authorization. The table tracks the source versions in CI. Check the tag before using older ZIPs.
 
 Tests use simulated credentials. “Provider” means a read-only check is available during setup. “Settings” requires separate confirmation on the platform. Adapter tests run outside the automation editor. The original n8n workflows run in Docker in CI. The MCP check covers configuration only. No live tenant login, checkout or signature is included.
 
@@ -47,6 +47,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [propstack](../plugins/propstack/README.md) | 0.3.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + optional record | blocksign-esign-propstack.zip |
 | [qonekto](../plugins/qonekto/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-qonekto.zip |
 | [rentman](../plugins/rentman/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-rentman.zip |
+| [salesforce](../plugins/salesforce/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-salesforce.zip |
 | [shopify](../plugins/shopify/README.md) | 0.2.2 | ZIP · npm run connect | One store per process / private Node file | S | Node + provider | blocksign-esign-shopify.zip |
 | [sharepoint](../plugins/sharepoint/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-sharepoint.zip |
 | [shopware](../plugins/shopware/README.md) | main | PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-shopware.zip |
