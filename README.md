@@ -55,6 +55,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | CRM | Propstack | 0.3.2 | [Guide](plugins/propstack/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
 | CRM | Pipedrive | 0.2.2 | [Guide](plugins/pipedrive/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
 | CRM | HubSpot | 0.1.2 | [Guide](plugins/hubspot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| CRM | Salesforce | 0.1.0 | [Guide](plugins/salesforce/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | AMEISE via Qonekto | 0.2.2 | [Guide](plugins/qonekto/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | JTL-Wawi | 0.2.2 | [Guide](plugins/jtl-wawi/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
 | ERP | Odoo 19 | 19.0.1.1.2 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
