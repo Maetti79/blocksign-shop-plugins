@@ -20,6 +20,8 @@ if (!defined('_PS_VERSION_')) {
     exit;
 }
 
+require_once __DIR__ . '/core/Connect.php';
+require_once __DIR__ . '/core/ConnectPanel.php';
 require_once __DIR__ . '/core/Client.php';
 require_once __DIR__ . '/core/Gate.php';
 require_once __DIR__ . '/core/SignatureSettings.php';
@@ -57,7 +59,7 @@ class BlocksignEsign extends Module
     public function __construct()
     {
         $this->name = 'blocksignesign';
-        $this->version = '0.15.0';
+        $this->version = '0.16.0';
         $this->author = 'BlockSign';
         $this->tab = 'administration';
         $this->ps_versions_compliancy = ['min' => '9.0.0', 'max' => _PS_VERSION_];
@@ -272,6 +274,14 @@ class BlocksignEsign extends Module
         $output = '';
         $canManageConnection = $this->context->employee?->isSuperAdmin() ?? false;
         $connection = $canManageConnection ? self::connection() : [];
+        if ($canManageConnection && getenv('BLOCKSIGN_CONNECT_FILE') && !getenv('BLOCKSIGN_ESIGN_API_KEY') && empty($connection['key'])) {
+            $token = Tools::getAdminTokenLite('AdminModules');
+            $action = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && hash_equals($token, (string) ($_POST['bs_csrf'] ?? ''))
+                ? (string) ($_POST['blocksign_connect'] ?? '') : '';
+            $output .= \BlockSign\ESign\ConnectPanel::render(\BlockSign\ESign\Connect::configured('prestashop'),
+                'ps-' . $this->context->employee->id, $action,
+                '<input type="hidden" name="bs_csrf" value="' . htmlspecialchars($token, ENT_QUOTES, 'UTF-8') . '">');
+        }
         if (Tools::isSubmit('submitBlocksignEsign')) {
             $productId = filter_var(Tools::getValue(self::PRODUCT), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
             try {
@@ -936,7 +946,7 @@ class BlocksignEsign extends Module
         return $file;
     }
 
-    private static function client(string $apiKey): Client
+    private static function client(string|\BlockSign\ESign\Connect $apiKey): Client
     {
         return new Client(static function (string $method, string $path, string $type, string $body) use ($apiKey): array|string {
             $curl = curl_init('https://blocksign.io' . $path);
@@ -944,7 +954,7 @@ class BlocksignEsign extends Module
             $limit = $type === 'application/pdf' ? Client::MAX_SIGNED_PDF_BYTES : 1048576;
             curl_setopt_array($curl, [
                 CURLOPT_CUSTOMREQUEST => $method,
-                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $apiKey, 'Content-Type: ' . $type, ($type === 'application/pdf' ? 'Accept: application/pdf' : 'Accept: application/json')],
+                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . ($apiKey instanceof \BlockSign\ESign\Connect ? $apiKey->credential($method, $path) : $apiKey), 'Content-Type: ' . $type, ($type === 'application/pdf' ? 'Accept: application/pdf' : 'Accept: application/json')],
                 CURLOPT_TIMEOUT => 25,
                 CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$response, $limit): int {
                     if (strlen($response) + strlen($chunk) > $limit) {
@@ -976,7 +986,8 @@ class BlocksignEsign extends Module
     public static function processQueue(): void
     {
         $apiKey = getenv('BLOCKSIGN_ESIGN_API_KEY') ?: (self::connection()['key'] ?? '');
-        if (!$apiKey || preg_match('/[\r\n]/', $apiKey)) {
+        $apiKey = $apiKey ?: \BlockSign\ESign\Connect::configured('prestashop');
+        if (!$apiKey || (is_string($apiKey) && preg_match('/[\r\n]/', $apiKey))) {
             throw new RuntimeException('Configure the BlockSign API key in the module settings or worker environment.');
         }
         $db = Db::getInstance();

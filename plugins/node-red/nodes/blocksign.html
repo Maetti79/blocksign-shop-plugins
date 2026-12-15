@@ -5,9 +5,10 @@
     category: "config",
     defaults: {
       name: { value: "BlockSign" },
-      contextStore: { value: "" }
+      contextStore: { value: "" },
+      useConnect: { value: false }
     },
-    credentials: { apiKey: { type: "password", required: true } },
+    credentials: { apiKey: { type: "password" } },
     label: function () { return this.name || "BlockSign"; }
   });
 
@@ -42,6 +43,7 @@
 
 <script type="text/html" data-template-name="blocksign-config">
   <div class="form-row"><label for="node-config-input-name">Name</label><input id="node-config-input-name" type="text"></div>
+  <div class="form-row"><label for="node-config-input-useConnect">Connect</label><input type="checkbox" id="node-config-input-useConnect" style="width:auto"> Use server profile if API key is empty</div>
   <div class="form-row"><label for="node-config-input-apiKey">API key</label><input id="node-config-input-apiKey" type="password"></div>
   <div class="form-row"><label for="node-config-input-contextStore">Context store</label><input id="node-config-input-contextStore" type="text" placeholder="default"></div>
 </script>

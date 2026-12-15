@@ -1,3 +1,4 @@
+import { credentialFor } from "../../../packages/typescript/src/connect.ts";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
@@ -192,8 +193,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
   });
 }
 
-function start(): void {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const invalid = (name: string): never => { throw new Error(`Fehlender oder ungültiger Wert für ${name}. Siehe plugins/nextcloud/README.md.`); };
   const required = (name: string) => env[name]?.trim() || invalid(name);
   const publicUrl = URL.parse(required("NEXTCLOUD_PUBLIC_URL")) ?? invalid("NEXTCLOUD_PUBLIC_URL");
@@ -209,10 +209,14 @@ function start(): void {
     folder: env.NEXTCLOUD_FOLDER?.trim() ?? "",
     archiveFolder: env.NEXTCLOUD_ARCHIVE_FOLDER?.trim() || "BlockSign",
   };
+  if (checkOnly) {
+    await new Nextcloud(config.baseUrl, config.username, config.appPassword, config.folder, config.archiveFolder).list();
+    return true;
+  }
   const store = new Store(resolve(required("NEXTCLOUD_STORAGE_DIR")), Buffer.from(storageKey, "hex"), `${config.baseUrl}:${config.username}:${config.folder}`, "nextcloud.sqlite");
-  const server = createApp(config, store, transport(required("BLOCKSIGN_ESIGN_API_KEY")));
+  const server = createApp(config, store, transport(credentialFor("nextcloud", env)));
   server.on("close", () => store.close());
   server.listen(Number(env.PORT ?? 3000), env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();

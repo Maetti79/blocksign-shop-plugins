@@ -1,4 +1,4 @@
-# BlockSign eSign für Rentman · 0.1.0
+# BlockSign eSign für Rentman · 0.2.0
 
 [Deutsche Projektübersicht](../../liesmich.md#vermietungs-integrationen) · [English overview](../../README.md#rental-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -57,3 +57,7 @@ scripts/build-record-app.sh rentman
 Die automatisierten Tests verwenden ausschließlich synthetische Daten und simulierte Rentman-, Speicher- und BlockSign-Dienste. Sie prüfen Token und Rechtefehler, Projekt-/Kunden-/Kontaktzuordnung, geänderte PDFs, externe Downloads ohne Token-Leak, EES/FES/QES, Zustellnachweis, Status, bestätigtes PDF, Audit-Trail, Doppelversandschutz, Erhalt fremder Zusatzfelder, Ablehnung eines bereits belegten Nachweisfelds sowie Wiederabgleich nach verlorener Schreibantwort.
 
 Offen bleibt die Live-Abnahme mit einem eingeschränkten Rentman-Testbenutzer und einem BlockSign-Testkonto. Dabei sind insbesondere die kundenspezifische Rolle, das konkrete Zusatzfeld, PDF-Download-URLs, Feldlänge und Ratenlimits zu bestätigen. Es werden keine produktiven Projekte, E-Mails, kostenpflichtigen Vorgänge oder Unterschriften erzeugt.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

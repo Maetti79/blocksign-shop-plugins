@@ -47,8 +47,10 @@ function uuid(value: unknown): string {
 
 export type Transport = (method: string, path: string, contentType: string, body?: string | Uint8Array<ArrayBuffer>) => Promise<unknown>;
 
-export function transport(apiKey: string): Transport {
+export function transport(key: import("./connect.ts").Credential): Transport {
   return async (method, path, contentType, body) => {
+    if (!path.startsWith("/api/")) throw new Error("Invalid API path");
+    const apiKey = typeof key === "string" ? key : await key(method, path);
     const response = await fetch("https://blocksign.io" + path, {
       method, body, redirect: "error", signal: AbortSignal.timeout(25_000),
       headers: { Authorization: "Bearer " + apiKey, "Content-Type": contentType, Accept: contentType === "application/pdf" ? contentType : "application/json" },

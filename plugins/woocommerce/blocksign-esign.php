@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.19.1
+ * Version: 0.20.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later
@@ -39,6 +39,8 @@ if (!defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/core/Gate.php';
+require_once __DIR__ . '/core/Connect.php';
+require_once __DIR__ . '/core/ConnectPanel.php';
 require_once __DIR__ . '/core/Client.php';
 require_once __DIR__ . '/core/SignatureSettings.php';
 require_once __DIR__ . '/core/SignatureWorkflow.php';
@@ -97,10 +99,15 @@ function signature_settings(): array
     return SignatureSettings::validate(get_option('blocksign_esign_signature', SignatureSettings::DEFAULTS));
 }
 
-function api_key(): string
+function api_key(): string|\BlockSign\ESign\Connect
 {
-    return defined('BLOCKSIGN_ESIGN_API_KEY') ? (string) BLOCKSIGN_ESIGN_API_KEY
-        : (string) (get_option('blocksign_esign_connection', [])['key'] ?? '');
+    $key = defined('BLOCKSIGN_ESIGN_API_KEY') ? (string) BLOCKSIGN_ESIGN_API_KEY
+        : (getenv('BLOCKSIGN_ESIGN_API_KEY') ?: (string) (get_option('blocksign_esign_connection', [])['key'] ?? ''));
+    if ($key !== '' || !getenv('BLOCKSIGN_CONNECT_FILE')) {
+        return $key;
+    }
+    $client = \BlockSign\ESign\Connect::configured('woocommerce');
+    return $client?->linked() ? $client : '';
 }
 
 add_action('admin_init', static function (): void {
@@ -197,10 +204,21 @@ add_action('admin_menu', static function (): void {
     add_options_page('BlockSign eSign', 'BlockSign eSign', 'manage_options', 'blocksign-esign', static function (): void {
         echo '<div class="wrap"><h1>BlockSign eSign</h1>';
         settings_errors();
+        if (getenv('BLOCKSIGN_CONNECT_FILE') && current_user_can('manage_options') &&
+            !defined('BLOCKSIGN_ESIGN_API_KEY') && !getenv('BLOCKSIGN_ESIGN_API_KEY') && empty(get_option('blocksign_esign_connection', [])['key'])) {
+            $action = '';
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['blocksign_connect'])) {
+                check_admin_referer('blocksign_connect');
+                $action = sanitize_key(wp_unslash($_POST['blocksign_connect']));
+            }
+            echo \BlockSign\ESign\ConnectPanel::render(\BlockSign\ESign\Connect::configured('woocommerce'),
+                'wp-' . get_current_blog_id() . '-' . get_current_user_id(), $action,
+                wp_nonce_field('blocksign_connect', '_wpnonce', false, false));
+        }
         echo '<p>Connect your shop to BlockSign, choose which orders require a confirmation, <a href="#blocksign-library-title">upload agreements</a> and <a href="#blocksign-test-title">test a signature position</a>.</p>';
         echo '<form action="options.php" method="post">';
         echo '<h2>BlockSign connection</h2>';
-        printf('<p>Sign in to your <a href="%s">BlockSign account</a> and create an API key for eSign. Paste it below and save your changes. The test form uses the saved or server-managed key. <a href="%s">BlockSign API documentation</a></p>',
+        printf('<p>For manual setup, create an API key in your <a href="%s">BlockSign account</a>. A configured key takes priority over Connect. <a href="%s">BlockSign API documentation</a></p>',
             esc_url('https://blocksign.io/login'), esc_url('https://blocksign.io/api/docs'));
         settings_fields('blocksign_esign');
         $connection = (array) get_option('blocksign_esign_connection', []);
@@ -208,7 +226,9 @@ add_action('admin_menu', static function (): void {
         echo '<tr><th scope="row"><label for="blocksign-key">BlockSign API key</label></th><td>';
         echo '<input id="blocksign-key" class="regular-text" type="password" name="blocksign_esign_connection[key]" autocomplete="new-password" aria-describedby="blocksign-key-help">';
         printf('<p class="description" id="blocksign-key-help">%s</p>',
-            esc_html(defined('BLOCKSIGN_ESIGN_API_KEY') ? 'Server-managed key takes precedence.' : (api_key() !== '' ? 'Key saved. Leave blank to keep it.' : 'No key saved.')));
+            esc_html(defined('BLOCKSIGN_ESIGN_API_KEY') || getenv('BLOCKSIGN_ESIGN_API_KEY') ? 'Server-managed key takes precedence.' :
+                (api_key() instanceof \BlockSign\ESign\Connect ? 'Using BlockSign Connect. Leave the key empty.' :
+                (api_key() !== '' ? 'Key saved. Leave blank to keep it.' : 'No key saved.'))));
         echo '<p><label><input type="checkbox" name="blocksign_esign_connection[remove_key]" value="1"> Remove the saved key</label></p></td></tr>';
         echo '<tr><th scope="row"><label for="blocksign-pdf-directory">Private PDF directory</label></th><td>';
         printf('<input id="blocksign-pdf-directory" class="regular-text" name="blocksign_esign_connection[directory]" value="%s" aria-describedby="blocksign-pdf-directory-help"><p class="description" id="blocksign-pdf-directory-help">%s</p></td></tr>',
@@ -925,7 +945,7 @@ function client(?\Closure $beforeSignatureSend = null, int $timeout = 25): Clien
         $response = wp_remote_request('https://blocksign.io' . $path, [
             'method' => $method,
             'headers' => [
-                'Authorization' => 'Bearer ' . $apiKey,
+                'Authorization' => 'Bearer ' . ($apiKey instanceof \BlockSign\ESign\Connect ? $apiKey->credential($method, $path) : $apiKey),
                 'Content-Type' => $type,
                 'Accept' => $type === 'application/pdf' ? $type : 'application/json',
             ],

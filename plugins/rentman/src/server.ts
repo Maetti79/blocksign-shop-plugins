@@ -19,8 +19,7 @@ export function createApp(config: RentmanConfig & { origin: string; proxySecret:
   }, store, blocksign, new Rentman(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("RENTMAN", env);
   const config = {
     apiUrl: env.RENTMAN_API_URL ?? "https://api.rentman.net/",
@@ -30,6 +29,7 @@ async function start() {
   };
   const rentman = new Rentman(config);
   await rentman.verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const instance = new URL(config.apiUrl);
   instance.pathname = instance.pathname.replace(/\/+$/, "") + "/";

@@ -55,3 +55,7 @@ Hinterlege ein beschreibbares, privates Archivverzeichnis in der Erweiterungskon
 ## Prüfung vor dem Live-Einsatz
 
 Verwende einen Shopware-6.7-Testshop mit BlockSign-Testkonto und einem Zahlungsanbieter im Testmodus. Prüfe den Standard-Storefront-Checkout und die Statusseite im Kundenkonto. Prüfe zudem die Sperre nach einer Änderung am Warenkorb sowie nach einer nachträglichen Änderung von Bestellpositionen oder Mengen und die Freigabe nach der letzten Zahlung beziehungsweise Signatur. Zahlungs-Erweiterungen mit einem eigenen Express-Checkout benötigen eine gesonderte Integration und Prüfung, da sie vor Shopwares zentraler Zahlungsvalidierung eigene Anbieter-Sitzungen starten können.
+
+## BlockSign Connect
+
+Install the complete plugin ZIP. Set `BLOCKSIGN_CONNECT_FILE` outside the web root for the shop and its workers. In the installed module directory run `php blocksign.php setup`. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

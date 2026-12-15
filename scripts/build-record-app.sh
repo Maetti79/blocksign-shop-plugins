@@ -19,6 +19,7 @@ cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui,record-api,r
 cp packages/typescript/{package.json,package-lock.json,tsconfig.json} "$root/packages/typescript/"
 cp "tests/$integration.mjs" tests/record-app-fixture.mjs "$root/tests/"
 cp LICENSE "$root/"
+bash scripts/attach-connect.sh "$root" "$integration"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +
 archive="$PWD/build/blocksign-esign-$integration.zip"

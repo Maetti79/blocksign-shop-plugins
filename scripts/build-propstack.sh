@@ -11,6 +11,7 @@ cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui}.ts "$root/p
 cp packages/typescript/package.json packages/typescript/package-lock.json packages/typescript/tsconfig.json "$root/packages/typescript/"
 cp tests/propstack.mjs "$root/tests/"
 cp LICENSE plugins/propstack/README.md "$root/"
+bash scripts/attach-connect.sh "$root" "propstack"
 # Stable ZIP timestamps, file modes and order for identical source trees.
 export TZ=UTC LC_ALL=C
 find "$root" -type f -exec chmod 644 {} + -exec touch -t 198001010000 {} +

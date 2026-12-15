@@ -47,3 +47,7 @@ Scheitert die Antwort nach dem Speichern der File-Entität, aber vor der bestät
 - `npm --prefix plugins/epilot test` führt die Tests mit synthetischen Vorgängen und simulierten epilot-, S3- und BlockSign-Diensten aus.
 - `scripts/build-record-app.sh epilot` baut `build/blocksign-esign-epilot.zip`.
 - Die Live-Abnahme mit einer freigeschalteten epilot-Organisation und einem BlockSign-Testkonto ist offen. Dabei sind insbesondere die minimalen Rollen- und Attributrechte, ein kundenspezifisches Vorgangsschema, private PDF-Downloads sowie Upload und Relation einer synthetischen bestätigten PDF zu prüfen. Es werden keine echten Kundenverträge versendet oder unterschrieben.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

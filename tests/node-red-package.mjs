@@ -31,6 +31,6 @@ await assert.rejects(
   /persisted BlockSign state/i,
 );
 
-assert.equal(manifest.version, "0.1.1");
+assert.equal(manifest.version, "0.2.0");
 assert.equal(requests, 0);
 console.log(`Node-RED package ${manifest.version}: context assignment regression passed.`);

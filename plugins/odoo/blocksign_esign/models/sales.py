@@ -6,6 +6,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
 from ..client import SOURCE_LIMIT, ServiceError, verify_pdf
+from ..connect import Connect, ConnectError, SCOPES
 from .request import LEVELS
 
 
@@ -13,6 +14,58 @@ class Company(models.Model):
     _inherit = "res.company"
 
     blocksign_api_key = fields.Char(string="BlockSign API key", groups="base.group_system", copy=False)
+
+
+    def _blocksign_connect(self):
+        self.ensure_one()
+        return Connect(self.env.cr.dbname, self.id, self.env.uid)
+
+    def _blocksign_linked(self):
+        try:
+            return self._blocksign_connect().file.is_file()
+        except (ConnectError, OSError):
+            return False
+
+    def _blocksign_manage(self, operation):
+        self.ensure_one()
+        if not self.env.user.has_group("base.group_system") or self not in self.env.companies:
+            raise AccessError(self.env._("Select an authorized company first."))
+        self.check_access("write")
+        if self.blocksign_api_key:
+            raise UserError(self.env._("The existing API key takes precedence."))
+        try:
+            client = self._blocksign_connect()
+            if operation in ("begin", "logout") and self.env["blocksign.request"].sudo().search_count([
+                ("company_id", "=", self.id), ("phase", "not in", ["closed", "done"])
+            ]):
+                raise UserError(self.env._("Finish open BlockSign requests before changing the connection."))
+            if operation == "begin":
+                code, seconds = client.begin()
+                message = self.env._("Open https://blocksign.io/connect and enter %s within %s seconds. Then check the connection.", code, seconds)
+            elif operation == "logout":
+                client.logout()
+                message = self.env._("Connection revoked.")
+            else:
+                info = client.check()[1] if client.file.is_file() else client.poll()
+                if info:
+                    message = self.env._("Organization %s. Billing %s. Next action %s. Missing scopes %s.",
+                                         info["organization"]["name"], info["billing_state"], info["next_action"],
+                                         ", ".join(sorted(SCOPES - set(info["scopes"]))) or "-")
+                else:
+                    message = self.env._("Authorization pending. Check again in a few seconds.")
+        except (ConnectError, OSError, KeyError, TypeError):
+            raise UserError(self.env._("Check the private Connect directory and authorization in BlockSign.")) from None
+        return {"type": "ir.actions.client", "tag": "display_notification",
+                "params": {"title": "BlockSign", "message": message, "sticky": True}}
+
+    def action_blocksign_connect(self):
+        return self._blocksign_manage("begin")
+
+    def action_blocksign_status(self):
+        return self._blocksign_manage("status")
+
+    def action_blocksign_disconnect(self):
+        return self._blocksign_manage("logout")
 
 
 class SaleOrder(models.Model):
@@ -34,7 +87,7 @@ class SaleOrder(models.Model):
         self.check_access("write")
         if self.state == "cancel":
             raise UserError(self.env._("A canceled sales order cannot be sent with BlockSign."))
-        if not self.company_id.sudo().blocksign_api_key:
+        if not self.company_id.sudo().blocksign_api_key and not self.company_id._blocksign_linked():
             raise UserError(self.env._("Ask an administrator to configure the BlockSign API key for this company."))
 
     def action_blocksign_requests(self):

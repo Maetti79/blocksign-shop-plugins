@@ -19,7 +19,8 @@ final class Worker
 
     public static function client(string $key): Client
     {
-        if (!preg_match('/\A[!-~]{1,512}\z/', $key)) {
+        $key = $key ?: \BlockSign\ESign\Connect::configured('jtl-shop');
+        if (!$key || (is_string($key) && !preg_match('/\A[!-~]{1,512}\z/', $key))) {
             throw new RuntimeException('Configure the BlockSign API key.');
         }
         return new Client(static function (string $method, string $path, string $type, string $body) use ($key): array|string {
@@ -28,7 +29,7 @@ final class Worker
             $limit = $type === 'application/pdf' ? Client::MAX_SIGNED_PDF_BYTES : 1048576;
             curl_setopt_array($curl, [
                 CURLOPT_CUSTOMREQUEST => $method,
-                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: ' . $type, 'Accept: ' . ($type === 'application/pdf' ? $type : 'application/json')],
+                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . ($key instanceof \BlockSign\ESign\Connect ? $key->credential($method, $path) : $key), 'Content-Type: ' . $type, 'Accept: ' . ($type === 'application/pdf' ? $type : 'application/json')],
                 CURLOPT_TIMEOUT => 25,
                 CURLOPT_FOLLOWLOCATION => false,
                 CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use (&$data, $limit): int {

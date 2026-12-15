@@ -1,4 +1,4 @@
-# BlockSign eSign für Nextcloud WebDAV · 0.1.0
+# BlockSign eSign für Nextcloud WebDAV · 0.2.0
 
 [Deutsche Projektübersicht](../../liesmich.md#dokumentablage) · [English project overview](../../README.md#document-storage)
 
@@ -39,3 +39,7 @@ Offen bleibt die Live-Abnahme mit einer unterstützten Nextcloud-Version, dem vo
 ## English summary
 
 This self-hosted Node.js app reads PDFs from one configured Nextcloud folder through WebDAV. It supports EES, FES, QES and proof of delivery, status checks, evidence downloads and explicit write-back of the confirmed PDF plus the audit trail. Use a revocable app password and a least-privilege Nextcloud account. Source files are never modified or deleted. Live acceptance with the intended Nextcloud storage backend remains open.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run dependencies`, then `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

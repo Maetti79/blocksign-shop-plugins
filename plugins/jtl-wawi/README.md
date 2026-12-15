@@ -1,4 +1,4 @@
-# BlockSign eSign für JTL-Wawi · 0.1.2
+# BlockSign eSign für JTL-Wawi · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP im jeweiligen Prüflauf unter blocksign-esign-jtl-wawi](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -80,3 +80,7 @@ node --test tests/jtl-wawi.mjs
 ```
 
 Die Tests simulieren JTL-Wawi, JTL Cloud und BlockSign. Die Abnahme mit einem freigeschalteten Wawi-Mandanten und einem BlockSign-Konto steht aus.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

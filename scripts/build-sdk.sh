@@ -28,3 +28,4 @@ JS
   zip -q -X "../$archive.zip" composer.json LICENSE README.md src/*.php
 )
 cp "$stage/$archive.tgz" "$stage/$archive.zip" build/
+bash scripts/build-connect-cli.sh

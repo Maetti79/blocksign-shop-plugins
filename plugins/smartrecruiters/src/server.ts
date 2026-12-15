@@ -16,14 +16,14 @@ export function createApp(config: SmartRecruitersConfig & { origin: string; prox
   }, store, blocksign, new SmartRecruiters(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("SMARTRECRUITERS", env);
   const config = {
     clientId: env.SMARTRECRUITERS_CLIENT_ID ?? "", clientSecret: env.SMARTRECRUITERS_CLIENT_SECRET ?? "",
     origin: settings.origin, proxySecret: settings.proxySecret,
   };
   const account = await new SmartRecruiters(config).verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, `smartrecruiters:${account}`, "smartrecruiters.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");

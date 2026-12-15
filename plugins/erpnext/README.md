@@ -82,3 +82,7 @@ node --test tests/erpnext.mjs
 ```
 
 Die automatisierten Tests verwenden synthetische Dokumente und simulierte Frappe- und BlockSign-Dienste. Sie prüfen EES, FES, QES, Zustellnachweis, Rechtefehler, Dokumentänderungen, Doppelversand, Status, PDF, Audit-Trail, private Zuordnung und verlorene Upload-Antworten. Die Live-Abnahme mit einer autorisierten ERPNext-Instanz und einem BlockSign-Testkonto ist offen. Prüfen Sie dabei ein Angebot und einen Verkaufsauftrag, das konfigurierte Druckformat, `contact_email`, Rollen, private Dateirechte sowie die maximale Dateigröße der Frappe-Instanz.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

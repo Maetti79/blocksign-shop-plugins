@@ -105,11 +105,11 @@ final class ProcessConfirmations extends Command
         return 0;
     }
 
-    private function client(string $key): Client
+    private function client(string|\BlockSign\ESign\Connect $key): Client
     {
         return new Client(function (string $method, string $path, string $type, string $body) use ($key): array|string {
             $response = $this->http->request($method, 'https://blocksign.io' . $path, [
-                'headers' => ['Authorization' => 'Bearer ' . $key, 'Content-Type' => $type, 'Accept' => $type],
+                'headers' => ['Authorization' => 'Bearer ' . ($key instanceof \BlockSign\ESign\Connect ? $key->credential($method, $path) : $key), 'Content-Type' => $type, 'Accept' => $type],
                 'body' => $body, 'max_redirects' => 0, 'max_duration' => 25, 'buffer' => false,
             ]);
             $status = $response->getStatusCode();

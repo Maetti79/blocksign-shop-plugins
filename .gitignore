@@ -4,3 +4,8 @@ dist/
 vendor/
 .env
 *.pdf
+connection.json
+*.app.json
+*.pending-*
+connection.json.lock
+*.json.organization

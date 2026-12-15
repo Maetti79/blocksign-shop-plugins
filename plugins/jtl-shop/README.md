@@ -24,3 +24,7 @@ Wähle je Dokument EES (`aes`), FES (`fes`), QES (`qes`) oder Zustellnachweis (`
 Der Download prüft bei jedem Aufruf das Konto, Bestellpositionen, die aktuell in JTL-Shop gespeicherte Zahlung, Stornierung und negative Zahlungseingänge, sämtliche Pflichtdokumente und den Datei-Hash. Rückerstattungen müssen aus dem Zahlungsprozess im JTL-Shop als negative Zahlung oder Stornierung vorliegen, damit der Shop sie berücksichtigen kann. Halte den geschützten Download außerhalb der allgemeinen JTL-Medien und anderer Auslieferungswege bereit.
 
 Der erste Adapter deckt Bestellungen mit Kundenkonto ab. Vorab-Signatur im Checkout, Sperrung eines Wawi-Versandexports und Zuweisung von Kundengruppen stehen noch aus. Die automatisierten Tests verwenden simulierte JTL-Daten und eine simulierte BlockSign-API. Installation, Bestellbestätigungslink, Zahlungs- und Stornodaten aus Wawi, Cron und Downloads sind noch in einem echten JTL-Shop-Testsystem abzunehmen.
+
+## BlockSign Connect
+
+Install the complete plugin ZIP. Set `BLOCKSIGN_CONNECT_FILE` outside the web root for the shop and its workers. In the installed module directory run `php blocksign.php setup`. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

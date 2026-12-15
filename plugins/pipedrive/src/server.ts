@@ -13,12 +13,15 @@ export function createApp(config: PipedriveConfig & { origin: string; proxySecre
   }, store, blocksign, new Pipedrive(config, send));
 }
 
-function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("PIPEDRIVE", env);
   const company = (env.PIPEDRIVE_COMPANY_HOST ?? "").toLowerCase();
   const apiToken = env.PIPEDRIVE_API_TOKEN ?? "";
   const downloadHosts = (env.PIPEDRIVE_DOWNLOAD_HOSTS ?? "").split(",").map((host) => host.trim()).filter(Boolean);
+  if (checkOnly) {
+    await new Pipedrive({company, apiToken, downloadHosts}).verifyAccount();
+    return true;
+  }
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "pipedrive:" + company, "pipedrive.sqlite");
   createApp({
@@ -26,4 +29,4 @@ function start() {
   }, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();

@@ -1,0 +1,69 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require $_composer_autoload_path ?? dirname(__DIR__) . '/vendor/autoload.php';
+if (($argv[1] ?? '') !== 'update' || in_array('--help', $argv, true)) {
+    exit(\BlockSign\ESign\ConnectCommand::run($argv));
+}
+try {
+    $installed = [
+        'cli' => \Composer\InstalledVersions::getPrettyVersion('blocksign/cli'),
+        'core' => \Composer\InstalledVersions::getPrettyVersion('blocksign/esign-core'),
+    ];
+    $result = ['installed' => $installed];
+    $i = array_search('--from', $argv, true);
+    if ($i === false) {
+        $result['action'] = 'Use update --from DIR with the trusted CI SDK artifact.';
+    } else {
+        $dir = realpath($argv[$i+1] ?? '');
+        if (!$dir || !is_file($dir . '/blocksign-versions.json')) {
+            throw new RuntimeException();
+        }
+        $info = json_decode(file_get_contents($dir . '/blocksign-versions.json'), true, 16, JSON_THROW_ON_ERROR);
+        $newer = false;
+        $older = false;
+        foreach (['cli' => 'cli', 'core' => 'esign-core'] as $name => $package) {
+            $version = $info[$name] ?? '';
+            if (!preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
+                throw new RuntimeException();
+            }
+            $file = "blocksign-$package-$version.zip";
+            if (!is_file("$dir/$file") || hash_file('sha256', "$dir/$file") !== ($info['hashes'][$file] ?? '')) {
+                throw new RuntimeException();
+            }
+            $result['available'][$name] = $version;
+            $newer = $newer || version_compare($version, $installed[$name], '>');
+            $older = $older || version_compare($version, $installed[$name], '<');
+        }
+        $result['eligible'] = $newer && !$older;
+        $result['applied'] = false;
+        if ($result['eligible'] && in_array('--apply', $argv, true)) {
+            if (!in_array('--yes', $argv, true) || realpath('vendor/blocksign/cli/bin/blocksign') !== __FILE__) {
+                throw new RuntimeException();
+            }
+            $project = json_decode(file_get_contents('composer.json'), true, 64, JSON_THROW_ON_ERROR);
+            $found = false;
+            foreach (($project['repositories'] ?? []) as $repo) {
+                if (($repo['type'] ?? '') === 'artifact' && realpath($repo['url']) === $dir) {
+                    $found = true;
+                }
+            }
+            if (!$found) {
+                throw new RuntimeException();
+            }
+            putenv('COMPOSER_DISABLE_NETWORK=1');
+            $process = proc_open(['composer','require','--no-plugins','--no-scripts','--no-interaction','--no-audit',
+                'blocksign/cli:' . $info['cli'], 'blocksign/esign-core:' . $info['core']],
+                [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+            if (!$process || proc_close($process) !== 0) {
+                throw new RuntimeException();
+            }
+            $result['applied'] = true;
+        }
+    }
+    echo json_encode($result, JSON_THROW_ON_ERROR) . PHP_EOL;
+} catch (\Throwable) {
+    echo '{"error":"check_artifacts_local_installation_and_confirmation"}' . PHP_EOL;
+    exit(1);
+}

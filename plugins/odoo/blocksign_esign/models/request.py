@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 from odoo.orm.domains import Domain
 
 from ..client import BlockSign, ServiceError
+from ..connect import ConnectError
 
 LEVELS = [
     ("aes", "Simple electronic signature (SES)"),
@@ -190,8 +191,13 @@ class BlockSignRequest(models.Model):
             return
         key = self.company_id.blocksign_api_key
         if not key:
+            try:
+                key, _ = self.company_id._blocksign_connect().check(write=phase in REMOTE_WRITES)
+            except (ConnectError, OSError):
+                key = None
+        if not key:
             self.write({
-                "last_error": self.env._("Configure the BlockSign API key on the sales order's company."),
+                "last_error": self.env._("Check BlockSign access, permissions and billing for this company."),
                 "next_check": fields.Datetime.now() + timedelta(minutes=15),
             })
             return

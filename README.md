@@ -10,7 +10,7 @@ BlockSign integrations connect documents from shops and business applications wi
 
 ## Account, billing, €0 subscription and pay per use
 
-Create a [BlockSign account](https://blocksign.io/) and generate an API key in the account. The base subscription starts at **€0**; used signatures, identity checks and delivery services are billed pay per use according to the [current pricing](https://blocksign.io/pricing). Never commit an API key to the repository.
+Use [BlockSign Connect](docs/connect.md) in the current CI packages or keep your existing API key. Check the [setup matrix](docs/connect-matrix.md) for your platform. Published ZIPs may still use the previous setup. The base subscription starts at **€0**. Usage follows [current pricing](https://blocksign.io/pricing).
 
 ## API
 
@@ -41,32 +41,32 @@ Platform-specific support and limitations are documented in the detailed matrice
 
 | Type | Integration / plugin | Version | Documentation | ZIP / tested build |
 | --- | --- | ---: | --- | --- |
-| Shop | WooCommerce | 0.19.1 | [Guide](plugins/woocommerce/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-woocommerce.zip) |
-| Shop | PrestaShop | 0.15.0 | [Guide](plugins/prestashop/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) |
+| Shop | WooCommerce | 0.20.0 | [Guide](plugins/woocommerce/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-woocommerce.zip) |
+| Shop | PrestaShop | 0.16.0 | [Guide](plugins/prestashop/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) |
 | Shop | PrestaShop Checkout | 0.1.0 | [Guide](plugins/prestashop-checkout/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip) |
 | Shop | Shopware | main (unversioned) | [Guide](plugins/shopware/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopware.zip) |
-| Shop | Shopify | 0.1.2 | [Guide](plugins/shopify/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
-| Shop | JTL-Shop | 0.1.0 | [Guide](plugins/jtl-shop/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
-| CRM | onOffice enterprise | 0.1.1 | [Guide](plugins/onoffice/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |
-| CRM | assfinet Cloud | 0.1.1 | [Guide](plugins/assfinet/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
-| CRM | Propstack | 0.2.0 | [Guide](plugins/propstack/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
-| CRM | Pipedrive | 0.1.1 | [Guide](plugins/pipedrive/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
-| CRM | AMEISE via Qonekto | 0.1.0 | [Guide](plugins/qonekto/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | JTL-Wawi | 0.1.2 | [Guide](plugins/jtl-wawi/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| ERP | Odoo 19 | 19.0.1.0.1 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
-| ERP | Lexware Office | 0.1.1 | [Guide](plugins/lexware-office/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | ERPNext / Frappe | 0.1.0 | [Guide](plugins/erpnext/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | Dynamics 365 Business Central | 0.1.0 | [Guide](plugins/business-central/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| HR | Personio | 0.1.0 | [Guide](plugins/personio/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Recruitment | SmartRecruiters | 0.1.0 | [Guide](plugins/smartrecruiters/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Association | easyVerein | 0.1.0 | [Guide](plugins/easyverein/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Utility | epilot | 0.1.0 | [Guide](plugins/epilot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Property management | casavi | 0.1.0 | [Guide](plugins/casavi/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Construction | OpenProject | 0.1.0 | [Guide](plugins/openproject/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Rental | Rentman | 0.1.0 | [Guide](plugins/rentman/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Storage | Nextcloud | 0.1.0 | [Guide](plugins/nextcloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Shop | Shopify | 0.2.0 | [Guide](plugins/shopify/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
+| Shop | JTL-Shop | 0.2.0 | [Guide](plugins/jtl-shop/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
+| CRM | onOffice enterprise | 0.2.0 | [Guide](plugins/onoffice/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |
+| CRM | assfinet Cloud | 0.2.0 | [Guide](plugins/assfinet/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
+| CRM | Propstack | 0.3.0 | [Guide](plugins/propstack/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
+| CRM | Pipedrive | 0.2.0 | [Guide](plugins/pipedrive/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
+| CRM | AMEISE via Qonekto | 0.2.0 | [Guide](plugins/qonekto/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | JTL-Wawi | 0.2.0 | [Guide](plugins/jtl-wawi/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
+| ERP | Odoo 19 | 19.0.1.1.0 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| ERP | Lexware Office | 0.2.0 | [Guide](plugins/lexware-office/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | ERPNext / Frappe | 0.2.0 | [Guide](plugins/erpnext/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | Dynamics 365 Business Central | 0.2.0 | [Guide](plugins/business-central/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| HR | Personio | 0.2.0 | [Guide](plugins/personio/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Recruitment | SmartRecruiters | 0.2.0 | [Guide](plugins/smartrecruiters/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Association | easyVerein | 0.2.0 | [Guide](plugins/easyverein/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Utility | epilot | 0.2.0 | [Guide](plugins/epilot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Property management | casavi | 0.2.0 | [Guide](plugins/casavi/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Construction | OpenProject | 0.2.0 | [Guide](plugins/openproject/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Rental | Rentman | 0.2.0 | [Guide](plugins/rentman/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Storage | Nextcloud | 0.2.0 | [Guide](plugins/nextcloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automation | n8n | main (unversioned) | [Guide](plugins/n8n/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
-| Automation | Node-RED | 0.1.1 | [Guide](plugins/node-red/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Automation | Node-RED | 0.2.0 | [Guide](plugins/node-red/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Guide](plugins/openai-mcp/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
 
 ## Documentation by system type

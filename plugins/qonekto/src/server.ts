@@ -16,14 +16,14 @@ export function createApp(config: QonektoConfig & { origin: string; proxySecret:
   }, store, blocksign, new Qonekto(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("QONEKTO", env);
   const config = {
     tenant: env.QONEKTO_TENANT ?? "", token: env.QONEKTO_API_TOKEN ?? "",
     origin: settings.origin, proxySecret: settings.proxySecret,
   };
   await new Qonekto(config).verifyTenant();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "qonekto:" + config.tenant, "qonekto.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");

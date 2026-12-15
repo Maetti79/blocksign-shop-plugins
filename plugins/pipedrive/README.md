@@ -1,4 +1,4 @@
-# BlockSign eSign für Pipedrive · 0.1.1
+# BlockSign eSign für Pipedrive · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#crm-integrationen) · [English overview](../../README.md#crm-integrations) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip)
 
@@ -48,3 +48,7 @@ node --test tests/pipedrive.mjs
 ```
 
 Die Tests simulieren Pipedrive und BlockSign. Die Abnahme mit freigeschalteten Konten steht aus. Die Integration wird als selbst gehostete Web-App ausgeliefert.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

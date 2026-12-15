@@ -1,6 +1,6 @@
 {
   "name": "@blocksign/node-red-esign",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "BlockSign eSign nodes for signatures, delivery proofs, status checks and evidence downloads",
   "license": "GPL-3.0-or-later",
   "main": "nodes/blocksign.js",
@@ -13,6 +13,9 @@
   },
   "files": [
     "lib/",
+    "connect/",
+    "blocksign.mjs",
+    "CONNECT.md",
     "nodes/",
     "examples/",
     "README.md",

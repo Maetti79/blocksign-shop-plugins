@@ -8,6 +8,10 @@
                 <page string="BlockSign" name="blocksign" groups="base.group_system">
                     <group>
                         <field name="blocksign_api_key" password="True"/>
+                        <button name="action_blocksign_connect" type="object" string="Connect BlockSign" invisible="blocksign_api_key"/>
+                        <button name="action_blocksign_status" type="object" string="Check connection" invisible="blocksign_api_key"/>
+                        <button name="action_blocksign_disconnect" type="object" string="Disconnect" invisible="blocksign_api_key"
+                                confirm="Revoke this company's connection? Billing remains unchanged."/>
                     </group>
                 </page>
             </xpath>

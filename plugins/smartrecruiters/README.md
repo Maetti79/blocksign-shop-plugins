@@ -32,3 +32,7 @@ Die App verändert weder Kandidatenstatus noch Quelldokumente und versendet kein
 - `npm --prefix plugins/smartrecruiters test` prüft OAuth, Rollenfehler, Kandidaten-/Job-Zuordnung, PDF-Vorschau, EES/FES/QES, Zustellnachweis, Status, bestätigtes PDF, Audit-Trail, Doppelversandschutz und hash-geprüfte Rückablage mit simulierten Diensten.
 - `scripts/build-record-app.sh smartrecruiters` erzeugt `build/blocksign-esign-smartrecruiters.zip`.
 - Offen bleibt die Live-Abnahme mit einem freigeschalteten SmartRecruiters-Kundenkonto und BlockSign-Testkonto. Dabei sind insbesondere die kundenspezifische Systemrolle/Access Group, die tatsächlich gewährten Scopes, Malware-Prüfung, Anhangslimits und adaptive Drosselung zu bestätigen. Eine Marketplace-Veröffentlichung ist nicht Bestandteil dieses Pakets.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

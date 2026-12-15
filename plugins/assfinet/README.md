@@ -40,3 +40,7 @@ Die Statusabfrage erfolgt im geöffneten Dienst. Nach Ablauf der Sitzung erneut 
 - `npm --prefix plugins/assfinet test` prüft Anmeldung, Lizenz- und Datensatzbindung, EES/FES/QES und Zustellnachweis über den gemeinsamen Workflow, verlorene Versandantworten ohne Doppelversand sowie die Rückablage mit simulierten APIs.
 - `scripts/build-assfinet.sh` baut `build/blocksign-esign-assfinet.zip`.
 - Die Abnahme mit dem zu registrierenden OAuth-Client, einem freigeschalteten assfinet-Testmandanten und einem BlockSign-Konto ist offen. Die Synchronisation der Rückablage aus der Cloud in ams.5 gehört zur Abnahme. [API-Dokumentation und Schema](https://drive-staging.assfinetcloud.de/swagger/index.html)
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

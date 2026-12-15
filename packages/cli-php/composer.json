@@ -1,0 +1,8 @@
+{
+  "name": "blocksign/cli",
+  "type": "library",
+  "description": "Set up and check a BlockSign Connect installation",
+  "license": "GPL-3.0-or-later",
+  "require": { "php": ">=8.1", "ext-curl": "*", "blocksign/esign-core": "^0.3.0" },
+  "bin": ["bin/blocksign"]
+}

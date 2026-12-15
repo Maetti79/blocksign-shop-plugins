@@ -15,8 +15,7 @@ export function createApp(config: FrappeConfig & { origin: string; proxySecret: 
   }, store, blocksign, new ErpNext(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("ERPNEXT", env);
   const config = {
     baseUrl: env.FRAPPE_BASE_URL ?? "", apiKey: env.FRAPPE_API_KEY ?? "", apiSecret: env.FRAPPE_API_SECRET ?? "",
@@ -24,6 +23,7 @@ async function start() {
   };
   const erp = new ErpNext(config);
   const user = await erp.verifyUser();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, `erpnext:${new URL(config.baseUrl).origin}:${user}`, "erpnext.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");
