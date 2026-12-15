@@ -193,6 +193,24 @@ Das Vereinsteam prüft die von easyVerein erzeugte Antrags-PDF, fordert eine Sig
 
 Das Stadtwerke-Team prüft ein privates PDF aus einem epilot-Vertrag, Auftrag oder anderen konfigurierten Vorgang, fordert eine Signatur oder einen Zustellnachweis an und legt die bestätigte Fassung als neue private Datei am selben Vorgang ab. [epilot einrichten](plugins/epilot/README.md)
 
+## Bau- und Projektmanagement-Integrationen
+
+| Funktion | OpenProject 17.9+ |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDF-Anlagen an Arbeitspaketen eines fest konfigurierten Projekts |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Bestätigtes PDF am ursprünglichen Arbeitspaket ablegen und prüfen | Ja · neue Anlage, authentifizierter erneuter Download und SHA-256-Prüfung |
+| Rechte und Datensatzzuordnung prüfen | Ja · Rechte des API-Benutzers, festes Projekt, Arbeitspaket und Anlagencontainer |
+| Plattformbeschränkungen | Empfänger wird manuell eingetragen, da Arbeitspakete kein Standardfeld für eine Empfänger-E-Mail besitzen |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs und Objektspeicher |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Bau- und Projektteams prüfen ein Abnahme-, Nachtrags- oder Übergabe-PDF am OpenProject-Arbeitspaket, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte, inhaltlich geprüfte Fassung am selben Arbeitspaket ab. [OpenProject einrichten](plugins/openproject/README.md)
+
 ## Dokumentablage
 
 | Funktion | Nextcloud WebDAV |
