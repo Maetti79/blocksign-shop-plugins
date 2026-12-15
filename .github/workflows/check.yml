@@ -157,6 +157,13 @@ jobs:
         with:
           name: blocksign-esign-easyverein
           path: build/blocksign-esign-easyverein.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/epilot/tsconfig.json
+      - run: scripts/build-record-app.sh epilot
+      - run: unzip -q build/blocksign-esign-epilot.zip -d build && node --test build/blocksign-epilot/tests/epilot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-epilot
+          path: build/blocksign-esign-epilot.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
