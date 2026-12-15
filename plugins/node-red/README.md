@@ -37,15 +37,15 @@ msg.blocksign = {
 };
 ```
 
-Every output contains `msg.blocksign.status` and `msg.blocksign.state`:
+Every output contains `msg.blocksign.status` and a diagnostic copy of `msg.blocksign.state`:
 
-- `pending`: store the state and schedule a status check.
+- `pending`: the context retains the state; schedule a status check with the same idempotency key.
 - `completed`: the expected recipient was confirmed; evidence can be fetched.
 - `closed`: the request was declined, canceled or expired.
 - `blocked`: BlockSign explicitly rejected a write, for example because of a missing permission.
 - `review_required`: a write may have reached BlockSign but its response was lost. The node does not repeat that write.
 
-Use a stable key from the source record. A reused key with a different PDF, recipient or signature level is rejected. One Node-RED runtime serializes calls for the same key. If multiple Node-RED instances share work, use one queue consumer or a source-system lock as well.
+Use a stable key from the source record. The persistent Node-RED context is authoritative: message-supplied state is never trusted to select a BlockSign request. A reused key with a different PDF, recipient or signature level is rejected. One Node-RED runtime serializes calls for the same key. If multiple Node-RED instances share work, use one queue consumer or a source-system lock as well.
 
 ## Persistence and security
 
@@ -79,6 +79,6 @@ npm install /pfad/zu/blocksign-node-red
 
 Danach Node-RED neu starten, `examples/blocksign-flow.json` importieren und den API-Key ausschließlich im **BlockSign**-Konfigurationsknoten hinterlegen. Credential-Werte werden von Node-RED getrennt gespeichert und nicht mit dem Flow exportiert.
 
-Für produktive Abläufe einen persistenten Context Store konfigurieren und dessen Namen im BlockSign-Knoten eintragen. Der Standard-Store liegt nur im Speicher. Ohne persistenten Store geht der Schutz vor Doppelversand beim Neustart verloren.
+Für produktive Abläufe einen persistenten Context Store konfigurieren und dessen Namen im BlockSign-Knoten eintragen. Der Standard-Store liegt nur im Speicher. Ohne persistenten Store geht der Schutz vor Doppelversand beim Neustart verloren. Nur dieser Context-State ist maßgeblich; ein per Nachricht mitgelieferter State darf keine BlockSign-Anfrage auswählen.
 
 Der Beispiel-Flow ist deaktiviert. Dateipfad, Empfänger und stabilen Vorgangsschlüssel vor dem Aktivieren ersetzen. Bei `review_required` wurde die Antwort auf einen Schreibvorgang möglicherweise verloren; die Integration wiederholt ihn deshalb nicht automatisch. Der Live-Test mit einem freigeschalteten BlockSign-Konto ist offen.

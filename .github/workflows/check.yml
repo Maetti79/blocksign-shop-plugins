@@ -218,7 +218,10 @@ jobs:
           path: build/blocksign-esign-nextcloud.zip
       - run: npm --prefix plugins/node-red test
       - run: scripts/build-node-red.sh
-      - run: unzip -q build/blocksign-esign-node-red.zip -d build && (cd build/blocksign-node-red && npm pack --dry-run)
+      - run: |
+          unzip -q build/blocksign-esign-node-red.zip -d build
+          node tests/node-red-package.mjs build/blocksign-node-red
+          (cd build/blocksign-node-red && npm pack --dry-run)
       - uses: actions/upload-artifact@v4
         with:
           name: blocksign-esign-node-red

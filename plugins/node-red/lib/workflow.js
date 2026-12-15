@@ -59,6 +59,14 @@ function fingerprint(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+async function loadState(key, store) {
+  const state = object(await store.load(key), "persisted BlockSign state");
+  if (state.version !== 1 || state.keyFingerprint !== fingerprint(key)) {
+    throw new Error("Persisted BlockSign state does not belong to this idempotency key.");
+  }
+  return state;
+}
+
 function sameJob(state, pdfHash, recipient, signaturePlacement) {
   return state.pdfHash === pdfHash && state.email === recipient
     && JSON.stringify(state.placement) === JSON.stringify(signaturePlacement);
@@ -114,7 +122,7 @@ async function upload(input, store, request) {
 
 async function invite(input, store, request) {
   const key = validateIdempotencyKey(input.idempotencyKey);
-  const state = object((await store.load(key)) || input.state, "BlockSign state");
+  const state = await loadState(key, store);
   if (state.completed) return result(state, "completed");
   if (state.phase.endsWith("_pending_review")) return result(state, "review_required");
   if (state.phase === "verify_send") return signatureStatus(key, state, store, request);
@@ -216,7 +224,7 @@ async function signatureStatus(key, state, store, request) {
 
 async function status(input, store, request) {
   const key = validateIdempotencyKey(input.idempotencyKey);
-  const state = object((await store.load(key)) || input.state, "BlockSign state");
+  const state = await loadState(key, store);
   if (state.completed && input.force !== true) return result(state, "completed");
   if (state.placement.signature_level !== "pod") return signatureStatus(key, state, store, request);
   const query = new URLSearchParams({ uuid: uuid(state.documentId), email: email(state.email) });
