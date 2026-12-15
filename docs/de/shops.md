@@ -30,10 +30,29 @@
 | Automatisierte Paket- und Funktionstests | Bestanden | Bestanden | Bestanden | Bestanden | Bestanden |
 | End-to-End-Abnahme mit BlockSign und echtem Zahlungsanbieter im Testmodus | Offen | Offen | Offen | Offen | Offen |
 
+### Magento Open Source / Adobe Commerce: Rechnungsablauf
+
+Magento ist bewusst auf bereits ausgestellte Rechnungen begrenzt und ändert weder Checkout noch Zahlungsstatus.
+
+| Funktion | Magento Open Source / Adobe Commerce 2.4 |
+| --- | --- |
+| Paket | Getestetes CI-ZIP · Version 0.1.0 |
+| Quelldokument | Vorhandenes Magento-Rechnungs-PDF |
+| Empfänger- und Datensatzbindung | Ja · zugeordneter Bestellkunde, Rechnungs-ID, Bestell-ID und PDF-SHA-256 |
+| EES, FES und QES | Ja |
+| PDF-Seite und X/Y-Position | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Einladung und Statusabgleich | Ja · CLI und geplanter Sync |
+| Bestätigtes PDF und Audit-Trail | Ja · Audit-Trail bei Signaturen |
+| Sichere Rückablage | Ja · privates Archiv `var/blocksign/<order-id>/` und Datenbankpfade |
+| Doppelversandschutz | Ja · eindeutiger Revisionsschlüssel, optimistische Version und Zustand vor Schreibzugriff |
+| Checkout-, Zahlungs- oder Versandsperre | Nicht umgesetzt · reiner Rechnungsablauf |
+| Live-Abnahme mit Magento und BlockSign | Offen |
+
 In PrestaShop öffnet das optionale Zahlungsmodul Stripe Checkout nach der Vorab-Bestätigung. Kreditkarte, PayPal und SEPA-Lastschrift hängen vom Stripe-Konto ab. In Shopify legt der Shop die verfügbaren Zahlungsmethoden für den Rechnungslink fest. [PrestaShop-Zahlungsmodul](../../plugins/prestashop-checkout/README.md) · [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip)
 
 In WooCommerce, PrestaShop und Shopware können Dokumente desselben Warenkorbs zu verschiedenen Zeitpunkten bestätigt werden. Bei einer 0‑€‑Bestellung können die dafür vorgesehenen Dokumente direkt nach Bestellabgabe starten. Auslieferung und Zugriff setzen die vollständige Bestätigung der Pflichtdokumente und bei einem positiven Bestellwert die Zahlung voraus.
 
-Die Einrichtung steht in den Shop-READMEs. [WooCommerce](../../plugins/woocommerce/README.md) · [PrestaShop 9](../../plugins/prestashop/README.md) · [Shopware 6.7](../../plugins/shopware/README.md) · [Shopify](../../plugins/shopify/README.md) · [JTL-Shop 5.5+](../../plugins/jtl-shop/README.md)
+Die Einrichtung steht in den Shop-READMEs. [WooCommerce](../../plugins/woocommerce/README.md) · [PrestaShop 9](../../plugins/prestashop/README.md) · [Shopware 6.7](../../plugins/shopware/README.md) · [Shopify](../../plugins/shopify/README.md) · [JTL-Shop 5.5+](../../plugins/jtl-shop/README.md) · [Magento Open Source / Adobe Commerce](../../plugins/magento-open-source/README.md)
 
 Die installierbaren ZIP-Pakete stehen in GitHub Releases. Ein Versions-Tag mit Präfix `v` startet den Pakettest und veröffentlicht die geprüften ZIPs. [Downloads](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest) · [Testläufe](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)

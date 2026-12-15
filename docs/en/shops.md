@@ -30,10 +30,29 @@
 | Automated package and functional tests | Passed | Passed | Passed | Passed | Passed |
 | End-to-end acceptance with BlockSign and a payment provider in test mode | Open | Open | Open | Open | Open |
 
+### Magento Open Source / Adobe Commerce invoice workflow
+
+Magento is intentionally scoped to already issued invoices and does not change checkout or payment state.
+
+| Feature | Magento Open Source / Adobe Commerce 2.4 |
+| --- | --- |
+| Package | Tested CI ZIP · version 0.1.0 |
+| Source document | Existing Magento invoice PDF |
+| Recipient and record binding | Yes · assigned order customer, invoice ID, order ID and PDF SHA-256 |
+| EES, FES and QES | Yes |
+| PDF page and X/Y position | Yes |
+| Electronic proof of delivery | Yes |
+| Invitation and status reconciliation | Yes · CLI plus scheduled sync |
+| Confirmed PDF and audit trail | Yes · audit trail for signatures |
+| Secure write-back | Yes · private `var/blocksign/<order-id>/` archive and database paths |
+| Duplicate-send protection | Yes · unique revision key, optimistic version and persisted pre-write state |
+| Native checkout, payment or fulfilment gate | Not implemented · invoice-only workflow |
+| Live Magento and BlockSign acceptance | Open |
+
 The optional PrestaShop payment module opens Stripe Checkout after confirmation. Card, PayPal and SEPA direct debit availability depends on the Stripe account. In Shopify, the merchant controls which payment methods are available on the invoice link. [PrestaShop payment module](../../plugins/prestashop-checkout/README.md) · [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip)
 
 WooCommerce, PrestaShop and Shopware support documents due at different stages in the same cart. On free orders, applicable documents can be sent for confirmation as soon as the order is placed. Fulfilment and access require all mandatory documents to be confirmed and any amount due to be paid.
 
-See the individual setup guides for each shop. [WooCommerce](../../plugins/woocommerce/README.md) · [PrestaShop 9](../../plugins/prestashop/README.md) · [Shopware 6.7](../../plugins/shopware/README.md) · [Shopify](../../plugins/shopify/README.md) · [JTL-Shop 5.5+](../../plugins/jtl-shop/README.md)
+See the individual setup guides for each shop. [WooCommerce](../../plugins/woocommerce/README.md) · [PrestaShop 9](../../plugins/prestashop/README.md) · [Shopware 6.7](../../plugins/shopware/README.md) · [Shopify](../../plugins/shopify/README.md) · [JTL-Shop 5.5+](../../plugins/jtl-shop/README.md) · [Magento Open Source / Adobe Commerce](../../plugins/magento-open-source/README.md)
 
 Installable ZIP packages are available in GitHub Releases. A version tag starting with `v` runs the package tests and publishes the tested ZIPs. [Downloads](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest) · [Test runs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
