@@ -159,6 +159,13 @@ jobs:
         with:
           name: blocksign-esign-erpnext
           path: build/blocksign-esign-erpnext.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/dolibarr/tsconfig.json
+      - run: scripts/build-record-app.sh dolibarr
+      - run: unzip -q build/blocksign-esign-dolibarr.zip -d build && node --test build/blocksign-dolibarr/tests/dolibarr.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-dolibarr
+          path: build/blocksign-esign-dolibarr.zip
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/personio/tsconfig.json
       - run: scripts/build-record-app.sh personio
       - run: unzip -q build/blocksign-esign-personio.zip -d build && node --test build/blocksign-personio/tests/personio.mjs
