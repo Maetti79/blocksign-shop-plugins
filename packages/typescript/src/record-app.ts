@@ -9,7 +9,7 @@ import { archiveLimit, pdf } from "./record-api.ts";
 type RecordId = RecordScope["recordId"];
 type Config = {
   origin: string; proxySecret: string; name: string; path: string; recordLabel: string; idLabel: string;
-  verifySendOnRetry?: boolean; archiveSizeLimit?: number; preview?: boolean; documentHint?: string;
+  verifySendOnRetry?: boolean; archiveSizeLimit?: number; preview?: boolean; documentHint?: string; idMaxLength?: number;
 };
 export type Records = {
   id: (query: URLSearchParams) => RecordId | undefined;
@@ -167,7 +167,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
         }
         if (records.lookup) return await lookup();
         html(response, nonce, `BlockSign für ${name}`, `<section><h2>Datensatz öffnen</h2>
-          <form method="get" action="${path}"><label>${idLabel}<input name="record" required maxlength="36"></label>
+          <form method="get" action="${path}"><label>${idLabel}<input name="record" required maxlength="${config.idMaxLength ?? 36}"></label>
           <button>Dokumente anzeigen</button></form></section>`, url.search ? 422 : 200);
         return;
       }

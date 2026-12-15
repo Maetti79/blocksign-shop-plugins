@@ -137,6 +137,24 @@ In ERPNext sucht das Team eingereichte Angebote und Verkaufsaufträge, prüft da
 
 Das HR-Team prüft ein sicheres PDF aus der Personio-Personalakte, fordert eine Signatur oder einen Zustellnachweis an und legt die bestätigte Fassung in einer konfigurierten Dokumentkategorie ab. [Personio einrichten](plugins/personio/README.md)
 
+## Personalvermittlungs-Integrationen
+
+| Funktion | SmartRecruiters |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDF-Anhänge eines Kandidaten im Kontext eines zugeordneten Jobs |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Bestätigtes PDF an der Bewerbung ablegen und prüfen | Ja · neuer `GENERIC_FILE`-Anhang und SHA-256-Prüfung |
+| Rechte und Datensatzzuordnung prüfen | Ja · OAuth-Scopes, Systemrolle/Access Group, Kandidat, Job und Bewerbungskontext |
+| Plattformbeschränkungen | OAuth-Credential durch Kundenadmin erforderlich; Rückablage auf 2 MiB begrenzt; adaptive Drosselung und Malware-Prüfung |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Recruiter prüfen ein PDF am Kandidaten für einen konkreten Job, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte, inhaltlich geprüfte Fassung an derselben Bewerbung ab. [SmartRecruiters einrichten](plugins/smartrecruiters/README.md)
+
 ## Vereins-Integrationen
 
 | Funktion | easyVerein |

@@ -137,6 +137,24 @@ ERPNext staff search submitted quotations and sales orders, review the generated
 
 Personio staff review a safe PDF from an employee record, request a signature or proof of delivery and file the confirmed version in a configured document category. [Set up Personio](plugins/personio/README.md)
 
+## Recruitment integrations
+
+| Feature | SmartRecruiters |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDF attachments from one candidate in the context of one assigned job |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes |
+| File and verify the confirmed PDF on the application | Yes · new `GENERIC_FILE` attachment and SHA-256 verification |
+| Rights and record assignment check | Yes · OAuth scopes, system role/access group, candidate, job and application context |
+| Platform constraints | OAuth credential must be provisioned by a customer admin; archive PDF limited to 2 MiB; adaptive throttling and malware checks |
+| Automated package and functional tests | Passed · simulated APIs |
+| End-to-end acceptance with an authorized account | Open |
+
+Recruiters review a PDF attached to a candidate for a specific job, request a signature or proof of delivery and file the confirmed, content-verified version on the same application. [Set up SmartRecruiters](plugins/smartrecruiters/README.md)
+
 ## Association integrations
 
 | Feature | easyVerein |
