@@ -1,4 +1,4 @@
-# BlockSign eSign for Dolibarr ERP & CRM · 0.1.1
+# BlockSign eSign for Dolibarr ERP & CRM · 0.1.2
 
 [Deutsche Übersicht](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [CI build artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -49,4 +49,4 @@ Die App bindet Dolibarr 24.0.x über die offizielle REST-API an. Ein berechtigte
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Then run `npm run blocksign -- test` and `npm start` with the same profile. Dolibarr is listed in the Connect manifest. Check the granted permissions in setup. An existing BlockSign API key takes precedence. [Setup guide](../../docs/connect.md) · [Deutsch](../../docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Then run `npm run blocksign -- test` and `npm start` with the same profile. Dolibarr is listed in the Connect manifest. Check the granted permissions in setup. An existing BlockSign API key takes precedence. [Setup guide](../../docs/connect.md) · [Deutsch](../../docs/de/connect.md)

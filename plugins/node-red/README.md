@@ -85,4 +85,4 @@ Der Beispiel-Flow ist deaktiviert. Dateipfad, Empfänger und stabilen Vorgangssc
 
 ## BlockSign Connect
 
-From the extracted ZIP on the server run `node blocksign.mjs setup --config /private/profile/connection.json` with Node.js 24. Set `BLOCKSIGN_CONNECT_FILE_<id>` for the configuration node ID to that absolute path. Enable Connect in this node and leave its API key empty. Restart Node-RED. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+From the extracted ZIP on the server run `npm run connect -- --config /private/profile/connection.json` with Node.js 24. Set `BLOCKSIGN_CONNECT_FILE_<id>` for the configuration node ID to that absolute path. Enable Connect in this node and leave its API key empty. Restart Node-RED. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

@@ -8,30 +8,59 @@ use RuntimeException;
 
 final class ConnectGuide
 {
-    // Static QR v3-M matrices, four-module border, 37 bits per row, MSB first.
-    // The operator enters the user code separately. Neither URL contains credentials.
-    private const MATRICES = [
-        'https://blocksign.io/connect' => 'AAAAAAAAAAAAAAAAAAAAAAAAAP7AY/gEEwaQQC6DfLoBdUdF0Auo7i6AQWupBAP6qq/gABpLAACLp8/IAkWDX8AG7csiAEGbsrALNUTBADxXU/wC/AO7oBUOTBMA1h/MEAZMgR7AC6XBSgAjm/UwDnLE/IAAd0xEA/vD66AQRkkTALrfv9gF06OggC6Uzx4BBKMXsA/soO0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
-        'https://blocksign.io/workspace/billing' => 'AAAAAAAAAAAAAAAAAAAAAAAAAP5yI/gEFvZQQC6wRroBdbuF0Auhia6AQTs1BAP6qq/gABpXAACCiFZwA+o7zYA0pdvAAftZPYAAaEiwgBz8z8wCf6e1gAqjEaUAqyhQYAcnPN3AMY5/cgFzCnoAC/+1+4AAWZRgA/iG64AQQXERALoGn8gF0lljQC6a//wBBMQM0A/v9SoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
-    ];
-
-    public static function terminalQr(string $url): string
+    // Four white modules on all sides. Only public, validated URLs reach the encoder.
+    private static function matrix(string $url, string $code): array
     {
-        if (!isset(self::MATRICES[$url])) {
+        if ($url !== 'https://blocksign.io/connect' && $url !== 'https://blocksign.io/workspace/billing'
+            && !Connect::completeUri($code, $url)) {
+            return [];
+        }
+        require_once __DIR__ . '/QrEncoder.php';
+        $qr = Internal\Qr\QRCode::getMinimumQRCode($url, Internal\Qr\QR_ERROR_CORRECT_LEVEL_M);
+        $size = $qr->getModuleCount() + 8;
+        $matrix = array_fill(0, $size, array_fill(0, $size, 0));
+        for ($y = 4; $y < $size - 4; ++$y) {
+            for ($x = 4; $x < $size - 4; ++$x) {
+                $matrix[$y][$x] = (int) $qr->isDark($y - 4, $x - 4);
+            }
+        }
+        return $matrix;
+    }
+
+    public static function terminalQr(string $url, string $code = '', int $columns = 0): string
+    {
+        $rows = self::matrix($url, $code);
+        if ($columns && $columns <= count($rows)) {
             return '';
         }
-        $bytes = base64_decode(self::MATRICES[$url], true);
-        $pixel = static fn(int $n): int => (ord($bytes[$n >> 3]) >> (7 - ($n & 7))) & 1;
         $result = '';
-        for ($y = 0; $y < 37; $y += 2) {
+        for ($y = 0; $y < count($rows); $y += 2) {
             $line = '';
-            for ($x = 0; $x < 37; ++$x) {
-                $n = $y * 37 + $x;
-                $line .= [' ', '▀', '▄', '█'][$pixel($n) + 2 * $pixel($n + 37)];
+            foreach ($rows[$y] as $x => $pixel) {
+                $line .= [' ', '▀', '▄', '█'][$pixel + 2 * ($rows[$y + 1][$x] ?? 0)];
             }
             $result .= "\033[30;107m" . $line . "\033[0m\n";
         }
         return $result;
+    }
+
+    public static function approvalSvg(string $complete, string $code): string
+    {
+        if (!Connect::completeUri($code, $complete)) {
+            return '';
+        }
+        $rows = self::matrix($complete, $code);
+        $size = count($rows);
+        $path = '';
+        foreach ($rows as $y => $row) {
+            foreach ($row as $x => $bit) {
+                if ($bit) {
+                    $path .= "M$x {$y}h1v1h-1z";
+                }
+            }
+        }
+        return '<svg role="img" aria-label="BlockSign Connect" width="205" height="205" shape-rendering="crispEdges" viewBox="0 0 '
+            . $size . ' ' . $size . '"><rect width="100%" height="100%" fill="white"/><path fill="black" d="' . $path . '"/></svg>';
     }
 
     /** Public reachability check. Never attach credentials or follow a redirect. */
@@ -61,7 +90,7 @@ final class ConnectGuide
 
     public static function guideBilling(
         string $id, array $initial, Closure $status, Closure $show, bool $wait,
-        ?Closure $available = null, ?Closure $pause = null, ?Closure $clock = null,
+        ?Closure $available = null, ?Closure $pause = null, ?Closure $clock = null, bool $sameBrowser = false,
     ): array {
         $info = $initial;
         if (!self::needsBilling($info)) {
@@ -77,10 +106,11 @@ final class ConnectGuide
         if ($id === 'shopify') {
             return [$info, 'use_shop_admin'];
         }
-        if (($info['billing_manage_url'] ?? '') !== Connect::BILLING || !($available ? $available() : self::billingAvailable())) {
+        if (($info['billing_manage_url'] ?? '') !== Connect::BILLING ||
+            (!$sameBrowser && !($available ? $available() : self::billingAvailable()))) {
             return [$info, 'billing_page_unavailable'];
         }
-        $show(Connect::BILLING, $info['billing_state'], $wait);
+        $show($sameBrowser ? '' : Connect::BILLING, $info['billing_state'], $wait);
         if (!$wait) {
             return [$info, 'check_status_after_billing'];
         }

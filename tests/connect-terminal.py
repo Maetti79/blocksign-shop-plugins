@@ -35,7 +35,7 @@ globalThis.fetch = async (url, init) => {
 """)
     env = dict(PATH=os.environ["PATH"], HOME=work, BLOCKSIGN_CONNECT_FILE=str(home / "connection.json"),
                BLOCKSIGN_ESIGN_API_KEY="test-server-key")
-    command = ["node", "--import", str(mock), "blocksign.mjs", "setup"]
+    command = ["node", "--import", str(mock), "blocksign.mjs", "connect"]
     master, slave = pty.openpty()
     try:
         # Keep the slave open for inspecting terminal flags at the very first prompt.

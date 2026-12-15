@@ -9,6 +9,13 @@ export const endpoints = {
   status: "/api/v1/connect/status", revocation: "/oauth/revoke",
 };
 export const billing = issuer + "/workspace/billing";
+// Only the public code from this exact response may appear in the fragment.
+export function completeUri(code: string, candidate: unknown): string | undefined {
+  if (typeof code !== "string" || !/^[a-zA-Z0-9 -]{3,48}$/.test(code) || !/[a-zA-Z0-9]/.test(code)) return;
+  const expected = issuer + endpoints.verification + "#code=" + encodeURIComponent(code);
+  return candidate === expected ? expected : undefined;
+}
+
 const grant = "urn:ietf:params:oauth:grant-type:device_code";
 export const signingScopes = ["documents:read", "documents:write", "signatures:read", "signatures:write", "signatures:send", "offline_access"];
 export type ConnectStatus = {
@@ -124,9 +131,11 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
     check(result && typeof result === "object", "invalid_response");
     if (response.status !== 200 || result.error) {
       const allowed = ["authorization_pending", "slow_down", "access_denied", "expired_token", "invalid_grant", "invalid_scope", "invalid_client"];
-      throw new ConnectError(allowed.includes(result.error) ? result.error : "authorization_failed");
+      const error = new ConnectError(allowed.includes(result.error) ? result.error : "authorization_failed");
+      error.retryAfter = Math.max(retry, Math.ceil(Number(result.retry_after) || 0));
+      throw error;
     }
-    if (path === endpoints.status && retry) result.retry_after = Math.max(retry, Number(result.retry_after) || 0);
+    if (retry && (path === endpoints.status || path === endpoints.device_authorization)) result.retry_after = Math.max(retry, Number(result.retry_after) || 0);
     return result;
   }
 
@@ -167,17 +176,21 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
     return status;
   }
 
-  async function login(display: (data: {uri: string; code: string; seconds: number}) => void) {
+  async function login(display: (data: {uri: string; code: string; seconds: number; complete?: string}) => void) {
     check(!store.read(), "already_configured");
     const {client, scopes} = await manifest();
     const device = await request(endpoints.device_authorization, {client_id: client, scope: scopes.join(" ")});
     check(device.verification_uri === issuer + endpoints.verification &&
       typeof device.user_code === "string" && /^[a-zA-Z0-9 -]{3,48}$/.test(device.user_code) &&
+      /[a-zA-Z0-9]/.test(device.user_code) && device.user_code !== device.device_code &&
       Number.isSafeInteger(device.expires_in) && device.expires_in > 0 && device.expires_in <= 3600, "invalid_challenge");
     const deviceCode = secret(device.device_code);
     const deadline = now() + device.expires_in * 1000;
     let delay = Number.isSafeInteger(device.interval) && device.interval > 0 ? device.interval : 5;
-    display({uri: device.verification_uri, code: device.user_code, seconds: device.expires_in});
+    delay = Math.max(delay, Math.ceil(Number(device.retry_after) || 0));
+    const complete = completeUri(device.user_code, device.verification_uri_complete);
+    display({uri: device.verification_uri, code: device.user_code, seconds: device.expires_in,
+      ...(complete ? {complete} : {})});
     while (now() < deadline) {
       await wait(Math.min(delay * 1000, deadline - now()));
       if (now() >= deadline) break;
@@ -188,7 +201,8 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
         if (!(error instanceof ConnectError)) throw error;
         if (error.message === "slow_down") delay = Math.max(delay + 5, error.retryAfter ?? 0);
         else if (error.message === "connection_failed") delay *= 2;
-        else if (error.message !== "authorization_pending") throw error;
+        else if (error.message === "authorization_pending") delay = Math.max(delay, error.retryAfter ?? 0);
+        else throw error;
         continue;
       }
       return store.locked(async () => {

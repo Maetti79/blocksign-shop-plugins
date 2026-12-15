@@ -1,4 +1,4 @@
-# BlockSign eSign for MOCO · 0.1.1
+# BlockSign eSign for MOCO · 0.1.2
 
 [Deutsche Übersicht](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [CI build artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -49,4 +49,4 @@ Die App bindet MOCO-Angebote über die aktuelle offizielle API an. Ein berechtig
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Then run `npm run blocksign -- test` and `npm start` with the same profile. MOCO is listed in the Connect manifest. Check the granted permissions in setup. An existing BlockSign API key takes precedence. [Setup guide](../../docs/connect.md) · [Deutsch](../../docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Then run `npm run blocksign -- test` and `npm start` with the same profile. MOCO is listed in the Connect manifest. Check the granted permissions in setup. An existing BlockSign API key takes precedence. [Setup guide](../../docs/connect.md) · [Deutsch](../../docs/de/connect.md)

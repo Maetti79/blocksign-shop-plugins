@@ -8,7 +8,7 @@
     <MinShopVersion>5.5.0</MinShopVersion>
     <PluginID>blocksign_esign</PluginID>
     <CreateDate>2026-11-26</CreateDate>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <Install>
         <FrontendLink>
             <Link>

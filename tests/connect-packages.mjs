@@ -28,6 +28,8 @@ try {
     }
     const manifest = JSON.parse(readFileSync(join(cwd,"package.json")));
     assert.equal(manifest.version,JSON.parse(readFileSync("plugins/"+id+"/package.json")).version);
+    assert.equal(manifest.scripts.connect,"node blocksign.mjs connect");
+    assert.ok(list.includes("packages/typescript/src/qr-encoder.mjs"));
     assert.equal(manifest.scripts.setup,"node blocksign.mjs setup");
   }
   // Start the packed service with private settings and no network access to third parties.
@@ -60,6 +62,7 @@ try {
   assert.equal(result.signatureReady,true);
   assert.equal(result.start,"npm start");
   for (let i=0;i<2;i++) assert.deepEqual(JSON.parse(run("setup","--json")),result);
+  assert.deepEqual(JSON.parse(run("connect","--json")),result);
   assert.match(run("start"),/service ready/);
   for (const [id,dir] of Object.entries({woocommerce:"blocksign-esign",prestashop:"blocksignesign",
       shopware:"BlockSignEsign","jtl-shop":"blocksign_esign","magento-open-source":"BlockSignEsignMagento"})) {
@@ -69,7 +72,9 @@ try {
     const help = JSON.parse(execFileSync("php",["blocksign.php","setup","--help","--json"],{cwd,env:base}));
     for (const flag of ["--no-qr","--no-wait"]) assert.ok(help.usage.includes(flag));
     for (const guide of ["CONNECT.md","CONNECT.de.md"]) assert.match(readFileSync(join(cwd,guide),"utf8"),/php blocksign.php setup/);
-    const run = spawnSync("php",["blocksign.php","setup","--json","--config",join(work,id+".json")],{cwd,env:base});
+    assert.match(help.usage,/connect\|setup/);
+    assert.ok(execFileSync("unzip",["-Z1",archive],{encoding:"utf8"}).includes("/QrEncoder.php"));
+    const run = spawnSync("php",["blocksign.php","connect","--json","--config",join(work,id+".json")],{cwd,env:base});
     assert.equal(run.status,2,run.stderr.toString());
     assert.equal(JSON.parse(run.stdout).next_action,"login");
   }

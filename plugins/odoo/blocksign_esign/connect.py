@@ -6,6 +6,9 @@ import os
 import re
 import tempfile
 import time
+from email.utils import parsedate_to_datetime
+from math import ceil
+from urllib.parse import quote
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -32,8 +35,13 @@ def request(path, form=None, access=None):
         headers["Authorization"] = "Bearer " + access
     response = requests.request("POST" if form else "GET", ISSUER + path, headers=headers,
                                 data=form, allow_redirects=False, timeout=(5, 15))
+    retry = response.headers.get("Retry-After", "0").strip()
+    try:
+        retry = int(retry) if retry.isdigit() else ceil(parsedate_to_datetime(retry).timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError):
+        retry = 0
     if response.status_code == 429:
-        return {"error": "slow_down"}
+        return {"error": "slow_down", "retry_after": retry}
     if path == PATHS["revocation"]:
         require(response.status_code == 200)
         return {}
@@ -41,6 +49,8 @@ def request(path, form=None, access=None):
     result = response.json()
     require(isinstance(result, dict) and (response.status_code == 200 or
             (response.status_code == 400 and result.get("error"))))
+    if retry > 0:
+        result["retry_after"] = max(retry, int(result.get("retry_after", 0)))
     return result
 
 
@@ -78,7 +88,7 @@ class Connect:
         except (requests.RequestException, OSError, TypeError, KeyError, ValueError, AttributeError) as error:
             raise ConnectError() from error
 
-    def begin(self):
+    def begin(self, *, with_link=False):
         with self._locked():
             require(not self.file.exists())
             manifest = self.send("/api/v1/connect/manifest")
@@ -93,11 +103,15 @@ class Connect:
             data = self.send(PATHS["device_authorization"], {
                 "client_id": client["client_id"], "scope": " ".join(sorted(SCOPES | {"offline_access"}))})
             require(data["verification_uri"] == ISSUER + PATHS["verification"] and
-                    re.fullmatch("[A-Za-z0-9 -]{3,48}", data["user_code"]) and 0 < data["expires_in"] <= 3600)
-            interval = max(1, int(data.get("interval", 5)))
+                    re.fullmatch("[A-Za-z0-9 -]{3,48}", data["user_code"]) and re.search("[A-Za-z0-9]", data["user_code"]) and
+                    data["user_code"] != data["device_code"] and type(data["expires_in"]) is int and 0 < data["expires_in"] <= 3600)
+            expected = ISSUER + PATHS["verification"] + "#code=" + quote(data["user_code"], safe="")
+            complete = expected if data.get("verification_uri_complete") == expected else None
+            interval = max(1, int(data.get("interval", 5)), int(data.get("retry_after", 0)))
             self._save(self.pending, dict(device=data["device_code"], expires=self.clock() + data["expires_in"],
                                           after=self.clock() + interval, interval=interval, client=client["client_id"]))
-            return data["user_code"], data["expires_in"]
+            challenge = data["user_code"], data["expires_in"]
+            return (*challenge, complete) if with_link else challenge
 
     def _inspect(self, access, previous=None):
         info = self.send(PATHS["status"], None, access)
@@ -132,6 +146,7 @@ class Connect:
             if tokens.get("error") in ("authorization_pending", "slow_down"):
                 if tokens["error"] == "slow_down":
                     state["interval"] += 5
+                state["interval"] = max(state["interval"], int(tokens.get("retry_after", 0)))
                 state["after"] = self.clock() + state["interval"]
                 self._save(self.pending, state)
                 return None

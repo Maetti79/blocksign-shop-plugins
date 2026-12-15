@@ -40,7 +40,13 @@ class Company(models.Model):
             ]):
                 raise UserError(self.env._("Finish open BlockSign requests before changing the connection."))
             if operation == "begin":
-                code, seconds = client.begin()
+                code, seconds, complete = client.begin(with_link=True)
+                if complete:
+                    message = self.env._("Open %s and compare code %s within %s seconds. Confirm the workspace and permissions. "
+                                         "Continue billing there if needed, then check the connection.", "%s", code, seconds)
+                    return {"type": "ir.actions.client", "tag": "display_notification",
+                            "params": {"title": "BlockSign Connect", "message": message, "sticky": True,
+                                       "links": [{"label": "BlockSign", "url": complete}]}}
                 message = self.env._("Open https://blocksign.io/connect and enter %s within %s seconds. Then check the connection.", code, seconds)
             elif operation == "logout":
                 client.logout()

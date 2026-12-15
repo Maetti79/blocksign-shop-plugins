@@ -43,6 +43,15 @@ with tempfile.TemporaryDirectory() as folder:
     os.environ["BLOCKSIGN_ODOO_CONNECT_DIR"] = folder
     client = Connect("test", 1, 2, mock, lambda: now)
     other = Connect("test", 1, 3, mock, lambda: now)
+    for index, variant in enumerate(("AB%20CD", "AB+CD", "AB%20CD&extra=1", "OTHER")):
+        company = Connect("test", 11 + index, 2, mock, lambda: now)
+        url = "https://blocksign.io/connect#code=" + variant
+        f["challenge"].update(user_code="AB CD", verification_uri_complete=url)
+        test.assertEqual(company.begin(with_link=True), ("AB CD", 120, url if index == 0 else None))
+        test.assertNotIn("AB CD", company.pending.read_text())
+        test.assertNotIn("#code=", company.pending.read_text())
+    del f["challenge"]["verification_uri_complete"]
+    f["challenge"]["user_code"] = "ABCD-EFGH"
     test.assertEqual(client.begin(), ("ABCD-EFGH", 120))
     test.assertRaises(ConnectError, other.poll)
     for step in (0, 2, 2, 6):

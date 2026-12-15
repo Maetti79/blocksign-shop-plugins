@@ -1,4 +1,4 @@
-# BlockSign eSign für casavi · 0.2.1
+# BlockSign eSign für casavi · 0.2.2
 
 [Projektübersicht auf Deutsch](../../liesmich.md#hausverwaltungs-integrationen) · [English overview](../../README.md#property-management-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -53,4 +53,4 @@ Der Test deckt Token-Erneuerung, Objekt-/Kontakt-/Dateizuordnung, Vorschauänder
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

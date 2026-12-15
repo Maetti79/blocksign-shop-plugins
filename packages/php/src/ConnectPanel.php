@@ -15,8 +15,14 @@ final class ConnectPanel
         try {
             if ($action === 'begin') {
                 $challenge = $client->begin($owner);
-                $html .= '<p><a target="_blank" rel="noopener noreferrer" href="https://blocksign.io/connect">BlockSign öffnen</a> · Code <strong>' .
-                    $escape($challenge['code']) . '</strong> (' . $challenge['seconds'] . ' s)</p>';
+                if (isset($challenge['complete'])) {
+                    require_once __DIR__ . '/ConnectGuide.php';
+                    $html .= ConnectGuide::approvalSvg($challenge['complete'], $challenge['code']);
+                }
+                $html .= '<p><a target="_blank" rel="noopener noreferrer" href="' . $escape($challenge['complete'] ?? $challenge['uri']) .
+                    '">BlockSign öffnen</a> · Code <strong>' . $escape($challenge['code']) . '</strong> (' . $challenge['seconds'] .
+                    ' s)</p><p>Code bei Bedarf eingeben, im Browser vergleichen und nur bei Übereinstimmung Workspace und Rechte bestätigen. ' .
+                    'Bei Bedarf die Abrechnung dort abschließen. Anschließend hier die Freigabe prüfen.</p>';
             } elseif ($action === 'check') {
                 $status = $client->poll($owner);
                 $html .= isset($status['wait']) ? '<p>Bitte in ' . $status['wait'] . ' Sekunden erneut prüfen.</p>' : self::status($status);
