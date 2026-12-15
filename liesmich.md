@@ -37,40 +37,42 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 
 ## Integrationen und Pakete
 
+Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtung die [aktuellen CI-Pakete](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) verwenden. Release-Links zeigen auf die letzte Veröffentlichung.
+
 **Release-ZIP** verweist auf das aktuell veröffentlichte Paket. **Getestetes CI-ZIP** öffnet den Workflow, der das Paket baut, entpackt und testet; im erfolgreichen Lauf steht das namentlich bezeichnete Artefakt bereit.
 
 | Typ | Integration / Plugin | Version | Dokumentation | ZIP / getesteter Build |
 | --- | --- | ---: | --- | --- |
-| Shop | WooCommerce | 0.20.0 | [Anleitung](plugins/woocommerce/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-woocommerce.zip) |
-| Shop | PrestaShop | 0.16.0 | [Anleitung](plugins/prestashop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) |
+| Shop | WooCommerce | 0.20.1 | [Anleitung](plugins/woocommerce/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-woocommerce.zip) |
+| Shop | PrestaShop | 0.16.1 | [Anleitung](plugins/prestashop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) |
 | Shop | PrestaShop Checkout | 0.1.0 | [Anleitung](plugins/prestashop-checkout/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip) |
 | Shop | Shopware | main (nicht versioniert) | [Anleitung](plugins/shopware/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopware.zip) |
-| Shop | Shopify | 0.2.0 | [Anleitung](plugins/shopify/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
-| Shop | JTL-Shop | 0.2.0 | [Anleitung](plugins/jtl-shop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
-| Shop | Magento Open Source / Adobe Commerce | 0.1.0 | [Anleitung](plugins/magento-open-source/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| CRM | onOffice enterprise | 0.2.0 | [Anleitung](plugins/onoffice/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |
-| CRM | assfinet Cloud | 0.2.0 | [Anleitung](plugins/assfinet/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
-| CRM | Propstack | 0.3.0 | [Anleitung](plugins/propstack/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
-| CRM | Pipedrive | 0.2.0 | [Anleitung](plugins/pipedrive/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
-| CRM | HubSpot | 0.1.0 | [Anleitung](plugins/hubspot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| CRM | AMEISE über Qonekto | 0.2.0 | [Anleitung](plugins/qonekto/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | JTL-Wawi | 0.2.0 | [Anleitung](plugins/jtl-wawi/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
+| Shop | Shopify | 0.2.1 | [Anleitung](plugins/shopify/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
+| Shop | JTL-Shop | 0.2.1 | [Anleitung](plugins/jtl-shop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
+| Shop | Magento Open Source / Adobe Commerce | 0.1.1 | [Anleitung](plugins/magento-open-source/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| CRM | onOffice enterprise | 0.2.1 | [Anleitung](plugins/onoffice/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |
+| CRM | assfinet Cloud | 0.2.1 | [Anleitung](plugins/assfinet/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
+| CRM | Propstack | 0.3.1 | [Anleitung](plugins/propstack/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |
+| CRM | Pipedrive | 0.2.1 | [Anleitung](plugins/pipedrive/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip) |
+| CRM | HubSpot | 0.1.1 | [Anleitung](plugins/hubspot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| CRM | AMEISE über Qonekto | 0.2.1 | [Anleitung](plugins/qonekto/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | JTL-Wawi | 0.2.1 | [Anleitung](plugins/jtl-wawi/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
 | ERP | Odoo 19 | 19.0.1.1.0 | [Anleitung](plugins/odoo/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
-| ERP | Lexware Office | 0.2.0 | [Anleitung](plugins/lexware-office/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | ERPNext / Frappe | 0.2.0 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | Dolibarr ERP & CRM | 0.1.0 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| ERP | Dynamics 365 Business Central | 0.2.0 | [Anleitung](plugins/business-central/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Dienstleistungen | MOCO | 0.1.0 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| HR | Personio | 0.2.0 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Personalvermittlung | SmartRecruiters | 0.2.0 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Verein | easyVerein | 0.2.0 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Stadtwerke | epilot | 0.2.0 | [Anleitung](plugins/epilot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Hausverwaltung | casavi | 0.2.0 | [Anleitung](plugins/casavi/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Bau | OpenProject | 0.2.0 | [Anleitung](plugins/openproject/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Vermietung | Rentman | 0.2.0 | [Anleitung](plugins/rentman/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Ablage | Nextcloud | 0.2.0 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | Lexware Office | 0.2.1 | [Anleitung](plugins/lexware-office/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | ERPNext / Frappe | 0.2.1 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | Dolibarr ERP & CRM | 0.1.1 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | Dynamics 365 Business Central | 0.2.1 | [Anleitung](plugins/business-central/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Dienstleistungen | MOCO | 0.1.1 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| HR | Personio | 0.2.1 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Personalvermittlung | SmartRecruiters | 0.2.1 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Verein | easyVerein | 0.2.1 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Stadtwerke | epilot | 0.2.1 | [Anleitung](plugins/epilot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Hausverwaltung | casavi | 0.2.1 | [Anleitung](plugins/casavi/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Bau | OpenProject | 0.2.1 | [Anleitung](plugins/openproject/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Vermietung | Rentman | 0.2.1 | [Anleitung](plugins/rentman/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Ablage | Nextcloud | 0.2.1 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automatisierung | n8n | main (nicht versioniert) | [Anleitung](plugins/n8n/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
-| Automatisierung | Node-RED | 0.2.0 | [Anleitung](plugins/node-red/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Automatisierung | Node-RED | 0.2.1 | [Anleitung](plugins/node-red/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Anleitung](plugins/openai-mcp/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
 
 ## Dokumentation nach Systemtyp

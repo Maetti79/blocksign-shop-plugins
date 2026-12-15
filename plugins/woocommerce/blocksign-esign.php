@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BlockSign eSign for WooCommerce
  * Description: Collect BlockSign confirmations and release protected WooCommerce orders.
- * Version: 0.20.0
+ * Version: 0.20.1
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * License: GPL-3.0-or-later

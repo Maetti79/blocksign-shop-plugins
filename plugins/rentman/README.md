@@ -1,4 +1,4 @@
-# BlockSign eSign für Rentman · 0.2.0
+# BlockSign eSign für Rentman · 0.2.1
 
 [Deutsche Projektübersicht](../../liesmich.md#vermietungs-integrationen) · [English overview](../../README.md#rental-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 

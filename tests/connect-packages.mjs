@@ -15,8 +15,20 @@ try {
     const cwd = join(work,"blocksign-"+id);
     const cli = spawnSync(process.execPath,["blocksign.mjs","setup","--non-interactive","--json"],{cwd,env:base,encoding:"utf8"});
     assert.equal(cli.status,2,cli.stderr);
-    assert.equal(JSON.parse(cli.stdout).next_action,"login");
-    assert.match(readFileSync(join(cwd,"CONNECT.md"),"utf8"),/npm run setup/);
+    const setup = JSON.parse(cli.stdout);
+    assert.equal(setup.next_action,"login");
+    assert.ok(setup.missingSettings.length > 0, "Missing setup mapping for " + id);
+    if (id === "moco") {
+      assert.ok(setup.missingSettings.includes("MOCO_API_KEY"));
+      assert.ok(setup.missingSettings.includes("MOCO_BASE_URL"));
+    }
+    assert.equal(cli.stderr.includes("▀"),false);
+    for (const guide of ["CONNECT.md","CONNECT.de.md"]) {
+      assert.match(readFileSync(join(cwd,guide),"utf8"),/npm run setup/);
+    }
+    const manifest = JSON.parse(readFileSync(join(cwd,"package.json")));
+    assert.equal(manifest.version,JSON.parse(readFileSync("plugins/"+id+"/package.json")).version);
+    assert.equal(manifest.scripts.setup,"node blocksign.mjs setup");
   }
   // Start the packed service with private settings and no network access to third parties.
   const cwd = join(work,"blocksign-qonekto");
@@ -46,7 +58,22 @@ try {
   const result = JSON.parse(run("test","--json"));
   assert.equal(result.provider,"verified");
   assert.equal(result.signatureReady,true);
+  assert.equal(result.start,"npm start");
+  for (let i=0;i<2;i++) assert.deepEqual(JSON.parse(run("setup","--json")),result);
   assert.match(run("start"),/service ready/);
+  for (const [id,dir] of Object.entries({woocommerce:"blocksign-esign",prestashop:"blocksignesign",
+      shopware:"BlockSignEsign","jtl-shop":"blocksign_esign","magento-open-source":"BlockSignEsignMagento"})) {
+    const archive = "build/blocksign-esign-" + id + ".zip";
+    execFileSync("unzip",["-q",archive,"-d",work]);
+    const cwd = join(work,dir);
+    const help = JSON.parse(execFileSync("php",["blocksign.php","setup","--help","--json"],{cwd,env:base}));
+    for (const flag of ["--no-qr","--no-wait"]) assert.ok(help.usage.includes(flag));
+    for (const guide of ["CONNECT.md","CONNECT.de.md"]) assert.match(readFileSync(join(cwd,guide),"utf8"),/php blocksign.php setup/);
+    const run = spawnSync("php",["blocksign.php","setup","--json","--config",join(work,id+".json")],{cwd,env:base});
+    assert.equal(run.status,2,run.stderr.toString());
+    assert.equal(JSON.parse(run.stdout).next_action,"login");
+  }
+  console.log("PASS isolated PHP shop CLIs and bilingual package guides");
   console.log("PASS setup in "+apps.length+" isolated ZIPs, Qonekto provider and service start with mock responses");
 } finally {
   rmSync(work,{recursive:true,force:true});

@@ -108,3 +108,43 @@ test("logout preserves the tenant boundary for existing queues",async t=>{
   await assert.rejects(client.login(()=>{}),/connection_mismatch/);
   assert.equal(store.read(),undefined);
 });
+
+test("validate billing origin before requesting authorization and honor status headers", async t => {
+  const {client, f, calls, deps, store} = mock(t);
+  const original = f.manifest.billing_manage_url;
+  f.manifest.billing_manage_url = original + "?secret=sensitive";
+  await assert.rejects(client.login(()=>{}),/connect_unavailable/);
+  assert.deepEqual(calls,["/api/v1/connect/manifest"]);
+  f.manifest.billing_manage_url = original;
+  await client.login(()=>{});
+  const session = store.read();
+  let attempts = 0;
+  const poller = connect("lexware-office",store,{...deps,fetch:async(url,init)=>{
+    assert.equal(url,issuer + "/api/v1/connect/status");
+    assert.equal(init.method,"GET");
+    attempts++;
+    return Response.json(f.status,{status:[200,429,401][attempts-1],headers:{"retry-after":"47"}});
+  }});
+  assert.equal((await poller.pollStatus(10000)).retry_after,47);
+  await assert.rejects(poller.pollStatus(10000),e=>e.message==="slow_down" && e.retryAfter===47);
+  await assert.rejects(poller.pollStatus(10000),/reauthorize/);
+  assert.deepEqual(store.read(),session);
+});
+
+test("matrix and CI agree on every release filename and versioned Node package",()=>{
+  const workflow = readFileSync(".github/workflows/check.yml","utf8");
+  const rows = readFileSync("docs/connect-matrix.md","utf8").split("\n").filter(l=>l.startsWith("| ["));
+  const names = new Set();
+  for (const row of rows) {
+    const [,link,version,,,,,archive] = row.split("|").map(v=>v.trim());
+    const id = link.split("]")[0].slice(1);
+    assert.match(archive,/^blocksign-[a-z0-9-]+\.zip$/);
+    assert.equal(names.has(archive),false);
+    names.add(archive);
+    assert.ok(workflow.includes("path: build/" + archive + "\n"),archive);
+    if (readdirSync("plugins/"+id).includes("package.json")) {
+      assert.equal(version,JSON.parse(readFileSync("plugins/"+id+"/package.json")).version,id);
+    }
+  }
+  assert.equal(names.size,plugins.length);
+});

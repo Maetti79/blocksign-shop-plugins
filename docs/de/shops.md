@@ -36,7 +36,7 @@ Magento ist bewusst auf bereits ausgestellte Rechnungen begrenzt und ändert wed
 
 | Funktion | Magento Open Source / Adobe Commerce 2.4 |
 | --- | --- |
-| Paket | Getestetes CI-ZIP · Version 0.1.0 |
+| Paket | Getestetes CI-ZIP · Version 0.1.1 |
 | Quelldokument | Vorhandenes Magento-Rechnungs-PDF |
 | Empfänger- und Datensatzbindung | Ja · zugeordneter Bestellkunde, Rechnungs-ID, Bestell-ID und PDF-SHA-256 |
 | EES, FES und QES | Ja |

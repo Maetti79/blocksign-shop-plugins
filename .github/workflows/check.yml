@@ -41,8 +41,9 @@ jobs:
       - run: npm --prefix packages/typescript test
       - run: bash scripts/build-sdk.sh
       - run: bash tests/sdk.sh
-      - run: node --test tests/connect.mjs
+      - run: node --test tests/connect.mjs tests/connect-guide.mjs
       - run: php tests/connect.php
+      - run: php tests/connect-guide.php
       - uses: actions/upload-artifact@v4
         with:
           name: blocksign-esign-sdks
@@ -255,6 +256,7 @@ jobs:
           name: blocksign-esign-nextcloud
           path: build/blocksign-esign-nextcloud.zip
       - run: node tests/connect-packages.mjs
+      - run: python3 -B tests/connect-terminal.py
       - run: npm --prefix plugins/node-red test
       - run: scripts/build-node-red.sh
       - run: |

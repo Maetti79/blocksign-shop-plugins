@@ -6,7 +6,7 @@ import { advance as subpath } from "@blocksign/esign-core/blocksign";
 assert.equal(subpath, advance);
 assert.equal(allows("payment", [{ timing: "before_payment", completed: false }]), false);
 assert.deepEqual(readdirSync("node_modules/@blocksign/esign-core/dist").sort(),
-  ["LICENSE", "blocksign.d.ts", "blocksign.js", "connect-cli.d.ts", "connect-cli.js", "connect.d.ts", "connect.js", "gate.d.ts", "gate.js", "index.d.ts", "index.js"]);
+  ["LICENSE", "blocksign.d.ts", "blocksign.js", "connect-cli.d.ts", "connect-cli.js", "connect-guide.d.ts", "connect-guide.js", "connect.d.ts", "connect.js", "gate.d.ts", "gate.js", "index.d.ts", "index.js"]);
 const pdf = Buffer.from("%PDF-1.4\n%%EOF");
 const document_id = "11111111-1111-4111-8111-111111111111";
 const request_id = "22222222-2222-4222-8222-222222222222";

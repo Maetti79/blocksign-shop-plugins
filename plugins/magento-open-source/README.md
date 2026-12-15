@@ -14,11 +14,10 @@ Install the extracted package as a Composer artifact or copy it to `app/code/Blo
 bin/magento module:enable BlockSign_ESign
 bin/magento setup:upgrade
 bin/magento setup:di:compile
-bin/magento config:set --lock-env blocksign_esign/general/api_key 'YOUR_BLOCKSIGN_API_KEY'
 bin/magento cache:clean
 ```
 
-Magento marks the API-key path as sensitive and environment-specific, so it is kept in `app/etc/env.php` rather than exported configuration. Do not commit `env.php`.
+Use the deployment secret manager to set `BLOCKSIGN_ESIGN_API_KEY` for the worker and CLI. It takes precedence over the existing protected `blocksign_esign/general/api_key` value and Connect. Keep local Magento configuration in `app/etc/env.php` private. Never pass a key as a command argument.
 
 Alternatively, after the `magento-open-source` client is enabled in the BlockSign Connect production manifest, set `BLOCKSIGN_CONNECT_FILE` to an absolute private path and run `php blocksign.php setup` from the extracted package. Until that server-side activation is complete, the API-key setup above remains the usable authentication method.
 

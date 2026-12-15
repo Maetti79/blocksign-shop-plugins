@@ -99,7 +99,7 @@ final class Connect
         }
     }
 
-    private function request(string $path, ?array $form = null, ?string $bearer = null): array
+    private function request(string $path, ?array $form = null, ?string $bearer = null, int $timeoutMs = 20000): array
     {
         if ($this->transport) {
             return ($this->transport)($path, $form, $bearer);
@@ -110,9 +110,17 @@ final class Connect
             $headers[] = 'Authorization: Bearer ' . self::secret($bearer);
         }
         $body = '';
+        $retry = 0;
         $options = [
             CURLOPT_HTTPHEADER => $headers, CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 20,
+            CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT_MS => max(1, min(20000, $timeoutMs)),
+            CURLOPT_HEADERFUNCTION => function ($ch, string $header) use (&$retry): int {
+                if (stripos($header, 'Retry-After:') === 0) {
+                    $value = trim(substr($header, 12));
+                    $retry = preg_match('/^\d+$/D', $value) ? (int) $value : max(0, (int) strtotime($value) - $this->now());
+                }
+                return strlen($header);
+            },
             CURLOPT_WRITEFUNCTION => static function ($ch, string $part) use (&$body): int {
                 if (strlen($body) + strlen($part) > 1048576) {
                     return 0;
@@ -132,12 +140,18 @@ final class Connect
             return [];
         }
         if ($code === 429) {
-            return ['error' => 'slow_down'];
+            return ['error' => 'slow_down', 'retry_after' => $retry];
+        }
+        if ($code === 401) {
+            throw new RuntimeException('reauthorize');
         }
         $result = json_decode($body, true);
         if (!str_starts_with((string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE), 'application/json') ||
             !is_array($result) || ($code !== 200 && !isset($result['error']))) {
-            throw new RuntimeException($code === 401 ? 'reauthorize' : 'invalid_response');
+            throw new RuntimeException('invalid_response');
+        }
+        if ($retry > 0) {
+            $result['retry_after'] = max($retry, (int) ($result['retry_after'] ?? 0));
         }
         return $result;
     }
@@ -148,6 +162,14 @@ final class Connect
             throw new RuntimeException('invalid_token');
         }
         return $value;
+    }
+
+    public function checkBinding(array $status): void
+    {
+        $pin = $this->read($this->file . '.organization');
+        if ($pin && $pin['organization'] !== ($status['organization']['id'] ?? null)) {
+            throw new RuntimeException('connection_mismatch');
+        }
     }
 
     public function linked(): bool
@@ -166,6 +188,7 @@ final class Connect
             'token' => '/oauth/token', 'status' => self::STATUS, 'revocation' => '/oauth/revoke'];
         if (($m['ready'] ?? false) !== true || ($m['environment'] ?? '') !== 'production' ||
             ($m['issuer'] ?? '') !== self::ORIGIN || !preg_match('/^1\.\d+$/D', $m['contract_version'] ?? '') ||
+            ($m['billing_manage_url'] ?? '') !== self::BILLING ||
             ($m['openapi_url'] ?? '') !== self::ORIGIN . '/api/v1/connect/openapi.json' ||
             array_diff_assoc($paths, $m['endpoints'] ?? []) || ($client['enabled'] ?? false) !== true ||
             isset($client['inherits_from']) || !in_array('device_code', $client['flows'] ?? [], true) ||
@@ -215,6 +238,8 @@ final class Connect
             $error = $token['error'] ?? null;
             if (in_array($error, ['authorization_pending', 'slow_down'], true)) {
                 $state['interval'] += $error === 'slow_down' ? 5 : 0;
+                $state['interval'] = min(max($state['interval'], (int) ($token['retry_after'] ?? 0)), $state['expires'] - $this->now());
+                $state['interval'] = max(1, $state['interval']);
                 $state['after'] = $this->now() + $state['interval'];
                 $this->save($file, $state);
                 return ['wait' => $state['interval']];
@@ -227,25 +252,32 @@ final class Connect
         });
     }
 
-    public function testKey(string $key): array
+    public function testKey(string $key, int $timeoutMs = 20000): array
     {
-        $info = $this->request(self::STATUS, null, $key);
+        $info = $this->request(self::STATUS, null, $key, $timeoutMs);
+        if (($info['error'] ?? null) === 'slow_down') {
+            throw new RuntimeException('slow_down', (int) ($info['retry_after'] ?? 0));
+        }
+        if (isset($info['integration_id']) && $info['integration_id'] !== $this->integration) {
+            throw new RuntimeException('connection_mismatch');
+        }
         if (($info['connected'] ?? false) !== true || !is_bool($info['can_send'] ?? null) ||
-            !is_array($info['scopes'] ?? null) || !isset($info['billing_state'], $info['next_action'])) {
+            !is_array($info['scopes'] ?? null) || !in_array($info['billing_state'] ?? null, ['ready', 'setup_required', 'past_due', 'blocked'], true) ||
+            !in_array($info['next_action'] ?? null, ['none', 'complete_billing_setup', 'contact_workspace_admin', 'resolve_billing_issue', 'reauthorize'], true)) {
             throw new RuntimeException('invalid_status');
         }
+        $info['missing_scopes'] = array_values(array_diff(self::REQUIRED, $info['scopes'], ['offline_access']));
         return $info;
     }
 
-    private function inspect(string $access, ?array $old): array
+    private function inspect(string $access, ?array $old, int $timeoutMs = 20000): array
     {
-        $info = $this->testKey($access);
+        $info = $this->testKey($access, $timeoutMs);
         if (($info['integration_id'] ?? null) !== $this->integration || empty($info['installation_id']) ||
             !is_int($info['organization']['id'] ?? null) || ($old && ($old['installation'] !== $info['installation_id'] ||
             $old['organization'] !== $info['organization']['id']))) {
             throw new RuntimeException('connection_mismatch');
         }
-        $info['missing_scopes'] = array_values(array_diff(self::REQUIRED, $info['scopes'], ['offline_access']));
         return $info;
     }
 
@@ -294,6 +326,16 @@ final class Connect
     {
         $token = $this->access();
         return $this->inspect($token, $this->read($this->file));
+    }
+
+    /** Poll an existing installation without exchanging or rotating any grants. */
+    public function pollStatus(int $remainingMs): array
+    {
+        $state = $this->read($this->file);
+        if (!$state || !empty($state['rotating'])) {
+            throw new RuntimeException('reauthorize');
+        }
+        return $this->inspect(self::secret($state['access']), $state, $remainingMs);
     }
 
     public function credential(string $method, string $path): string
