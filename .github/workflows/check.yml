@@ -178,6 +178,13 @@ jobs:
         with:
           name: blocksign-esign-business-central
           path: build/blocksign-esign-business-central.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/openproject/tsconfig.json
+      - run: scripts/build-record-app.sh openproject
+      - run: unzip -q build/blocksign-esign-openproject.zip -d build && node --test build/blocksign-openproject/tests/openproject.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-openproject
+          path: build/blocksign-esign-openproject.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
