@@ -105,7 +105,7 @@ Pipedrive versendet PDFs aus Deals und legt die bestätigte Fassung im selben De
 | Elektronischer Zustellnachweis | Ja | Ja | Ja | Ja |
 | Status pro Vorgang aktualisieren | Ja · manuell | Ja · automatisch oder auf Abruf | Ja · manuell | Ja · manuell |
 | Bestätigtes PDF und Signatur-Audit-Trail herunterladen | Ja | Ja | Ja | Ja |
-| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Offen | Ja | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Ja · Signaturversand per Status abgeglichen; unklare Zustelleinladung erfordert Prüfung | Ja | Ja |
 | Bestätigtes PDF am Auftrag ablegen und Ablage prüfen | Ja | Ja · automatische Ablage am Auftrag | Nein · nur Lesezugriff | Ja · private Datei am ursprünglichen Angebot oder Verkaufsauftrag |
 | Rechte und Datensatzzuordnung prüfen | Ja | Ja | Ja · Organisation und Beleg | Ja · Frappe-Benutzerrollen, DocType und Dokumentname |
 | Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Odoo-19-Integrationstests · simuliertes BlockSign | Bestanden · simulierte APIs | Bestanden · simulierte APIs |

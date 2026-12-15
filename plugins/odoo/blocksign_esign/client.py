@@ -95,7 +95,7 @@ class BlockSign:
                 or result.get("success") != "invitation email sent"):
             raise ServiceError()
 
-    def status(self, document, email, request=None):
+    def status(self, document, email, request=None, verify_send=False):
         if request is None:
             try:
                 result = self._call("GET", self._delivery_url("/api/documents/signed_status", document, email))
@@ -119,6 +119,8 @@ class BlockSign:
             return "pdf"
         if result.get("status") in ("cancelled", "canceled", "declined", "expired"):
             return "closed"
+        if verify_send:
+            return "waiting" if result.get("sent_at") else "review"
         return "waiting"
 
     def pdf(self, document, request=None):
