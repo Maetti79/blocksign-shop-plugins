@@ -10,6 +10,7 @@ type RecordId = RecordScope["recordId"];
 type Config = {
   origin: string; proxySecret: string; name: string; path: string; recordLabel: string; idLabel: string;
   verifySendOnRetry?: boolean; archiveSizeLimit?: number; preview?: boolean; documentHint?: string; idMaxLength?: number;
+  archiveActionText?: string; archiveDoneText?: string; archivePendingText?: string;
 };
 export type Records = {
   id: (query: URLSearchParams) => RecordId | undefined;
@@ -82,8 +83,9 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
     const view = store.session<View>({ user, scope, filePage, jobPage, fileId, choices, instance, nonce: randomUUID(), expires: Date.now() + 15 * 60_000 });
     const link = (label: string, f: number, j: number) => `<a href="${escapeHtml(recordUrl(id, f, j))}">${label}</a>`;
     const cards = jobs.map((job) => jobCard(
-      actions, view, job, {}, "archive" in records ? `In ${name} ablegen` : "",
-      job.archive === "done" ? `PDF in ${name} abgelegt.` : job.archive ? "Ablage noch nicht bestätigt." : "",
+      actions, view, job, {}, "archive" in records ? (config.archiveActionText ?? `In ${name} ablegen`) : "",
+      job.archive === "done" ? (config.archiveDoneText ?? `PDF in ${name} abgelegt.`)
+        : job.archive ? (config.archivePendingText ?? "Ablage noch nicht bestätigt.") : "",
       job.archive === "attaching" && Boolean(job.archiveHash),
     )).join("");
     const sender = "detail" in records && !files.length ? "" : `<section><h2>Dokument senden</h2>

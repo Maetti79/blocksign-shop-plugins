@@ -229,6 +229,24 @@ Property managers review a PDF attached to a casavi ticket, request a signature 
 
 Construction and project teams review an acceptance report, variation or handover PDF attached to an OpenProject work package, request a signature or proof of delivery and file the confirmed, content-verified version on the same work package. [Set up OpenProject](plugins/openproject/README.md)
 
+## Rental integrations
+
+| Feature | Rentman |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDFs attached to a project, such as rental contracts and handover reports |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes |
+| Prevent a repeated invitation after an ambiguous send response | Yes |
+| Secure return filing | Partial · full SHA-256 evidence marker in a reserved project custom field; confirmed PDF and audit trail remain available through BlockSign |
+| Rights and record assignment check | Yes · token role, project, customer, customer contact and file revision |
+| Platform constraints | Public API 1.22.1 exposes file reads but no file-upload endpoint; the integration does not pretend to file a PDF in Rentman |
+| Automated package and functional tests | Passed · simulated APIs and file storage |
+| End-to-end acceptance with an authorized account | Open |
+
+Rental staff review a contract or handover PDF attached to a Rentman project, request a signature or proof of delivery and write a verified SHA-256 evidence marker back to that project. [Set up Rentman](plugins/rentman/README.md)
+
 ## Document storage
 
 | Feature | Nextcloud WebDAV |
