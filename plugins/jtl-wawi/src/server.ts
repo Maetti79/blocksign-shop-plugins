@@ -16,10 +16,11 @@ export function createApp(config: JtlConfig & { origin: string; proxySecret: str
 function start() {
   const env = process.env;
   const settings = environment("JTL_WAWI", env);
-  const localResource = env.JTL_WAWI_ORDER_RESOURCE ?? "sales-orders";
+  const localResource = env.JTL_WAWI_ORDER_RESOURCE ?? "salesOrders";
   if (localResource !== "sales-orders" && localResource !== "salesOrders") throw new Error("Invalid Wawi order resource");
   const connection: JtlConfig = env.JTL_WAWI_TENANT_ID ? {
     tenant: env.JTL_WAWI_TENANT_ID, clientId: env.JTL_WAWI_CLIENT_ID ?? "", clientSecret: env.JTL_WAWI_CLIENT_SECRET ?? "",
+    appId: env.JTL_WAWI_APP_ID ?? "", appVersion: env.JTL_WAWI_APP_VERSION ?? "",
   } : {
     base: env.JTL_WAWI_API_BASE ?? "http://127.0.0.1:64110/api/eazybusiness/", apiKey: env.JTL_WAWI_API_KEY ?? "",
     appId: env.JTL_WAWI_APP_ID ?? "", appVersion: env.JTL_WAWI_APP_VERSION ?? "",

@@ -31,7 +31,7 @@ test("JTL-Wawi generates a PDF, sends a signature and recovers a confirmed filin
     assert.equal(options.headers["x-companyid"], "42");
     assert.equal(options.redirect, "error");
 
-    const prefix = "/api/eazybusiness/sales-orders/";
+    const prefix = "/api/eazybusiness/salesOrders/";
     if (url.pathname === prefix + otherOrder) return Response.json({ id: otherOrder, salesOrderNumber: "Other order" });
     if (url.pathname === prefix + otherOrder + "/files") return Response.json([]);
     const order = prefix + orderId;
@@ -116,14 +116,18 @@ test("JTL Cloud uses the installed tenant and reuses a token to download an atta
     }
     assert.equal(url.hostname, "api.jtl-cloud.com");
     assert.equal(options.headers.Authorization, "Bearer mock-token");
-    assert.equal(options.headers["X-Tenant-ID"], orderId);
-    const order = "/erp/v2/sales-orders/" + orderId;
+    assert.equal(options.headers["x-appid"], "BlockSign/0.1.2");
+    assert.equal(options.headers["x-appversion"], "0.1.2");
+    assert.equal(options.headers["x-tenant-id"], orderId);
+    const order = "/erp/v2/salesOrders/" + orderId;
     if (url.pathname === order) return Response.json({ id: orderId, salesOrderNumber: "Cloud order" });
     if (url.pathname === order + "/files") return Response.json([{ id: fileId, salesOrderId: orderId, fileName: "attached.pdf" }]);
     assert.equal(url.pathname, order + "/files/" + fileId);
     return new Response(pdf, { headers: { "Content-Type": "application/pdf" } });
   };
-  const api = new Jtl({ tenant: orderId, clientId: "client", clientSecret: "secret" }, send);
+  const api = new Jtl({
+    tenant: orderId, clientId: "client", clientSecret: "secret", appId: "BlockSign/0.1.2", appVersion: "0.1.2",
+  }, send);
   const [title, source] = await Promise.all([api.title(orderId), api.source(orderId, fileId, 1)]);
   assert.equal(title, "Cloud order");
   assert.equal(source.file.name, "attached.pdf");
@@ -131,9 +135,15 @@ test("JTL Cloud uses the installed tenant and reuses a token to download an atta
   assert.equal(tokens, 1);
 });
 
+test("JTL Cloud rejects a configuration without the required ERP v2 application identity", () => {
+  assert.throws(() => new Jtl({
+    tenant: orderId, clientId: "client", clientSecret: "secret", appId: "", appVersion: "",
+  }), /Invalid JTL Cloud credentials/);
+});
+
 function attachedOrder(target, options) {
   const path = new URL(target).pathname;
-  const order = "/api/eazybusiness/sales-orders/" + orderId;
+  const order = "/api/eazybusiness/salesOrders/" + orderId;
   assert.equal(options.method, "GET");
   if (path === order) return Response.json({ id: orderId });
   if (path === order + "/files") return Response.json([{ id: fileId, salesOrderId: orderId, fileName: "order.pdf" }]);
