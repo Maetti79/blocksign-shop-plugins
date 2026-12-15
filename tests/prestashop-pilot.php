@@ -736,3 +736,62 @@ $split = json_decode(Db::$row['state'], true);
 check(array_column($split['documents'], 'file') === ['mandate.pdf', 'custom-agreement.pdf']
     && array_keys($split['downloads']) === [101], 'a split order inherited documents or downloads for a different shipment');
 echo "PASS PrestaShop product and category timing before order and after payment\n";
+
+Db::$row = [];
+$configured_scope = '{"mode":"all","category_id":0}';
+$timing_rules = '';
+$category_documents = '';
+$preorder_mode = 0;
+Order::$paidOrder = true;
+Order::$paid = true;
+Order::$storedShippingItems = [];
+$order = new Order(42);
+$module->hookActionValidateOrderAfter(['orders' => [$order], 'customer' => $customer]);
+
+$lostSendDocument = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
+$lostSendRequest = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
+$lostSendCalls = 0;
+$lostSendStatusCalls = 0;
+$lostSendWorkflow = new SignatureWorkflow(new Client(static function (
+    string $method,
+    string $path,
+    string $type,
+    string $body
+) use ($lostSendDocument, $lostSendRequest, &$lostSendCalls, &$lostSendStatusCalls): array {
+    if ($method === 'POST' && $path === '/api/v1/documents') {
+        return ['document_id' => $lostSendDocument];
+    }
+    if ($method === 'POST' && $path === '/api/v1/signature-requests') {
+        return ['request_id' => $lostSendRequest];
+    }
+    $requestPath = '/api/v1/signature-requests/' . $lostSendRequest;
+    if ($method === 'POST' && $path === $requestPath . '/send') {
+        $lostSendCalls++;
+        throw new RuntimeException('Response lost after BlockSign accepted the invitation.', 503);
+    }
+    if ($method === 'GET' && $path === $requestPath) {
+        $lostSendStatusCalls++;
+        return [
+            'document_id' => $lostSendDocument,
+            'request_id' => $lostSendRequest,
+            'status' => 'sent',
+            'sent_at' => '2026-12-15T08:30:00Z',
+            'completed' => false,
+            'signers' => [],
+        ];
+    }
+    throw new RuntimeException('Unexpected BlockSign request in lost-response regression.');
+}));
+
+BlocksignEsign::processOrder(42, $lostSendWorkflow);
+$lostSendState = json_decode(Db::$row['state'], true, 512, JSON_THROW_ON_ERROR);
+check($lostSendCalls === 1 && $lostSendState['documents'][0]['phase'] === 'verify_send',
+    'lost invitation response was not persisted for reconciliation');
+check(Db::$row['next_attempt'] > 0, 'lost invitation response was not scheduled for reconciliation');
+
+BlocksignEsign::processOrder(42, $lostSendWorkflow);
+$lostSendState = json_decode(Db::$row['state'], true, 512, JSON_THROW_ON_ERROR);
+check($lostSendCalls === 1, 'PrestaShop repeated an invitation after an ambiguous send response');
+check($lostSendStatusCalls === 1 && $lostSendState['documents'][0]['phase'] === 'status',
+    'PrestaShop did not reconcile the known request through status');
+echo "PASS PrestaShop ambiguous invitation response without duplicate send\n";
