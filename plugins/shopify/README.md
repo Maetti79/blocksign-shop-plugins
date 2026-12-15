@@ -12,6 +12,8 @@ Die App verbindet Shopify mit BlockSign. Bei regulären Bestellungen startet sie
 4. Stelle die Umgebungsvariablen `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_SHOPIFY_CONFIG` bereit. Die letzte Variable enthält den absoluten Pfad zur JSON-Datei. `PORT` kann optional gesetzt werden und lautet standardmäßig `3000`.
 5. Starte die App mit Node.js 24 und `npm start` im Verzeichnis `plugins/shopify`. Die Shopify-Variante läuft als Server-App mit einem integrierten Hintergrundprozess. Verwende eine dauerhafte, private SQLite-Datendatei und einen App-Prozess pro Installation. Stelle `/health` für die Verfügbarkeitsprüfung bereit.
 
+Die App und die Webhooks verwenden die stabile Shopify Admin API `2026-10`. Der Client-Credentials-Grant liefert kurzlebige Tokens; die App speichert sie nur im Prozess und fordert sie vor Ablauf neu an. [Shopify API-Versionierung](https://shopify.dev/docs/api/usage/versioning), [Client-Credentials-Grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant)
+
 Das Installationspaket enthält den App-Quellcode und den TypeScript-Kern. Alternativ kann das ZIP mit `scripts/build-shopify.sh` im Repository gebaut werden.
 
 ## Regeln und Bestätigungen
@@ -21,6 +23,7 @@ Das Installationspaket enthält den App-Quellcode und den TypeScript-Kern. Alter
 - `download` und `membership` stellen einen privaten PDF-Download für das Käuferkonto bereit, etwa ein Exposé oder Mitgliederunterlagen. Für diese Varianten bleibt die Datei aus öffentlichen Shopify-Medien und aus allgemeinen Download-Apps heraus.
 - `shipment` kennzeichnet die vollständig bezahlte und bestätigte Bestellung mit `blocksign-ready`. Verwende dafür manuelle Auslieferung oder einen eigenen Workflow, der dieses Freigabesignal auswertet. Der Shopify-Standardversand wird durch die Kennzeichnung allein nicht gesperrt.
 - Das optionale Nachweisarchiv speichert bestätigte PDFs, Audit-Trails und Zustellnachweise lokal. Shopify liefert Kundendateien nur aus, wenn der App-Proxy den Käufer identifiziert und der aktuelle Admin-API-Status die Freigabe erlaubt. Eine teilweise oder vollständige Erstattung sowie eine Stornierung sperren den Abruf.
+- Vor jedem EES-, FES- oder QES-Versand wird der Zustand dauerhaft gespeichert. Geht die Versandantwort verloren, fragt die App den vorhandenen BlockSign-Vorgang ab und sendet die Einladung nicht erneut. Bei einer unklaren Zustellnachweis-Einladung bleibt der Vorgang zur manuellen Prüfung gesperrt.
 
 ## Vor Zahlung per Shopify-Bestellentwurf
 
