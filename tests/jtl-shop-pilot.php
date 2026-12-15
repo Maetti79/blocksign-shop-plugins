@@ -128,10 +128,58 @@ namespace {
     $db->orders[42]->dBezahltDatum = '2026-11-26 12:00:00';
     $worker->run($workflow);
     requireState($calls === 8 && $orders->allowed($db->orders[42], $orders->find(42)), 'the paid order did not unlock after its signature');
+
+    $db->orders[42]->kKunde = 99;
+    requireState(!$orders->allowed($db->orders[42], $orders->find(42)), 'a different customer retained the protected download');
+    $db->orders[42]->kKunde = 2;
+    $db->orders[42]->cMail = 'other@example.test';
+    requireState(!$orders->allowed($db->orders[42], $orders->find(42)), 'a reassigned signer retained the protected download');
+    $db->orders[42]->cMail = 'member@example.test';
+
+    $db->orders[45] = (object) [
+        'kBestellung' => 45, 'kWarenkorb' => 50, 'kKunde' => 2, 'kWaehrung' => 1,
+        'cStatus' => 1, 'cRegistriert' => 'Y', 'cMail' => 'member@example.test',
+        'fGesamtsumme' => '25.00', 'refunded' => false, 'dBezahltDatum' => '2026-11-26 12:00:00',
+    ];
+    $orders->register(45, $settings);
+    $sendCalls = 0;
+    $statusCalls = 0;
+    $complete = false;
+    $ambiguousSend = new SignatureWorkflow(new Client(static function (string $method, string $path) use (
+        &$sendCalls, &$statusCalls, &$complete, $documentId, $requestId, $base
+    ): array {
+        return match ([$method, $path]) {
+            ['POST', '/api/v1/documents'] => ['document_id' => $documentId],
+            ['POST', '/api/v1/signature-requests'] => ['request_id' => $requestId],
+            ['POST', $base . '/send'] => (static function () use (&$sendCalls): never {
+                ++$sendCalls;
+                throw new RuntimeException('Simulated lost response after accepting the invitation.');
+            })(),
+            ['GET', $base] => (static function () use (&$statusCalls, &$complete, $documentId, $requestId): array {
+                ++$statusCalls;
+                return ['document_id' => $documentId, 'request_id' => $requestId, 'sent_at' => date(DATE_ATOM),
+                    'completed' => $complete, 'signers' => $complete
+                        ? [['email' => 'member@example.test', 'signed_at' => date(DATE_ATOM)]] : []];
+            })(),
+        };
+    }));
+    $worker->run($ambiguousSend);
+    requireState($sendCalls === 1 && $orders->find(45)['documents'][0]['phase'] === 'verify_send',
+        'an ambiguous invitation result was not persisted for reconciliation');
+    $db->jobs[45]['next'] = time();
+    $worker->run($ambiguousSend);
+    requireState($sendCalls === 1 && $statusCalls === 1 && $orders->find(45)['documents'][0]['phase'] === 'status',
+        'the worker repeated an email-producing invitation instead of reconciling its status');
+    $complete = true;
+    $db->jobs[45]['next'] = time();
+    $worker->run($ambiguousSend);
+    requireState($sendCalls === 1 && $statusCalls === 2 && $orders->allowed($db->orders[45], $orders->find(45)),
+        'the reconciled invitation did not complete without a duplicate send');
+
     $db->orders[42]->refunded = true;
     requireState(!$orders->allowed($db->orders[42], $orders->find(42)), 'a refunded order retained its download');
     $db->orders[43]->cStatus = BESTELLUNG_STATUS_STORNO;
     requireState(!$orders->allowed($db->orders[43], $orders->find(43)), 'a cancelled order retained its download');
     requireState(!$db->locked, 'the worker did not release its advisory lock');
-    echo "PASS JTL-Shop category documents, paid and free orders, signatures, and revoked downloads\n";
+    echo "PASS JTL-Shop payments, assignments, signatures, duplicate-send protection, and revoked downloads\n";
 }
