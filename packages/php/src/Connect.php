@@ -177,12 +177,23 @@ final class Connect
         return $this->read($this->file) !== null;
     }
 
+    // /connect checks the decoded code after trimming and limits the encoded fragment separately.
+    private static function validUserCode(mixed $code): bool
+    {
+        return is_string($code) && preg_match('/^[A-Za-z0-9 -]{4,24}$/D', $code)
+            && strlen(trim($code)) >= 4 && preg_match('/[A-Za-z0-9]/', $code);
+    }
+
     public static function completeUri(string $code, mixed $candidate): ?string
     {
-        if (!preg_match('/^[A-Za-z0-9 -]{3,48}$/D', $code) || !preg_match('/[A-Za-z0-9]/', $code)) {
+        if (!self::validUserCode($code)) {
             return null;
         }
-        $expected = self::ORIGIN . '/connect#code=' . rawurlencode($code);
+        $encoded = rawurlencode($code);
+        if (strlen($encoded) > 32) {
+            return null;
+        }
+        $expected = self::ORIGIN . '/connect#code=' . $encoded;
         return $candidate === $expected ? $expected : null;
     }
 
@@ -209,8 +220,7 @@ final class Connect
             'client_id' => $client['client_id'], 'scope' => implode(' ', array_intersect(self::REQUIRED, $client['scopes'])),
         ]);
         if (($result['verification_uri'] ?? '') !== self::ORIGIN . '/connect' ||
-            !is_string($result['user_code'] ?? null) || !preg_match('/^[A-Za-z0-9 -]{3,48}$/D', $result['user_code']) ||
-            !preg_match('/[A-Za-z0-9]/', $result['user_code']) || $result['user_code'] === ($result['device_code'] ?? null) ||
+            !self::validUserCode($result['user_code'] ?? null) || $result['user_code'] === ($result['device_code'] ?? null) ||
             !is_int($result['expires_in'] ?? null) || $result['expires_in'] < 1 || $result['expires_in'] > 3600) {
             throw new RuntimeException('invalid_challenge');
         }

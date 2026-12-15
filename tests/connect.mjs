@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, mkdtempSync, rmSync, chmodSync, statSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { connect, credentialFor, fileStore, issuer } from "../packages/typescript/dist/connect.js";
+import { completeUri, connect, credentialFor, fileStore, issuer } from "../packages/typescript/dist/connect.js";
 const plugins = readdirSync("plugins", {withFileTypes:true}).filter(p => p.isDirectory()).map(p => p.name);
 const config = JSON.parse(readFileSync(new URL("./connect-v1.json",import.meta.url)));
 function mock(t, id = "lexware-office") {
@@ -148,6 +148,27 @@ test("matrix and CI agree on every release filename and versioned Node package",
     }
   }
   assert.equal(names.size,plugins.length);
+});
+
+test("browser code length boundaries apply before display and token polling",async t=>{
+  const cases = JSON.parse(readFileSync(new URL("./connect-codes.json",import.meta.url)));
+  for (const [mode,codes] of Object.entries(cases)) {
+    for (const code of codes) {
+      const {client,f,calls,store} = mock(t);
+      const url = issuer + "/connect#code=" + encodeURIComponent(code);
+      Object.assign(f.challenge,{user_code:code,verification_uri_complete:url});
+      assert.equal(completeUri(code,url),mode === "direct" ? url : undefined);
+      if (mode === "invalid") {
+        await assert.rejects(client.login(()=>assert.fail("invalid code displayed")),/invalid_challenge/);
+        assert.equal(calls.includes("/oauth/token"),false);
+        assert.equal(store.read(),undefined);
+      } else {
+        const shown = [];
+        await client.login(data=>shown.push(data));
+        assert.deepEqual(shown,[{uri:issuer+"/connect",code,seconds:120,...(mode==="direct"?{complete:url}:{})}]);
+      }
+    }
+  }
 });
 
 test("device display verifies the raw fragment and keeps all public codes out of storage",async t=>{

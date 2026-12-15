@@ -5,6 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 from unittest import TestCase
+from urllib.parse import quote
 
 sys.path.insert(0, "plugins/odoo/blocksign_esign")
 from connect import Connect, ConnectError  # noqa: E402
@@ -43,6 +44,16 @@ with tempfile.TemporaryDirectory() as folder:
     os.environ["BLOCKSIGN_ODOO_CONNECT_DIR"] = folder
     client = Connect("test", 1, 2, mock, lambda: now)
     other = Connect("test", 1, 3, mock, lambda: now)
+    cases = json.loads(Path("tests/connect-codes.json").read_text())
+    for mode, codes in cases.items():
+        for code in codes:
+            url = "https://blocksign.io/connect#code=" + quote(code, safe="")
+            f["challenge"].update(user_code=code, verification_uri_complete=url)
+            if mode == "invalid":
+                test.assertRaises(ConnectError, other.begin, with_link=True)
+                test.assertFalse(other.pending.exists())
+            else:
+                test.assertEqual(client.begin(with_link=True), (code, 120, url if mode == "direct" else None))
     for index, variant in enumerate(("AB%20CD", "AB+CD", "AB%20CD&extra=1", "OTHER")):
         company = Connect("test", 11 + index, 2, mock, lambda: now)
         url = "https://blocksign.io/connect#code=" + variant

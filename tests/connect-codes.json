@@ -1,0 +1,25 @@
+{
+  "direct": [
+    "A1-B",
+    "ABCD-EFGH",
+    "B7 CD-12",
+    "ABCDEFGHIJKLMNOPQRSTUVWX",
+    "ABCD EFGH IJKL MNOP QRST"
+  ],
+  "manual": [
+    "ABCD EFGH IJKL MNO P QR",
+    "ABCD EFGH IJKL MNO P QRS"
+  ],
+  "invalid": [
+    "ABC",
+    "ABCDEFGHIJKLMNOPQRSTUVWXY",
+    " ABC",
+    "ABC ",
+    "----",
+    "    ",
+    "ABCD\n",
+    "A%20B",
+    "ÄBCD",
+    "AB\tD"
+  ]
+}

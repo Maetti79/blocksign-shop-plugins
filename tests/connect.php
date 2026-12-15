@@ -61,6 +61,23 @@ try {
         $worker = new Connect($id, $file, $send, $clock);
         checkConnect(!$client->linked());
         $base = 'https://blocksign.io/connect';
+        $cases = json_decode(file_get_contents(__DIR__ . '/connect-codes.json'), true, 16, JSON_THROW_ON_ERROR);
+        foreach ($cases as $mode => $codes) {
+            foreach ($codes as $code) {
+                $uri = $base . '#code=' . rawurlencode($code);
+                $f['challenge']['user_code'] = $code;
+                $f['challenge']['verification_uri_complete'] = $uri;
+                $link = $mode === 'direct' ? $uri : null;
+                checkConnect(Connect::completeUri($code, $uri) === $link);
+                if ($mode === 'invalid') {
+                    failsWith(fn() => $client->begin('invalid'), 'invalid_challenge');
+                    checkConnect(!file_exists($file . '.pending-' . hash('sha256', 'invalid')));
+                } else {
+                    $display = $client->begin('boundary');
+                    checkConnect($display['code'] === $code && ($display['complete'] ?? null) === $link);
+                }
+            }
+        }
         $expected = $base . '#code=F7%20P9';
         $f['challenge']['user_code'] = 'F7 P9';
         foreach ([$expected, null, [], $base . '#code=F7+P9', $base . '#code=F7 P9',

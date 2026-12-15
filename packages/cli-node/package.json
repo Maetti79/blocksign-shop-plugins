@@ -1,11 +1,11 @@
 {
   "name": "@blocksign/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "GPL-3.0-or-later",
   "description": "Set up and check a BlockSign Connect installation",
   "type": "module",
   "engines": { "node": ">=22" },
   "bin": { "blocksign": "blocksign.mjs" },
   "files": ["blocksign.mjs", "README.md", "CONNECT.de.md", "LICENSE"],
-  "dependencies": { "@blocksign/esign-core": "^0.5.0" }
+  "dependencies": { "@blocksign/esign-core": "^0.5.1" }
 }

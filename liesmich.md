@@ -57,7 +57,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | CRM | HubSpot | 0.1.2 | [Anleitung](plugins/hubspot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | AMEISE über Qonekto | 0.2.2 | [Anleitung](plugins/qonekto/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | JTL-Wawi | 0.2.2 | [Anleitung](plugins/jtl-wawi/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| ERP | Odoo 19 | 19.0.1.1.1 | [Anleitung](plugins/odoo/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| ERP | Odoo 19 | 19.0.1.1.2 | [Anleitung](plugins/odoo/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
 | ERP | Lexware Office | 0.2.2 | [Anleitung](plugins/lexware-office/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | ERPNext / Frappe | 0.2.2 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.2 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

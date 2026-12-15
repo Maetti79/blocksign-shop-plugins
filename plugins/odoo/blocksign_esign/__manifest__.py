@@ -1,7 +1,7 @@
 {
     "name": "BlockSign eSign for Sales",
     "summary": "Electronic signatures and proof of delivery for quotations and sales orders",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.1.2",
     "category": "Sales",
     "license": "GPL-3",
     "author": "BlockSign",

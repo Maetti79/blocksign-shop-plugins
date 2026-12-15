@@ -102,15 +102,19 @@ class Connect:
                     SCOPES | {"offline_access"} <= set(client["scopes"]))
             data = self.send(PATHS["device_authorization"], {
                 "client_id": client["client_id"], "scope": " ".join(sorted(SCOPES | {"offline_access"}))})
+            code = data.get("user_code")
             require(data["verification_uri"] == ISSUER + PATHS["verification"] and
-                    re.fullmatch("[A-Za-z0-9 -]{3,48}", data["user_code"]) and re.search("[A-Za-z0-9]", data["user_code"]) and
-                    data["user_code"] != data["device_code"] and type(data["expires_in"]) is int and 0 < data["expires_in"] <= 3600)
-            expected = ISSUER + PATHS["verification"] + "#code=" + quote(data["user_code"], safe="")
-            complete = expected if data.get("verification_uri_complete") == expected else None
+                    isinstance(code, str) and re.fullmatch("[A-Za-z0-9 -]{4,24}", code) and
+                    len(code.strip()) >= 4 and re.search("[A-Za-z0-9]", code) and code != data["device_code"] and
+                    type(data["expires_in"]) is int and 0 < data["expires_in"] <= 3600)
+            # /connect limits the encoded fragment separately from the decoded code.
+            encoded = quote(code, safe="")
+            expected = ISSUER + PATHS["verification"] + "#code=" + encoded
+            complete = expected if len(encoded) <= 32 and data.get("verification_uri_complete") == expected else None
             interval = max(1, int(data.get("interval", 5)), int(data.get("retry_after", 0)))
             self._save(self.pending, dict(device=data["device_code"], expires=self.clock() + data["expires_in"],
                                           after=self.clock() + interval, interval=interval, client=client["client_id"]))
-            challenge = data["user_code"], data["expires_in"]
+            challenge = code, data["expires_in"]
             return (*challenge, complete) if with_link else challenge
 
     def _inspect(self, access, previous=None):

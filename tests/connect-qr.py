@@ -82,8 +82,10 @@ def exercise(plugin, code, variant, flag="", width=100, docker=False):
     challenge = f["challenge"]
     challenge.update(user_code=code, interval=1)
     target = BASE + "#code=" + quote(code, safe="")
-    if variant != "old":
-        challenge["verification_uri_complete"] = target if variant == "valid" else variant
+    if variant in ("valid", "manual"):
+        challenge["verification_uri_complete"] = target
+    elif variant != "old":
+        challenge["verification_uri_complete"] = variant
     replies = {"/api/v1/connect/manifest": f["manifest"], "/oauth/device/code": challenge,
                "/oauth/token": f["tokens"], "/api/v1/connect/status": f["status"]}
     if variant != "valid":
@@ -131,9 +133,12 @@ def exercise(plugin, code, variant, flag="", width=100, docker=False):
             assert decode(rows) == (target if variant == "valid" else BASE)
 
 
+codes = json.loads(Path("tests/connect-codes.json").read_text())
 for integration in ("n8n", "woocommerce"):
-    for public in ("ABCD-EFGH", "B7 CD-12", "X" + " " * 46 + "Y"):
+    for public in codes["direct"]:
         exercise(integration, public, "valid")
+    for public in codes["manual"]:
+        exercise(integration, public, "manual")
     for invalid in ("old", "https://example.invalid/connect#code=ABCD-EFGH",
                     BASE + "#code=WRONG", BASE + "?x=1#code=ABCD-EFGH", BASE + "#code=ABCD-EFGH&x=1"):
         exercise(integration, "ABCD-EFGH", invalid)
