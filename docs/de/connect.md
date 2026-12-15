@@ -28,13 +28,13 @@ php blocksign.php connect
 php blocksign.php status
 ```
 
-Setze denselben absoluten Pfad für Webprozess und Worker. Das übergeordnete Verzeichnis muss dem Dienstkonto gehören und Modus 0700 haben. WooCommerce und PrestaShop bieten auch einen geschützten Admin-Dialog. PrestaShop Checkout übernimmt die Verbindung des Hauptmoduls. Shopware, JTL-Shop und Magento nutzen die CLI. Bei Magento hat der serverseitige API-Key Vorrang vor dem gespeicherten Shop-Schlüssel und Connect. Bis zur Freischaltung im Manifest den API-Key verwenden. Eine gemeinsame PHP-Umgebung darf nur einer BlockSign-Organisation zugeordnet werden. Für getrennte Organisationen getrennte Worker und Verzeichnisse verwenden.
+Setze denselben absoluten Pfad für Webprozess und Worker. Das übergeordnete Verzeichnis muss dem Dienstkonto gehören und Modus 0700 haben. WooCommerce und PrestaShop bieten auch einen geschützten Admin-Dialog. PrestaShop Checkout übernimmt die Verbindung des Hauptmoduls. Shopware, JTL-Shop und Magento nutzen die CLI. Bei Magento hat der serverseitige API-Key Vorrang vor dem gespeicherten Shop-Schlüssel und Connect. Eine gemeinsame PHP-Umgebung darf nur einer BlockSign-Organisation zugeordnet werden. Für getrennte Organisationen getrennte Worker und Verzeichnisse verwenden.
 
 ## Anmeldung und Abrechnung
 
 `npm run setup` und `php blocksign.php setup` bleiben als gleichwertige Befehle erhalten. Mit der eigenständigen CLI verwende `blocksign connect --integration ID --config /private/profil/connection.json`. Bei einem vorhandenen Profil prüft die CLI zuerst den Status. Die verdeckte Abfrage `LEXWARE_OFFICE_API_KEY` gehört zu Lexware Office.
 
-1. Scanne den lokal erzeugten QR-Code. Liefert eSign eine zum Kurzcode passende `verification_uri_complete`, übernimmt der Browser den öffentlichen Code aus dem URL-Fragment. Andernfalls öffne https://blocksign.io/connect und gib den Kurzcode ein. Auf schmalen Terminals bleibt der Textweg verfügbar. Für reine Textausgabe nutze `npm run connect -- --no-qr` oder `php blocksign.php connect --no-qr`.
+1. Der Kurzcode hat 4 bis 24 Zeichen. Scanne den lokal erzeugten QR-Code. Liefert eSign eine zum Kurzcode passende `verification_uri_complete`, übernimmt der Browser den öffentlichen Code aus dem URL-Fragment. Fehlt der Link, passt er nicht zum Code oder ist der kodierte Wert länger als 32 Zeichen, öffne https://blocksign.io/connect und gib den angezeigten Kurzcode ein. Auf schmalen Terminals bleibt der Textweg verfügbar. Für reine Textausgabe nutze `npm run connect -- --no-qr` oder `php blocksign.php connect --no-qr`.
 2. Melde dich im Browser an oder registriere dich. Wähle den Workspace oder lege ihn an. Vergleiche Kurzcode, Integration und Rechte vor der Bestätigung. Bei Abweichungen brich ab. Gib Code, QR und Terminalmitschnitte nicht weiter.
 3. Schließe bei Bedarf die Abrechnung im selben Browser ab. Kartendaten gibst du ausschließlich beim Zahlungsanbieter ein. Bei älteren Servern, beim Fortsetzen oder mit `billing` kann die CLI einen geprüften Link zur Abrechnung anzeigen. Falls die Seite nicht erreichbar ist, meldet sie `billing_page_unavailable`. Shopify verwendet den für den Shop vorgesehenen Weg.
 
@@ -63,13 +63,13 @@ Fehlen Rechte, schließe laufende Vorgänge ab und bestätige die notwendigen Be
 Lade das Artefakt `blocksign-esign-sdks` aus einem erfolgreichen Build. Die Pakete sind lokal installierbar. Für Composer nur die beiden ZIP-Dateien in das Verzeichnis `artifacts` legen und die PHP-Erweiterungen cURL und ZIP aktivieren. Verwende pro Installation eine Laufzeit und ein eigenes Profil.
 
 ```sh
-npm install --ignore-scripts ./blocksign-esign-core-0.5.0.tgz ./blocksign-cli-0.3.0.tgz
+npm install --ignore-scripts ./blocksign-esign-core-0.5.1.tgz ./blocksign-cli-0.3.1.tgz
 node_modules/.bin/blocksign connect --integration lexware-office --config /private/lexware/connection.json
 ```
 
 ```sh
 composer config repositories.blocksign artifact "$PWD/artifacts"
-composer require blocksign/esign-core:0.5.0 blocksign/cli:0.3.0
+composer require blocksign/esign-core:0.5.1 blocksign/cli:0.3.1
 vendor/bin/blocksign connect --integration woocommerce --config /private/shop/connection.json
 ```
 

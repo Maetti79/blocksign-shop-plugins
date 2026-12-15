@@ -9,10 +9,18 @@ export const endpoints = {
   status: "/api/v1/connect/status", revocation: "/oauth/revoke",
 };
 export const billing = issuer + "/workspace/billing";
+// /connect checks the decoded code after trimming and limits the encoded fragment separately.
+function validUserCode(code: unknown): code is string {
+  return typeof code === "string" && /^[A-Za-z0-9 -]{4,24}$/.test(code) &&
+    code.trim().length >= 4 && /[A-Za-z0-9]/.test(code);
+}
+
 // Only the public code from this exact response may appear in the fragment.
 export function completeUri(code: string, candidate: unknown): string | undefined {
-  if (typeof code !== "string" || !/^[a-zA-Z0-9 -]{3,48}$/.test(code) || !/[a-zA-Z0-9]/.test(code)) return;
-  const expected = issuer + endpoints.verification + "#code=" + encodeURIComponent(code);
+  if (!validUserCode(code)) return;
+  const encoded = encodeURIComponent(code);
+  if (encoded.length > 32) return;
+  const expected = issuer + endpoints.verification + "#code=" + encoded;
   return candidate === expected ? expected : undefined;
 }
 
@@ -181,8 +189,7 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
     const {client, scopes} = await manifest();
     const device = await request(endpoints.device_authorization, {client_id: client, scope: scopes.join(" ")});
     check(device.verification_uri === issuer + endpoints.verification &&
-      typeof device.user_code === "string" && /^[a-zA-Z0-9 -]{3,48}$/.test(device.user_code) &&
-      /[a-zA-Z0-9]/.test(device.user_code) && device.user_code !== device.device_code &&
+      validUserCode(device.user_code) && device.user_code !== device.device_code &&
       Number.isSafeInteger(device.expires_in) && device.expires_in > 0 && device.expires_in <= 3600, "invalid_challenge");
     const deviceCode = secret(device.device_code);
     const deadline = now() + device.expires_in * 1000;

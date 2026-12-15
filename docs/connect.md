@@ -16,7 +16,7 @@ In the installed module directory use `php blocksign.php connect --config /priva
 
 Run `npm run connect` or `php blocksign.php connect`. The previous commands `npm run setup` and `php blocksign.php setup` run the same wizard. With the standalone CLI use `blocksign connect --integration ID --config /private/profile/connection.json`. The existing server key takes precedence. An existing profile is checked before requesting any missing provider settings. For Lexware Office the masked `LEXWARE_OFFICE_API_KEY` belongs to Lexware.
 
-1. Scan the locally generated QR or open https://blocksign.io/connect and enter the short code. When eSign supplies a matching `verification_uri_complete`, the QR includes the public code in the URL fragment. Otherwise enter it manually. Use `--no-qr` for text only. In Node ZIPs pass flags after `--`.
+1. Scan the locally generated QR or open https://blocksign.io/connect and enter the short code (4–24 characters). When eSign supplies a matching `verification_uri_complete`, the QR includes the public code in the URL fragment. If the encoded code exceeds 32 characters or the link is missing or invalid, enter the displayed code manually. Use `--no-qr` for text only. In Node ZIPs pass flags after `--`.
 2. Sign in or register in the browser. Choose or create the workspace. Compare the code, integration and requested permissions before confirming. Reject a mismatch. Keep the terminal private. Never save or share a QR, code or terminal recording.
 3. For a matching link continue any necessary billing in the same browser. Only the payment provider collects card details. On older servers, when resuming or using `billing`, the CLI checks the fixed billing page before offering a separate link. If unavailable, it reports `billing_page_unavailable`. Contact the workspace owner if required. Shopify uses the shop administrator’s billing path.
 
@@ -33,7 +33,7 @@ For a new deployment use one connection file per organization and separate datab
 The CI artifact `blocksign-esign-sdks` contains the two npm tarballs and the two Composer ZIPs. Registry publication is separate. Use the same runtime for setup and execution. PHP and Node profiles use distinct file formats.
 
 ```sh
-npm install --ignore-scripts ./blocksign-esign-core-0.5.0.tgz ./blocksign-cli-0.3.0.tgz
+npm install --ignore-scripts ./blocksign-esign-core-0.5.1.tgz ./blocksign-cli-0.3.1.tgz
 node_modules/.bin/blocksign connect --integration qonekto --config /private/qonekto/connection.json
 ```
 
@@ -41,7 +41,7 @@ Copy only the two Composer ZIPs to a local `artifacts` directory. Enable PHP cUR
 
 ```sh
 composer config repositories.blocksign artifact "$PWD/artifacts"
-composer require blocksign/esign-core:0.5.0 blocksign/cli:0.3.0
+composer require blocksign/esign-core:0.5.1 blocksign/cli:0.3.1
 vendor/bin/blocksign connect --integration woocommerce --config /private/shop/connection.json
 ```
 
@@ -57,6 +57,6 @@ For the standalone npm and Composer CLIs, place the matching blocksign-versions.
 
 Over SSH use an interactive terminal. In Docker mount a private persistent directory and use the same user, environment and `BLOCKSIGN_CONNECT_FILE` in setup and runtime. For example, with a Compose service called `worker` run `docker compose exec worker npm run connect` or `docker compose exec worker php blocksign.php connect` in the package directory. Only the public BlockSign URL and a short code are needed on the second device. Never copy a token or payment details into the command. Use `--no-qr` for plain text and `--no-wait` to resume later. For a narrow terminal the link and manual code remain available. In an automated job use `--non-interactive --json`. It shows no code, QR or prompt. A terminal is required for both standard input and standard error.
 
-The same setup command works for the n8n and Node-RED ZIPs. Follow the platform instructions for their credential adapters. In Magento the server environment takes precedence over the stored shop key and Connect. Use an API key until the Magento client appears in the production manifest.
+The same setup command works for the n8n and Node-RED ZIPs. Follow the platform instructions for their credential adapters. In Magento the server environment takes precedence over the stored shop key and Connect.
 
 A missing permission requires fresh consent after outstanding operations are resolved. Existing authorizations do not gain rights automatically. For `contact_workspace_admin` or `blocked` ask the organization administrator to review access. For `past_due` review the existing subscription. Do not start a second subscription. A new customer confirms any subscription and usage charges in the browser. At the end of the wait, run setup again with the same profile.

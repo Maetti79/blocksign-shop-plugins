@@ -1,6 +1,6 @@
 {
   "name": "@blocksign/esign-core",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "BlockSign eSign client for Node.js, signature and delivery workflows, evidence downloads and order gates",
   "repository": {
     "type": "git",
