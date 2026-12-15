@@ -57,6 +57,7 @@ Platform-specific support and limitations are documented in the detailed matrice
 | ERP | Odoo 19 | 19.0.1.1.0 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
 | ERP | Lexware Office | 0.2.0 | [Guide](plugins/lexware-office/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | ERPNext / Frappe | 0.2.0 | [Guide](plugins/erpnext/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | Dolibarr ERP & CRM | 0.1.0 | [Guide](plugins/dolibarr/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dynamics 365 Business Central | 0.2.0 | [Guide](plugins/business-central/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.0 | [Guide](plugins/personio/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Recruitment | SmartRecruiters | 0.2.0 | [Guide](plugins/smartrecruiters/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
