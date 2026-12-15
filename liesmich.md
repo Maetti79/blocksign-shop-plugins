@@ -47,6 +47,7 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 | Shop | Shopware | main (nicht versioniert) | [Anleitung](plugins/shopware/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopware.zip) |
 | Shop | Shopify | 0.2.0 | [Anleitung](plugins/shopify/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
 | Shop | JTL-Shop | 0.2.0 | [Anleitung](plugins/jtl-shop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
+| Shop | Magento Open Source / Adobe Commerce | 0.1.0 | [Anleitung](plugins/magento-open-source/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | onOffice enterprise | 0.2.0 | [Anleitung](plugins/onoffice/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |
 | CRM | assfinet Cloud | 0.2.0 | [Anleitung](plugins/assfinet/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-assfinet.zip) |
 | CRM | Propstack | 0.3.0 | [Anleitung](plugins/propstack/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip) |

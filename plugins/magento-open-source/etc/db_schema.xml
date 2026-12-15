@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="blocksign_esign_request" resource="default" engine="innodb" comment="BlockSign invoice requests">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="ID"/>
+        <column xsi:type="int" name="invoice_id" unsigned="true" nullable="false" comment="Invoice ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="varchar" name="recipient_email" length="254" nullable="false" comment="Bound recipient"/>
+        <column xsi:type="varchar" name="pdf_hash" length="64" nullable="false" comment="Invoice SHA-256"/>
+        <column xsi:type="varchar" name="level" length="3" nullable="false" comment="EES FES QES or POD"/>
+        <column xsi:type="varchar" name="status" length="24" nullable="false" default="pending" comment="Processing status"/>
+        <column xsi:type="mediumtext" name="state_json" nullable="false" comment="BlockSign state"/>
+        <column xsi:type="int" name="version" unsigned="true" nullable="false" default="1" comment="Optimistic version"/>
+        <column xsi:type="varchar" name="pdf_path" length="255" nullable="true" comment="Private confirmed PDF"/>
+        <column xsi:type="varchar" name="audit_path" length="255" nullable="true" comment="Private audit trail"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" comment="Created"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="entity_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="BLOCKSIGN_ESIGN_INVOICE" table="blocksign_esign_request" column="invoice_id" referenceTable="sales_invoice" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="BLOCKSIGN_ESIGN_ORDER" table="blocksign_esign_request" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="BLOCKSIGN_ESIGN_UNIQUE_REQUEST">
+            <column name="invoice_id"/><column name="recipient_email"/><column name="pdf_hash"/><column name="level"/>
+        </constraint>
+        <index referenceId="BLOCKSIGN_ESIGN_STATUS" indexType="btree"><column name="status"/><column name="updated_at"/></index>
+    </table>
+</schema>
