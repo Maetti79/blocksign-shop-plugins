@@ -76,7 +76,15 @@ Platform-specific support and limitations are documented in the detailed matrice
 | Shops | [Shop integrations](docs/en/shops.md) |
 | CRM | [CRM integrations](docs/en/crm.md) |
 | ERP | [ERP integrations](docs/en/erp.md) |
-| Other types | [HR, recruitment, associations, utilities, property, construction, rental, storage and automation](docs/en/others.md) |
+| HR | [HR integrations](docs/en/others.md#hr-integrations) |
+| Recruitment | [Recruitment integrations](docs/en/others.md#recruitment-integrations) |
+| Associations | [Association integrations](docs/en/others.md#association-integrations) |
+| Utilities | [Utility integrations](docs/en/others.md#utility-integrations) |
+| Property management | [Property management integrations](docs/en/others.md#property-management-integrations) |
+| Construction | [Construction and project management integrations](docs/en/others.md#construction-and-project-management-integrations) |
+| Rental | [Rental integrations](docs/en/others.md#rental-integrations) |
+| Storage | [Document storage integrations](docs/en/others.md#document-storage) |
+| Automation and MCP | [Automation and MCP integrations](docs/en/others.md#automation-and-mcp) |
 | Use cases | [Use cases and legal basis](docs/en/use-cases.md) |
 | Development | [SDKs, tests and development](docs/en/development.md) |
 
