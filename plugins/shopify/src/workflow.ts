@@ -162,7 +162,10 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       return;
     }
     if (pending) {
-      const retry = await advance(pending, job.email, persist, async () => asset(config.files, pending.file, 10 * 1024 * 1024), blocksign);
+      const retry = await advance(
+        pending, job.email, persist, async () => asset(config.files, pending.file, 10 * 1024 * 1024), blocksign,
+        { verifySendOnRetry: true },
+      );
       if (retry || !pending.completed) {
         db.save(job, retry ? Date.now() + 2 * minute : 0);
         return;

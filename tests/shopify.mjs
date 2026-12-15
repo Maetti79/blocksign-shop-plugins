@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
 import test from "node:test";
 import { app } from "../plugins/shopify/src/server.ts";
+import { apiVersion } from "../plugins/shopify/src/commerce.ts";
 
 const orderId = "gid://shopify/Order/410";
 const draftOrderId = "gid://shopify/Order/411";
@@ -48,6 +49,8 @@ function order(id, variant, price = "25.00") {
 test("Shopify verifies the checkout identity, waits for payment, releases downloads, and signs before draft invoices", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
   const root = mkdtempSync(join(tmpdir(), "blocksign-shopify-"));
+  const archive = join(root, "archive");
+  mkdirSync(archive);
   for (const file of ["agreement.pdf", "download.pdf"]) writeFileSync(join(root, file), "%PDF-local fixture\n%%EOF\n");
   const paidOrder = order(orderId, variantId);
   const manualOrder = order(draftOrderId, onlyDraftVariant);
@@ -77,19 +80,27 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   };
   const client = async (method, path) => {
     calls.push([method, path]);
-    if (path === "/api/v1/documents") return { document_id: documentId };
+    if (path === "/api/v1/documents" || path === "/api/upload-document") {
+      return path === "/api/v1/documents" ? { document_id: documentId } : { uuid: documentId };
+    }
     if (path === "/api/v1/signature-requests") return { request_id: requestId };
     if (path.endsWith("/send")) return { sent_at: "2026-01-01T00:00:00Z" };
+    if (path === "/api/invite-for-sign") return { uuid: documentId, email, success: "invitation email sent" };
+    if (path.startsWith("/api/documents/signed_status?")) return { success: confirmed ? "Document is signed" : "Document is not signed" };
+    if (path === "/api/download-document?uuid=" + documentId || path.endsWith("/document")) {
+      return Buffer.from("%PDF-confirmed Shopify fixture\n%%EOF\n");
+    }
+    if (path.endsWith("/audit-trail")) return { request_id: requestId, signatures: [{ email }] };
     return { request_id: requestId, document_id: documentId, completed: confirmed, signers: [
       { email, signed_at: "2026-01-01T00:00:00Z" },
     ] };
   };
   const runtime = app({
     shop, appSecret: secret, appId: "local", blocksignKey: "local", db: join(root, "state.sqlite"), port: 3000,
-    files: root, rules: [
+    files: root, archive, rules: [
       { variant: variantId, flow: "after_payment", mode: "download", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
       { variant: onlyDraftVariant, flow: "before_payment", slug: "private-access", mode: "membership", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
-      { tag: "blocksign-versand", flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf" }] },
+      { tag: "blocksign-versand", flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf", placement: { signature_level: "pod" } }] },
     ],
   }, api, client);
   t.after(async () => {
@@ -125,7 +136,9 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   assert.equal((await webhook("orders/paid", orderId)).status, 204);
   assert.equal((await webhook("orders/paid", orderId)).status, 204);
   await runtime.tick();
-  assert.equal(calls.length, 4);
+  assert.equal(calls.filter(([, path]) => path.endsWith("/send")).length, 1);
+  assert.deepEqual(readdirSync(join(archive, "shopify-410")).sort(), [requestId + ".audit.json", requestId + ".pdf"]);
+  assert.match(readFileSync(join(archive, "shopify-410", requestId + ".pdf"), "utf8"), /^%PDF-/);
   const download = await forBuyer("/proxy/order/410", { download: "0" });
   assert.equal(download.status, 200);
   assert.equal(download.headers.get("cache-control"), "private, no-store");
@@ -173,10 +186,64 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   assert.equal((await webhook("orders/paid", shipmentOrderId)).status, 204);
   await runtime.tick();
   assert.deepEqual(shipmentOrder.tags, ["blocksign-ready"]);
+  assert.deepEqual(readdirSync(join(archive, "shopify-413")), [documentId + ".delivery.pdf"]);
   shipmentOrder.displayFinancialStatus = "VOIDED";
   assert.equal((await webhook("orders/updated", shipmentOrderId)).status, 204);
   await runtime.tick();
   assert.deepEqual(shipmentOrder.tags, []);
+});
+
+test("Shopify 2026-10 resumes an ambiguous signature send through status without a duplicate invitation", async (t) => {
+  assert.equal(apiVersion, "2026-10");
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const root = mkdtempSync(join(tmpdir(), "blocksign-shopify-retry-"));
+  writeFileSync(join(root, "agreement.pdf"), "%PDF-retry fixture\n%%EOF\n");
+  const current = order(orderId, variantId);
+  current.displayFinancialStatus = "PAID";
+  current.totalOutstandingSet = amount("0.00");
+  let sends = 0;
+  const paths = [];
+  const client = async (_method, path) => {
+    paths.push(path);
+    if (path === "/api/v1/documents") return { document_id: documentId };
+    if (path === "/api/v1/signature-requests") return { request_id: requestId };
+    if (path.endsWith("/send")) {
+      sends++;
+      throw new Error("Shopify lost the BlockSign send response");
+    }
+    if (path === `/api/v1/signature-requests/${requestId}`) {
+      return { request_id: requestId, document_id: documentId, completed: true, sent_at: "2026-12-15T00:00:00Z", signers: [{ email, signed_at: "2026-12-15T00:00:01Z" }] };
+    }
+    assert.fail("Unexpected BlockSign path " + path);
+  };
+  const runtime = app({
+    shop, appSecret: secret, appId: "local", blocksignKey: "local", db: join(root, "state.sqlite"), port: 3000,
+    files: root, rules: [{ variant: variantId, flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf", placement: { signature_level: "qes" } }] }],
+  }, {
+    order: async () => current, customerEmail: async () => email,
+    draft: async () => assert.fail("No draft expected"), draftOrder: async () => null,
+    tagOrder: async (_id, add) => { current.tags = add ? ["blocksign-ready"] : []; },
+  }, client);
+  t.after(() => { runtime.close(); rmSync(root, { recursive: true, force: true }); });
+  const payload = JSON.stringify({ admin_graphql_api_id: orderId });
+  runtime.server.listen(0, "127.0.0.1");
+  await once(runtime.server, "listening");
+  t.after(async () => { runtime.server.close(); await once(runtime.server, "close"); });
+  const response = await fetch("http://127.0.0.1:" + runtime.server.address().port + "/webhooks", {
+    method: "POST", body: payload, headers: {
+      "x-shopify-shop-domain": shop, "x-shopify-topic": "orders/paid",
+      "x-shopify-hmac-sha256": createHmac("sha256", secret).update(payload).digest("base64"),
+    },
+  });
+  assert.equal(response.status, 204);
+  await runtime.tick();
+  await runtime.tick();
+  assert.equal(sends, 1);
+  t.mock.timers.setTime(Date.now() + 121_000);
+  await runtime.tick();
+  assert.equal(sends, 1);
+  assert.equal(paths.filter((path) => path === `/api/v1/signature-requests/${requestId}`).length, 1);
+  assert.deepEqual(current.tags, ["blocksign-ready"]);
 });
 
 test("TypeScript workflow supports electronic proof of delivery", async () => {
@@ -194,4 +261,18 @@ test("TypeScript workflow supports electronic proof of delivery", async () => {
   assert(document.completed);
   assert(phases.includes("delivery_invite_pending_review"));
   assert(paths.at(-1).includes("signed_status?"));
+
+  const uncertain = { file: "notice.pdf", hash: document.hash, placement: document.placement, phase: "upload", completed: false };
+  let invitations = 0;
+  await assert.rejects(advance(uncertain, email, () => {}, async () => file, async (_method, uri) => {
+    if (uri === "/api/upload-document") return { uuid: documentId };
+    if (uri === "/api/invite-for-sign") {
+      invitations++;
+      throw new Error("Delivery invitation response lost");
+    }
+    assert.fail("Unexpected delivery path " + uri);
+  }), /response lost/);
+  assert.equal(uncertain.phase, "delivery_invite_pending_review");
+  assert.equal(await advance(uncertain, email, () => {}, async () => file, async () => assert.fail("No retry expected")), false);
+  assert.equal(invitations, 1);
 });

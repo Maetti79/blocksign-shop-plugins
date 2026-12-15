@@ -54,7 +54,7 @@ export interface OrderJob extends ConfirmationJob {
 }
 export type Job = DraftJob | OrderJob;
 
-export const apiVersion = "2026-07";
+export const apiVersion = "2026-10";
 export const tagPrefix = "blocksign-pre-";
 
 export function paid(order: Order): boolean {
