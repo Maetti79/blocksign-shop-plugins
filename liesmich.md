@@ -137,6 +137,24 @@ In ERPNext sucht das Team eingereichte Angebote und Verkaufsaufträge, prüft da
 
 Das HR-Team prüft ein sicheres PDF aus der Personio-Personalakte, fordert eine Signatur oder einen Zustellnachweis an und legt die bestätigte Fassung in einer konfigurierten Dokumentkategorie ab. [Personio einrichten](plugins/personio/README.md)
 
+## Vereins-Integrationen
+
+| Funktion | easyVerein |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokument | Von easyVerein erzeugte PDF des Mitgliedsantrags |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Bestätigtes PDF am Mitglied ablegen und prüfen | Ja · ersetzt nach ausdrücklicher Aktion die Antragserklärung und prüft SHA-256 |
+| Rechte und Datensatzzuordnung prüfen | Ja · eigene Rolle, Mitglieds-ID, Dateifeld und authentifizierter Download-Link |
+| Plattformbeschränkungen | API-Schlüssel alle 30 Tage erneuern; keine Webhooks; Rückablage ersetzt die ursprüngliche Antrags-PDF |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Das Vereinsteam prüft die von easyVerein erzeugte Antrags-PDF, fordert eine Signatur oder einen Zustellnachweis an und ersetzt die Antragserklärung anschließend ausdrücklich durch die bestätigte, inhaltlich geprüfte Fassung. [easyVerein einrichten](plugins/easyverein/README.md)
+
 ## Dokumentablage
 
 | Funktion | Nextcloud WebDAV |
@@ -202,7 +220,7 @@ Das [npm-Paket für Node.js und TypeScript](packages/typescript/README.md) und d
 
 ## Entwicklung
 
-Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office, ERPNext, Personio und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
+Der [PHP-Kern](packages/php) enthält den BlockSign-REST-Client und die Freigabelogik der Shop-Module. Das [TypeScript-Paket](packages/typescript) enthält dieselben Freigaberegeln sowie den BlockSign-Client für Shopify, onOffice, assfinet, Propstack, Pipedrive, Qonekto, JTL-Wawi, Lexware Office, ERPNext, Personio, easyVerein und Nextcloud. Die Integrationen teilen außerdem Statuslogik und Vorgangsspeicher. [BlockSign-API-Dokumentation](https://blocksign.io/api/docs)
 
 - PHP ab 8.1 mit `php tests/gate.php`
 - Node.js 24 mit `npm --prefix packages/typescript ci` und `npm --prefix packages/typescript test`

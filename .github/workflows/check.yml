@@ -150,6 +150,13 @@ jobs:
         with:
           name: blocksign-esign-personio
           path: build/blocksign-esign-personio.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/easyverein/tsconfig.json
+      - run: scripts/build-record-app.sh easyverein
+      - run: unzip -q build/blocksign-esign-easyverein.zip -d build && node --test build/blocksign-easyverein/tests/easyverein.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-easyverein
+          path: build/blocksign-esign-easyverein.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
