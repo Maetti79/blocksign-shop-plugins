@@ -1,4 +1,4 @@
-# BlockSign eSign für Nextcloud WebDAV · 0.2.1
+# BlockSign eSign für Nextcloud WebDAV · 0.2.2
 
 [Deutsche Projektübersicht](../../liesmich.md#dokumentablage) · [English project overview](../../README.md#document-storage)
 
@@ -28,11 +28,11 @@ Nextcloud unterstützt reguläre `PUT`-Uploads und für große Dateien eine eige
 
 ## Schutz vor Doppelversand und falscher Zuordnung
 
-Vor dem Upload wird die WebDAV-ETag erneut geprüft und das PDF über `If-Match` gelesen. Eine zwischenzeitlich geänderte Auswahl muss erneut bestätigt werden. Der lokale Status wird vor schreibenden BlockSign-Aufrufen verschlüsselt gespeichert. Bei einem unklaren Versand wird der bekannte BlockSign-Vorgang abgefragt, ohne eine zweite Einladung anzulegen. Teammitglieder sehen nur ihre eigenen lokalen Vorgänge, obwohl der technische Nextcloud-Benutzer gemeinsam verwendet wird.
+Vor dem Upload wird die WebDAV-ETag erneut geprüft und das PDF über `If-Match` gelesen. Eine zwischenzeitlich geänderte Auswahl muss erneut bestätigt werden. Der lokale Status wird vor schreibenden BlockSign-Aufrufen verschlüsselt gespeichert. Datei, ETag, Bediener, Empfänger und Verfahren bilden einen stabilen Idempotenzschlüssel; dadurch erzeugen auch mehrere parallel geöffnete Seiten nur einen Vorgang. Bei einem unklaren Versand wird der bekannte BlockSign-Vorgang abgefragt, ohne eine zweite Einladung anzulegen. Teammitglieder sehen nur ihre eigenen lokalen Vorgänge, obwohl der technische Nextcloud-Benutzer gemeinsam verwendet wird.
 
 ## Test und Live-Abnahme
 
-`npm --prefix plugins/nextcloud test` simuliert Nextcloud WebDAV und BlockSign. Die Tests decken App-Passwort-Authentifizierung, Ordnerlisting, ETag-Wechsel, PDF-Grenzen, EES/FES/QES, Zustellnachweis, Status, Audit-Trail, sichere Ablage, Wiederaufnahme nach unklarer Antwort, Konflikte, Kontingentfehler und Bedienertrennung ab.
+`npm --prefix plugins/nextcloud test` simuliert Nextcloud WebDAV und BlockSign. Die Tests decken App-Passwort-Authentifizierung, Ordnerlisting, ETag-Wechsel, PDF-Grenzen, EES/FES/QES, Zustellnachweis, Status, Audit-Trail, sichere Ablage, Wiederaufnahme nach unklarer Antwort, Konflikte, Kontingentfehler, Bedienertrennung und parallele identische Einladungen aus getrennten Seiten ab.
 
 Offen bleibt die Live-Abnahme mit einer unterstützten Nextcloud-Version, dem vorgesehenen Speicher-Backend, einem BlockSign-Testkonto und dem produktionsnahen Reverse-Proxy. Prüfe dabei insbesondere externe Speicher, Quoten, Dateisperren und die Anzeige der neu geschriebenen Nachweise im Nextcloud-Webinterface.
 

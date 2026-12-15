@@ -161,7 +161,7 @@ Rental staff review a contract or handover PDF attached to a Rentman project, re
 | Automated functional tests | Passed · simulated WebDAV and BlockSign |
 | End-to-end acceptance with an authorized account | Open |
 
-The Nextcloud app verifies the selected file's WebDAV ETag before sending it. Evidence is written with create-only semantics and verified by SHA-256, so existing content is never overwritten. [Set up Nextcloud WebDAV](../../plugins/nextcloud/README.md)
+The Nextcloud app verifies the selected file's WebDAV ETag before sending it. A stable key derived from the operator, folder, file, ETag, recipient and procedure prevents identical invitations even from parallel pages. Evidence is written with create-only semantics and verified by SHA-256, so existing content is never overwritten. [Set up Nextcloud WebDAV](../../plugins/nextcloud/README.md)
 
 ## Automation and MCP
 

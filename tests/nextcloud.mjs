@@ -170,6 +170,7 @@ test("Nextcloud app sends one invitation, keeps operators separate and safely fi
   const form = hidden(page, "session");
   assert.equal((await post(form, "start", {}, "bob")).status, 403);
   assert.equal((await post(form, "start", {}, "alice", "https://wrong.example")).status, 403);
+  const secondForm = hidden(await (await get()).text(), "session");
 
   dav.revision = '"v2"';
   const changed = await post(form, "start", { file: "Vertrag & Anlage.pdf", email, level: "fes", page: "2", x: "40", y: "55" });
@@ -177,7 +178,9 @@ test("Nextcloud app sends one invitation, keeps operators separate and safely fi
   assert.equal(uploads, 0);
   dav.revision = '"v1"';
   const fields = { file: "Vertrag & Anlage.pdf", email, level: "fes", page: "2", x: "40", y: "55" };
-  const started = await Promise.all([post(form, "start", fields), post(form, "start", fields)]);
+  const started = await Promise.all([
+    post(form, "start", fields), post(form, "start", fields), post(secondForm, "start", fields),
+  ]);
   assert.ok(started.every((response) => response.status === 303));
   assert.equal(uploads, 1);
   assert.equal(sends, 1);

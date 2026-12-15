@@ -70,7 +70,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Hausverwaltung | casavi | 0.2.1 | [Anleitung](plugins/casavi/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Bau | OpenProject | 0.2.1 | [Anleitung](plugins/openproject/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Vermietung | Rentman | 0.2.1 | [Anleitung](plugins/rentman/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Ablage | Nextcloud | 0.2.1 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Ablage | Nextcloud | 0.2.2 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automatisierung | n8n | main (nicht versioniert) | [Anleitung](plugins/n8n/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
 | Automatisierung | Node-RED | 0.2.1 | [Anleitung](plugins/node-red/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Anleitung](plugins/openai-mcp/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
