@@ -229,6 +229,24 @@ Hausverwaltungen prüfen ein PDF am casavi-Ticket, fordern eine Signatur oder ei
 
 Bau- und Projektteams prüfen ein Abnahme-, Nachtrags- oder Übergabe-PDF am OpenProject-Arbeitspaket, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte, inhaltlich geprüfte Fassung am selben Arbeitspaket ab. [OpenProject einrichten](plugins/openproject/README.md)
 
+## Vermietungs-Integrationen
+
+| Funktion | Rentman |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDF-Dateien am Projekt, etwa Mietverträge und Übergabeprotokolle |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Sichere Rückablage | Teilweise · vollständiger SHA-256-Nachweis in einem reservierten Projekt-Zusatzfeld; bestätigtes PDF und Audit-Trail bleiben über BlockSign abrufbar |
+| Rechte und Datensatzzuordnung prüfen | Ja · Token-Rolle, Projekt, Kunde, Kundenkontakt und Dateirevision |
+| Plattformbeschränkungen | Die öffentliche API 1.22.1 bietet Datei-Lesezugriffe, aber keinen Datei-Upload; die Integration täuscht keine PDF-Rückablage in Rentman vor |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs und Dateispeicher |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Das Vermietungsteam prüft einen Mietvertrag oder ein Übergabe-PDF am Rentman-Projekt, fordert eine Signatur oder einen Zustellnachweis an und schreibt einen verifizierten SHA-256-Nachweis an dasselbe Projekt zurück. [Rentman einrichten](plugins/rentman/README.md)
+
 ## Dokumentablage
 
 | Funktion | Nextcloud WebDAV |
