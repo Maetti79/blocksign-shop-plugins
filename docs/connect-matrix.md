@@ -40,7 +40,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [onoffice](../plugins/onoffice/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + settings | blocksign-esign-onoffice.zip |
 | [openai-mcp](../plugins/openai-mcp/README.md) | 1.0.1 | OAuth PKCE | MCP client / native OAuth | S | Package + manifest | blocksign-mcp-openai.zip |
 | [openproject](../plugins/openproject/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-openproject.zip |
-| [personio](../plugins/personio/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-personio.zip |
+| [personio](../plugins/personio/README.md) | 0.2.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-personio.zip |
 | [pipedrive](../plugins/pipedrive/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-pipedrive.zip |
 | [prestashop](../plugins/prestashop/README.md) | 0.16.2 | Admin + PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-prestashop.zip |
 | [prestashop-checkout](../plugins/prestashop-checkout/README.md) | 0.1.0 | Inherited from PrestaShop | Parent shop | S | Parent + add-on | blocksign-checkout-prestashop.zip |

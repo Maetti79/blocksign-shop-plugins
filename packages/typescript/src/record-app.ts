@@ -10,6 +10,7 @@ type RecordId = RecordScope["recordId"];
 type Config = {
   origin: string; proxySecret: string; name: string; path: string; recordLabel: string; idLabel: string;
   verifySendOnRetry?: boolean; archiveSizeLimit?: number; preview?: boolean; documentHint?: string; idMaxLength?: number;
+  stableInvitationKey?: boolean;
   archiveActionText?: string; archiveDoneText?: string; archivePendingText?: string;
 };
 export type Records = {
@@ -227,14 +228,27 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
               if (config.preview && fields.get("intent") !== "send") throw new Error("Missing send confirmation");
               const { email, placement } = setting(fields);
               const preview = previews.get(nonce);
-              const job = await workflow.start(nonce, user, scope, email, placement, async () => {
+              const loadSource = async () => {
                 const source = await records.source(id, selection, filePage);
                 if (preview && (preview.file !== selection || preview.hash !== sha256(source.pdf))) {
                   throw new Error("The reviewed PDF changed");
                 }
                 return source;
-              });
-              await workflow.advance(job.id, user, scope);
+              };
+              const original = config.stableInvitationKey ? await loadSource() : undefined;
+              const jobId = original ? sha256(Buffer.from(JSON.stringify([
+                "record-v1", user, path, String(id), String(original.file.id), sha256(original.pdf),
+                email.toLowerCase(), placement,
+              ]))) : nonce;
+              const start = async () => {
+                const job = await workflow.start(jobId, user, scope, email, placement, original ? async () => original : loadSource);
+                await workflow.advance(job.id, user, scope);
+              };
+              if (!config.stableInvitationKey) await start();
+              else if (!starting.has(jobId)) {
+                starting.add(jobId);
+                try { await start(); } finally { starting.delete(jobId); }
+              }
             } finally {
               starting.delete(view.nonce);
             }
