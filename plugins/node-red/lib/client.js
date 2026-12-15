@@ -49,7 +49,7 @@ async function readLimited(response, limit) {
 }
 
 function createClient(apiKey, options = {}) {
-  const token = assertApiKey(apiKey);
+  const token = typeof apiKey === "function" ? apiKey : assertApiKey(apiKey);
   const fetchImpl = options.fetch || globalThis.fetch;
   if (typeof fetchImpl !== "function") throw new Error("This package requires Node.js fetch support.");
   const baseUrl = options.baseUrl || "https://blocksign.io";
@@ -65,7 +65,7 @@ function createClient(apiKey, options = {}) {
       redirect: "error",
       signal: AbortSignal.timeout(25_000),
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${typeof token === "function" ? await token(method, path) : token}`,
         "Content-Type": requestType,
         Accept: responseType,
       },

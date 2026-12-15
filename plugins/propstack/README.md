@@ -76,3 +76,7 @@ Der Anwendungsport bleibt im internen Netz. API-Keys, Proxy-Header und signierte
 - `npm --prefix plugins/propstack test` prüft Teamzugang, Datensatzbindung, Weiterleitungen, E-Signatur, Zustellnachweis und private Ablage mit simulierten APIs.
 - Im Git-Repository baut `scripts/build-propstack.sh` das Paket `build/blocksign-esign-propstack.zip`.
 - Die Abnahme mit einem freigeschalteten Propstack-Testmandanten und einem BlockSign-Konto ist offen. Sie umfasst den Download privater Dokumente über die konkreten Dateihosts, Versand und Abschluss beider Verfahren sowie die private Rückablage an den verwendeten Datensatztypen. [Propstack-Dateien](https://docs.propstack.de/reference/dokumente)
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

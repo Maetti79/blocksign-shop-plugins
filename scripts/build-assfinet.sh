@@ -11,6 +11,7 @@ cp packages/typescript/src/{blocksign,crm-store,crm-workflow,crm-ui}.ts "$root/p
 cp packages/typescript/package.json packages/typescript/package-lock.json packages/typescript/tsconfig.json "$root/packages/typescript/"
 cp tests/assfinet.mjs "$root/tests/"
 cp LICENSE "$root/"
+bash scripts/attach-connect.sh "$root" "assfinet"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +
 archive="$PWD/build/blocksign-esign-assfinet.zip"

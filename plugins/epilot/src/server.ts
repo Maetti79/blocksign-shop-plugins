@@ -16,14 +16,14 @@ export function createApp(config: EpilotConfig & { origin: string; proxySecret: 
   }, store, blocksign, new Epilot(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("EPILOT", env);
   const config = {
     accessToken: env.EPILOT_ACCESS_TOKEN ?? "", entitySchema: env.EPILOT_ENTITY_SCHEMA ?? "",
     fileAttribute: env.EPILOT_FILE_ATTRIBUTE ?? "", origin: settings.origin, proxySecret: settings.proxySecret,
   };
   const account = await new Epilot(config).verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, `epilot:${account}`, "epilot.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");

@@ -1,0 +1,67 @@
+{
+  "manifest": {
+    "contract_version": "1.0",
+    "environment": "production",
+    "ready": true,
+    "issuer": "https://blocksign.io",
+    "openapi_url": "https://blocksign.io/api/v1/connect/openapi.json",
+    "billing_manage_url": "https://blocksign.io/workspace/billing",
+    "endpoints": {
+      "device_authorization": "/oauth/device/code",
+      "verification": "/connect",
+      "token": "/oauth/token",
+      "status": "/api/v1/connect/status",
+      "revocation": "/oauth/revoke"
+    }
+  },
+  "client": {
+    "enabled": true,
+    "client_id": "11111111-2222-4333-8444-555555555555",
+    "flows": [
+      "device_code"
+    ],
+    "scopes": [
+      "documents:read",
+      "documents:write",
+      "signatures:read",
+      "signatures:write",
+      "signatures:send",
+      "offline_access"
+    ]
+  },
+  "status": {
+    "connected": true,
+    "auth_mode": "connect_oauth",
+    "integration_id": "lexware-office",
+    "installation_id": "test-install",
+    "organization": {
+      "id": 7,
+      "name": "Example"
+    },
+    "scopes": [
+      "documents:read",
+      "documents:write",
+      "signatures:read",
+      "signatures:write",
+      "signatures:send",
+      "offline_access"
+    ],
+    "billing_state": "ready",
+    "next_action": "none",
+    "billing_manage_url": "https://blocksign.io/workspace/billing",
+    "can_send": true
+  },
+  "challenge": {
+    "verification_uri": "https://blocksign.io/connect",
+    "user_code": "ABCD-EFGH",
+    "device_code": "test-private",
+    "expires_in": 120,
+    "interval": 2
+  },
+  "tokens": {
+    "access_token": "sample_access",
+    "refresh_token": "sample_refresh",
+    "expires_in": 180,
+    "token_type": "Bearer"
+  }
+}

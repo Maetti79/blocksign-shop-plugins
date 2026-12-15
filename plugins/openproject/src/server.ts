@@ -16,8 +16,7 @@ export function createApp(config: OpenProjectConfig & { origin: string; proxySec
   }, store, blocksign, new OpenProject(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("OPENPROJECT", env);
   const config = {
     baseUrl: env.OPENPROJECT_BASE_URL ?? "", apiToken: env.OPENPROJECT_API_TOKEN ?? "",
@@ -26,6 +25,7 @@ async function start() {
   };
   const openProject = new OpenProject(config);
   await openProject.verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const instance = new URL(config.baseUrl);
   instance.pathname = instance.pathname.replace(/\/+$/, "") + "/";

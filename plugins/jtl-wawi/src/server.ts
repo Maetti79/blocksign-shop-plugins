@@ -13,8 +13,7 @@ export function createApp(config: JtlConfig & { origin: string; proxySecret: str
   }, store, blocksign, new Jtl(config, send));
 }
 
-function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("JTL_WAWI", env);
   const localResource = env.JTL_WAWI_ORDER_RESOURCE ?? "salesOrders";
   if (localResource !== "sales-orders" && localResource !== "salesOrders") throw new Error("Invalid Wawi order resource");
@@ -28,6 +27,7 @@ function start() {
   };
   const tenant = "tenant" in connection
     ? connection.tenant : new URL(connection.base).href + "/" + connection.appId;
+  if (checkOnly) return false;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "jtl-wawi:" + tenant + "/" + (env.JTL_WAWI_COMPANY_ID ?? ""), "jtl-wawi.sqlite");
   createApp({
@@ -36,4 +36,4 @@ function start() {
   }, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();

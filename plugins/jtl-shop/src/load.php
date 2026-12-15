@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-foreach (['Client', 'Gate', 'SignatureSettings', 'SignatureWorkflow', 'RequiredSignatures', 'ProductFiles',
+foreach (['Connect', 'Client', 'Gate', 'SignatureSettings', 'SignatureWorkflow', 'RequiredSignatures', 'ProductFiles',
     'ShopConfiguration', 'EvidenceArchive', 'OrderFiles'] as $class) {
     require_once __DIR__ . '/../core/' . $class . '.php';
 }

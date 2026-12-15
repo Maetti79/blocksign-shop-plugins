@@ -40,12 +40,16 @@ jobs:
       - run: npm --prefix packages/typescript test
       - run: bash scripts/build-sdk.sh
       - run: bash tests/sdk.sh
+      - run: node --test tests/connect.mjs
+      - run: php tests/connect.php
       - uses: actions/upload-artifact@v4
         with:
           name: blocksign-esign-sdks
           path: |
             build/blocksign-esign-core-*.tgz
             build/blocksign-esign-core-*.zip
+            build/blocksign-cli-*.tgz
+            build/blocksign-cli-*.zip
       - run: scripts/build-woocommerce.sh
       - run: unzip -q build/blocksign-esign-woocommerce.zip -d build && php tests/woocommerce-pilot.php build/blocksign-esign
       - uses: actions/upload-artifact@v4
@@ -216,6 +220,7 @@ jobs:
         with:
           name: blocksign-esign-nextcloud
           path: build/blocksign-esign-nextcloud.zip
+      - run: node tests/connect-packages.mjs
       - run: npm --prefix plugins/node-red test
       - run: scripts/build-node-red.sh
       - run: |
@@ -232,6 +237,7 @@ jobs:
         with:
           name: blocksign-esign-n8n
           path: build/blocksign-esign-n8n.zip
+      - run: node tests/connect-automation.mjs build/blocksign-n8n build/blocksign-node-red
       - run: scripts/build-openai-mcp.sh && unzip -tq build/blocksign-mcp-openai.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -242,6 +248,11 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install requests
+      - run: python3 -B tests/connect-odoo.py
       - run: scripts/build-odoo.sh
       - run: unzip -q build/blocksign-esign-odoo.zip -d build/odoo-addons && tests/odoo-runtime.sh build/odoo-addons
       - uses: actions/upload-artifact@v4
@@ -265,8 +276,8 @@ jobs:
           BLOCKSIGN_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          links="$(grep -oE 'releases/latest/download/[A-Za-z0-9._-]+\.zip' README.md)"
-          mapfile -t filenames < <(printf '%s\n' "$links" | sed 's@.*/@@' | sort -u)
+          mapfile -t filenames < <(awk -F'|' '/^\| \[/ {gsub(/ /, "", $8); print $8}' docs/connect-matrix.md | sort -u)
+          test "${#filenames[@]}" -eq "$(find plugins -mindepth 1 -maxdepth 1 -type d | wc -l)"
           assets=()
           for name in "${filenames[@]}"; do
             unzip -tq "release-packages/$name"

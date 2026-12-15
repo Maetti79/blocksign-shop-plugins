@@ -38,3 +38,7 @@ Die geplante Aktion prüft den Status und legt das bestätigte PDF am selben Ang
 Wenn Odoo eine Datenbankkopie neutralisiert, löscht es die BlockSign-Schlüssel aus der Kopie und stoppt die noch offenen Vorgänge. Für Tests in der Kopie hinterlegst du einen eigenen Testschlüssel und aktivierst die geplante Aktion.
 
 Die Abnahme gegen einen freigeschalteten BlockSign-Account steht aus. [Kontakt](mailto:dennis@blocksign.io)
+
+## BlockSign Connect
+
+Set `BLOCKSIGN_ODOO_CONNECT_DIR` to a private 0700 directory on a shared POSIX volume for all Odoo workers. Open the company’s BlockSign tab as a system administrator. Connect, approve the code, then check the connection. Each database and company uses a distinct profile. A saved API key takes precedence. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

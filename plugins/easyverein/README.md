@@ -44,3 +44,7 @@ Die Rückablage ersetzt bewusst die ursprüngliche Antrags-PDF durch ihre bestä
 - `npm --prefix plugins/easyverein test` führt die Tests mit synthetischen Mitgliedsdaten und simulierten easyVerein- und BlockSign-Diensten aus.
 - `scripts/build-record-app.sh easyverein` baut `build/blocksign-esign-easyverein.zip`.
 - Die Live-Abnahme mit einem freigeschalteten easyVerein-Verein und einem BlockSign-Testkonto ist offen. Dabei sind insbesondere die minimalen Rollenrechte, die Token-Erneuerung sowie der Download und die bestätigte Rückablage einer synthetischen Antrags-PDF zu prüfen. Es werden keine echten Aufnahmeanträge versendet oder unterschrieben.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

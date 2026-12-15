@@ -11,6 +11,7 @@ cp packages/typescript/src/gate.ts packages/typescript/src/blocksign.ts "$root/p
 cp packages/typescript/package.json packages/typescript/package-lock.json packages/typescript/tsconfig.json "$root/packages/typescript/"
 cp tests/shopify.mjs tests/gate.mjs tests/gate.json "$root/tests/"
 cp LICENSE README.md liesmich.md "$root/"
+bash scripts/attach-connect.sh "$root" "shopify"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +
 archive="$PWD/build/blocksign-esign-shopify.zip"

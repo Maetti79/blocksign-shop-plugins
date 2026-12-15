@@ -1,3 +1,4 @@
+import { credentialFor } from "./connect.ts";
 export const metadataLimit = 4 * 1024 * 1024;
 export const sourceLimit = 10 * 1024 * 1024;
 export const archiveLimit = 16 * 1024 * 1024;
@@ -48,7 +49,7 @@ export function environment(prefix: string, env: NodeJS.ProcessEnv) {
   const proxySecret = env[prefix + "_PROXY_SECRET"] ?? "";
   const key = Buffer.from(env[prefix + "_STORAGE_KEY"] ?? "", "base64");
   const directory = env[prefix + "_STORAGE_DIR"];
-  const apiKey = env.BLOCKSIGN_ESIGN_API_KEY;
+  const apiKey = credentialFor(prefix.toLowerCase().replaceAll("_", "-"), env);
   if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password
       || !/^[0-9a-f]{64}$/i.test(proxySecret) || key.length !== 32 || !directory || !apiKey) {
     throw new Error("Invalid BlockSign service configuration");

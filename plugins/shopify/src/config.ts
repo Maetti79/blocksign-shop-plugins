@@ -1,3 +1,4 @@
+import { credentialFor } from "../../../packages/typescript/src/connect.ts";
 import { realpathSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { placement, sha256 } from "../../../packages/typescript/src/blocksign.ts";
@@ -17,7 +18,7 @@ export interface Config {
   shop: string;
   appSecret: string;
   appId: string;
-  blocksignKey: string;
+  blocksignKey: ReturnType<typeof credentialFor>;
   db: string;
   files: string;
   archive?: string;
@@ -50,8 +51,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const path = env.BLOCKSIGN_SHOPIFY_CONFIG;
   if (!path) throw new Error("Set BLOCKSIGN_SHOPIFY_CONFIG to the private configuration file.");
   const local = JSON.parse(readFileSync(path, "utf8")) as Partial<Config>;
-  const { SHOPIFY_CLIENT_ID: appId, SHOPIFY_CLIENT_SECRET: appSecret, BLOCKSIGN_ESIGN_API_KEY: blocksignKey } = env;
-  if (!appId || !appSecret || !blocksignKey || !/^[!-~]{1,512}$/.test(blocksignKey)
+  const { SHOPIFY_CLIENT_ID: appId, SHOPIFY_CLIENT_SECRET: appSecret } = env;
+  const blocksignKey = credentialFor("shopify", env);
+  if (!appId || !appSecret || !blocksignKey || (typeof blocksignKey === "string" && !/^[!-~]{1,512}$/.test(blocksignKey))
     || !local.shop || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(local.shop)
     || !local.files || !local.db || !isAbsolute(local.db) || !Array.isArray(local.rules)) {
     throw new Error("Configure the Shopify store, app credentials, private database and BlockSign connection.");

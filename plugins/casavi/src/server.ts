@@ -16,8 +16,7 @@ export function createApp(config: CasaviConfig & { origin: string; proxySecret: 
   }, store, blocksign, new Casavi(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("CASAVI", env);
   const config = {
     apiUrl: env.CASAVI_API_URL ?? "https://api.mycasavi.com/v1/",
@@ -26,6 +25,7 @@ async function start() {
   };
   const casavi = new Casavi(config);
   await casavi.verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const namespace = `casavi:${new URL(config.apiUrl).origin}:${config.propertyId}`;
   const store = new Store(resolve(settings.directory), settings.key, namespace, "casavi.sqlite");

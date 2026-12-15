@@ -14,12 +14,12 @@ export function createApp(config: LexwareConfig & { origin: string; proxySecret:
   }, store, blocksign, new Lexware(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("LEXWARE_OFFICE", env);
   const apiKey = env.LEXWARE_OFFICE_API_KEY ?? "";
   const send = pacedFetch();
   const organizationId = await organization(apiKey, send);
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "lexware-office:" + organizationId, "lexware-office.sqlite");
   createApp({

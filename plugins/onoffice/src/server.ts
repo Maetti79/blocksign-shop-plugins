@@ -1,3 +1,4 @@
+import { credentialFor } from "../../../packages/typescript/src/connect.ts";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
@@ -191,22 +192,22 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
   });
 }
 
-function start(): void {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const url = new URL(env.ONOFFICE_PUBLIC_URL ?? "");
   const providerSecret = env.ONOFFICE_PROVIDER_SECRET;
   const customer = env.ONOFFICE_CUSTOMER_WEB_ID;
-  const apiKey = env.BLOCKSIGN_ESIGN_API_KEY;
+  const apiKey = credentialFor("onoffice", env);
   const storageDir = env.ONOFFICE_STORAGE_DIR;
   const key = Buffer.from(env.ONOFFICE_STORAGE_KEY ?? "", "base64");
   if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password
       || !providerSecret || !customer || !apiKey || !storageDir || key.length !== 32) {
     throw new Error("Invalid onOffice configuration. See plugins/onoffice/README.md.");
   }
+  if (checkOnly) return false;
   process.umask(0o077);
   const store = new Store(resolve(storageDir), key, customer);
   createApp({ origin: url.origin, providerSecret, customer }, store, transport(apiKey))
     .listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();

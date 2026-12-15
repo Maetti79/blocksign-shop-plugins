@@ -14,6 +14,14 @@ final class Client
     {
     }
 
+    public static function withConnect(Connect $connect): self
+    {
+        return new self(static function (string $method, string $path, string $type, string $body) use ($connect) {
+            $client = self::withApiKey($connect->credential($method, $path));
+            return ($client->request)($method, $path, $type, $body);
+        });
+    }
+
     public static function withApiKey(string $apiKey): self
     {
         if ($apiKey === '' || preg_match('/[\x00-\x20\x7f]/', $apiKey)) {

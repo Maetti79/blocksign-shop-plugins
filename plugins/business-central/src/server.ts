@@ -15,8 +15,7 @@ export function createApp(config: BusinessCentralConfig & { origin: string; prox
   }, store, blocksign, new BusinessCentral(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("BUSINESS_CENTRAL", env);
   const config = {
     tenantId: env.BUSINESS_CENTRAL_TENANT_ID ?? "", clientId: env.BUSINESS_CENTRAL_CLIENT_ID ?? "",
@@ -26,6 +25,7 @@ async function start() {
   };
   const business = new BusinessCentral(config);
   const company = await business.verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const namespace = `business-central:${config.tenantId}/${config.environment}/${company}`;
   const store = new Store(resolve(settings.directory), settings.key, namespace, "business-central.sqlite");

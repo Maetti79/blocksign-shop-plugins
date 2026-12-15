@@ -51,6 +51,7 @@ module.exports = function register(RED) {
   function BlockSignConfig(config) {
     RED.nodes.createNode(this, config);
     this.contextStore = config.contextStore || "";
+    this.useConnect = config.useConnect === true;
   }
   RED.nodes.registerType("blocksign-config", BlockSignConfig, {
     credentials: { apiKey: { type: "password" } },
@@ -64,10 +65,20 @@ module.exports = function register(RED) {
       node.on("input", async (msg, send, done) => {
         send = send || node.send.bind(node);
         try {
-          if (!account || !account.credentials || !account.credentials.apiKey) throw new Error("Select a BlockSign account with an API key.");
+          if (!account) throw new Error("Select a BlockSign account.");
+          let key = account.credentials?.apiKey;
+          if (!key && account.useConnect) {
+            // Profile mapping is server-managed. Never take credential paths from a flow or message.
+            if (!/^[a-z0-9_-]+$/i.test(account.id)) throw new Error("Invalid configuration node ID.");
+            const file = process.env["BLOCKSIGN_CONNECT_FILE_" + account.id];
+            if (!file) throw new Error("The operator must configure the Connect profile for this node.");
+            const { credentialFor } = await import("../lib/connect.mjs");
+            key = credentialFor("node-red", {BLOCKSIGN_CONNECT_FILE: file});
+          }
+          if (!key) throw new Error("Select a BlockSign account with an API key or Connect profile.");
           const input = inputOf(msg, config);
           const output = await runLocked(`${account.id}:${input.idempotencyKey}`, () =>
-            operation(input, contextStore(node, account), createClient(account.credentials.apiKey)));
+            operation(input, contextStore(node, account), createClient(key)));
           msg.blocksign = { ...msg.blocksign, ...output };
           if (output.artifact && output.artifact.kind === "pdf") {
             msg.payload = output.artifact.content;

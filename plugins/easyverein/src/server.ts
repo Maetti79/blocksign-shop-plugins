@@ -16,11 +16,11 @@ export function createApp(config: EasyVereinConfig & { origin: string; proxySecr
   }, store, blocksign, new EasyVerein(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("EASYVEREIN", env);
   const config = { apiKey: env.EASYVEREIN_API_KEY ?? "", origin: settings.origin, proxySecret: settings.proxySecret };
   const account = await new EasyVerein(config).verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, `easyverein:${account}`, "easyverein.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");

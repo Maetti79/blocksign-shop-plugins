@@ -16,8 +16,7 @@ export function createApp(config: PersonioConfig & { origin: string; proxySecret
   }, store, blocksign, new Personio(config, send));
 }
 
-async function start() {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const settings = environment("PERSONIO", env);
   const config = {
     clientId: env.PERSONIO_CLIENT_ID ?? "", clientSecret: env.PERSONIO_CLIENT_SECRET ?? "",
@@ -25,6 +24,7 @@ async function start() {
     origin: settings.origin, proxySecret: settings.proxySecret,
   };
   const account = await new Personio(config).verify();
+  if (checkOnly) return true;
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, `personio:${account}`, "personio.sqlite");
   createApp(config, store, transport(settings.apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");

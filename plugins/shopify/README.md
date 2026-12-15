@@ -38,3 +38,7 @@ Linke im Shop auf `/apps/blocksign`. Angemeldete Kunden sehen ihre BlockSign-Bes
 ## Prüfung im Testshop
 
 Prüfe Bestellung, Zahlungsstatus und Rückerstattung sowie den Zugriff aus dem Käuferkonto. Kontrolliere beim Bestellentwurfsablauf, dass der Link erst nach der letzten Bestätigung entsteht und dass die Variante außerhalb dieses Ablaufs nicht kaufbar ist. Shopify-App-Proxy und Webhooks sind zusätzlich mit lokalen HTTP-Tests und simulierten Diensten geprüft. Die Abnahme mit einem echten Shopify-Testshop, BlockSign und einem Zahlungsanbieter steht aus.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. Keep Shopify authorization and the shop configuration. No external checkout link is provided. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

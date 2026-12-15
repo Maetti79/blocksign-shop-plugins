@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, mkdtempSync, rmSync, chmodSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { connect, credentialFor, fileStore, issuer } from "../packages/typescript/dist/connect.js";
+const plugins = readdirSync("plugins", {withFileTypes:true}).filter(p => p.isDirectory()).map(p => p.name);
+const config = JSON.parse(readFileSync(new URL("./connect-v1.json",import.meta.url)));
+function mock(t, id = "lexware-office") {
+  const dir = mkdtempSync(join(tmpdir(),"connect-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,"auth.json");
+  const f = structuredClone(config);
+  f.status.integration_id = id;
+  f.manifest.integrations = {[id]:f.client};
+  const store = fileStore(file);
+  let ms = 100000;
+  const calls = [], waits = [], errors = [];
+  const deps = {now:()=>ms, wait:async n=>{ms+=n; waits.push(n);}, fetch:async (url, init)=>{
+    assert.equal(init.redirect,"error");
+    assert.equal(new URL(url).origin,issuer);
+    const path = new URL(url).pathname;
+    calls.push(path);
+    if (path === "/api/v1/connect/manifest") return Response.json(f.manifest);
+    if (path === "/api/v1/connect/status") {
+      assert.ok(init.headers.Authorization.startsWith("Bearer "));
+      return Response.json(f.status);
+    }
+    assert.equal(init.body.get("client_id"),f.client.client_id);
+    if (path === "/oauth/device/code") return Response.json(f.challenge);
+    if (path === "/oauth/revoke") return new Response("");
+    assert.equal(path,"/oauth/token");
+    if (errors.length) {
+      const error = errors.shift();
+      if (error === "lost") throw Error();
+      return Response.json({error},{status:400});
+    }
+    return Response.json(f.tokens);
+  }};
+  const client = connect(id,store,deps);
+  return {client,file,f,calls,waits,store,errors,deps,advance:()=>{ms+=150000;}};
+}
+test("every plugin has one row in the Connect matrix",()=>{
+  const matrix = readFileSync("docs/connect-matrix.md","utf8");
+  const ids = [...matrix.matchAll(/^\| \[([a-z0-9-]+)\]\(\.\.\/plugins\//gm)].map(m=>m[1]);
+  assert.deepEqual(ids.sort(),plugins.sort());
+});
+for (const id of plugins.filter(id=>!["openai-mcp","prestashop-checkout"].includes(id))) {
+  test(id+" · simulated device approval, status, repeat setup and logout",async t=>{
+    const {client,file,errors,waits,store} = mock(t,id);
+    errors.push("authorization_pending","slow_down","authorization_pending");
+    await client.login(data=>assert.deepEqual(data,{uri:issuer+"/connect",code:"ABCD-EFGH",seconds:120}));
+    assert.deepEqual(waits,[2000,2000,7000,7000]);
+    assert.equal(statSync(file).mode & 0o777,0o600);
+    assert.equal((await client.status()).organization.id,7);
+    await assert.rejects(client.login(()=>{}),/already_configured/);
+    await client.logout();
+    assert.equal(store.read(),undefined);
+  });
+}
+for (const reason of ["access_denied","expired_token","connection_mismatch","invalid_challenge","connect_unavailable","unsupported_client"]) {
+  test("fail closed · "+reason,async t=>{
+    const {client,f,errors,store} = mock(t);
+    if (reason === "invalid_challenge") f.challenge.verification_uri = "https://example.net";
+    else if (reason === "connection_mismatch") f.status.integration_id = "other";
+    else if (reason === "connect_unavailable") f.manifest.endpoints.token = "/wrong";
+    else if (reason === "unsupported_client") f.client.enabled = false;
+    else if (reason === "expired_token") f.challenge.expires_in=1;
+    else errors.push(reason);
+    await assert.rejects(client.login(()=>{}), new RegExp(reason));
+    assert.equal(store.read(),undefined);
+  });
+}
+test("rights, blocked billing and wrong tenant prevent writes",async t=>{
+  const {client,f,file} = mock(t);
+  await client.login(()=>{});
+  f.status.scopes = f.status.scopes.filter(s=>s!=="signatures:write");
+  await assert.rejects(client.credential("POST","/api/prepare"),/missing_scope/);
+  assert.equal(await client.credential("POST","/api/invite-for-sign"),f.tokens.access_token);
+  f.status.billing_state="past_due";
+  await assert.rejects(client.credential("POST","/api/invite-for-sign"),/billing_or_rights/);
+  f.status.organization.id++;
+  await assert.rejects(client.status(),/connection_mismatch/);
+  chmodSync(file,0o644);
+  await assert.rejects(client.status(),/private_file_required/);
+  assert.equal(credentialFor("ignored",{BLOCKSIGN_CONNECT_FILE:file,BLOCKSIGN_ESIGN_API_KEY:"legacy"}),"legacy");
+});
+test("two workers rotate once and never replay a lost response",async t=>{
+  const {client,f,file,calls,advance,deps,errors} = mock(t);
+  const worker = connect("lexware-office",fileStore(file),deps);
+  await client.login(()=>{});
+  advance();
+  f.tokens.refresh_token="changed";
+  await Promise.all([client.status(),worker.status()]);
+  assert.equal(calls.filter(s=>s==="/oauth/token").length,2);
+  advance();
+  errors.push("lost");
+  await assert.rejects(client.status(),/connection_failed/);
+  await assert.rejects(worker.status(),/reauthorize/);
+  assert.equal(calls.filter(s=>s==="/oauth/token").length,3);
+});

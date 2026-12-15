@@ -1,14 +1,19 @@
 {
   "name": "@blocksign/esign-core",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "BlockSign eSign client for Node.js, signature and delivery workflows, evidence downloads and order gates",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Maetti79/blocksign-shop-plugins.git",
     "directory": "packages/typescript"
   },
-  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"},
-  "engines": {"node": ">=22"},
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {
@@ -19,14 +24,29 @@
     "./blocksign": {
       "types": "./dist/blocksign.d.ts",
       "default": "./dist/blocksign.js"
+    },
+    "./connect": {
+      "types": "./dist/connect.d.ts",
+      "default": "./dist/connect.js"
+    },
+    "./connect-cli": {
+      "types": "./dist/connect-cli.d.ts",
+      "default": "./dist/connect-cli.js"
     }
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist/index.js", "dist/index.d.ts",
-    "dist/gate.js", "dist/gate.d.ts",
-    "dist/blocksign.js", "dist/blocksign.d.ts",
-    "dist/LICENSE"
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/gate.js",
+    "dist/gate.d.ts",
+    "dist/blocksign.js",
+    "dist/blocksign.d.ts",
+    "dist/LICENSE",
+    "dist/connect.js",
+    "dist/connect.d.ts",
+    "dist/connect-cli.js",
+    "dist/connect-cli.d.ts"
   ],
   "scripts": {
     "build": "tsc",

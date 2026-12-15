@@ -1,3 +1,4 @@
+import { credentialFor } from "../../../packages/typescript/src/connect.ts";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
@@ -229,8 +230,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, pr
   });
 }
 
-function start(): void {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   function invalid(name: string): never {
     throw new Error(`Fehlender oder ungültiger Wert für ${name}. Siehe plugins/propstack/README.md.`);
   }
@@ -242,7 +242,7 @@ function start(): void {
   const apiKey = required("PROPSTACK_API_KEY");
   const proxySecret = required("PROPSTACK_PROXY_SECRET");
   if (!/^[0-9a-f]{64}$/i.test(proxySecret)) invalid("PROPSTACK_PROXY_SECRET");
-  const blocksign = required("BLOCKSIGN_ESIGN_API_KEY");
+  const blocksign = credentialFor("propstack", env);
   const directory = required("PROPSTACK_STORAGE_DIR");
   const key = Buffer.from(required("PROPSTACK_STORAGE_KEY"), "base64");
   if (key.length !== 32) invalid("PROPSTACK_STORAGE_KEY");
@@ -252,10 +252,11 @@ function start(): void {
   }
   const port = positiveId(env.PORT ?? "3000");
   if (!port || port > 65535) invalid("PORT");
+  if (checkOnly) return false;
   process.umask(0o077);
   const store = new Store(resolve(directory), key, "propstack:" + url.origin, "propstack.sqlite");
   createApp({ origin: url.origin, apiKey, proxySecret, downloadHosts }, store, transport(blocksign))
     .listen(port, env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();

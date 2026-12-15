@@ -50,3 +50,7 @@ node --test build/casavi-package/blocksign-casavi/tests/casavi.mjs
 ```
 
 Der Test deckt Token-Erneuerung, Objekt-/Kontakt-/Dateizuordnung, Vorschauänderungen, sichere Storage-Weiterleitungen ohne Token, EES/FES/QES/Zustellnachweis, Status und Nachweise, parallele Aktionen, verlorene API-Antworten, idempotente kontaktbeschränkte Rückablage und Schutz vor doppelter Einladung ab.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

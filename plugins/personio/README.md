@@ -35,3 +35,7 @@ Die App verändert oder löscht keine Quelldokumente. API-Schlüssel, Dokumentin
 - `npm --prefix plugins/personio test` prüft OAuth, Rechte und Zuordnung, PDF-Auswahl und Vorschau, EES/FES/QES, Zustellnachweis, Status, Nachweise, Doppelversandschutz sowie sichere Rückablage mit simulierten Diensten.
 - `scripts/build-record-app.sh personio` baut `build/blocksign-esign-personio.zip`.
 - Die Abnahme mit einer freigeschalteten Personio Custom Integration und einem BlockSign-Testkonto ist offen. Dabei sind insbesondere die tatsächlich vergebenen Dokumentrechte, Kategorien und das zeitverzögerte Ergebnis des Personio-Virenscans zu prüfen.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

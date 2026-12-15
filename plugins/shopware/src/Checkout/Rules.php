@@ -34,9 +34,12 @@ final class Rules
         return (string) ($this->config->get(self::PREFIX . $key, $channel) ?? '');
     }
 
-    public function apiKey(string $channel): string
+    public function apiKey(string $channel): string|\BlockSign\ESign\Connect
     {
         $key = trim(getenv('BLOCKSIGN_ESIGN_API_KEY') ?: $this->get('apiKey', $channel));
+        if ($key === '' && ($connect = \BlockSign\ESign\Connect::configured('shopware'))) {
+            return $connect;
+        }
         if (!preg_match('/\A[!-~]{1,512}\z/', $key)) {
             throw new \RuntimeException('The BlockSign API key is missing or invalid.');
         }

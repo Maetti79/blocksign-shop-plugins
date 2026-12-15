@@ -54,3 +54,7 @@ scripts/build-record-app.sh openproject
 Die automatisierten Tests verwenden ausschließlich synthetische Daten und simulierte OpenProject-, Objektspeicher- und BlockSign-Dienste. Sie prüfen Token-Weitergabe, Projekt-/Containerzuordnung, Rechtefehler, geänderte Anlagen, externe Downloads ohne Token-Leak, EES/FES/QES, Zustellnachweis, Status, bestätigtes PDF, Audit-Trail, Doppelversandschutz sowie hash-geprüfte Rückablage nach verlorener Antwort.
 
 Offen bleibt die Live-Abnahme mit einem projektbeschränkten OpenProject-17.9-Testkonto und einem BlockSign-Testkonto. Dabei sind insbesondere kundenspezifische Rollen, maximale Dateigröße, eventueller externer Objektspeicher, Virenscanstatus und die Rückablage zu bestätigen. Es werden keine produktiven Arbeitspakete, E-Mails oder Unterschriften erzeugt.
+
+## BlockSign Connect
+
+Use Node.js 24 and run `npm run setup` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

@@ -2,7 +2,7 @@
 
 Node.js 22+ ESM client and TypeScript declarations for BlockSign eSign. Supports EES (`aes`), FES, QES, delivery proof (`pod`), PDF and signature audit downloads. GPL-3.0-or-later.
 
-Install the downloaded package with `npm install ./blocksign-esign-core-0.2.2.tgz`. After npm publication use `npm install @blocksign/esign-core`. TypeScript users need TypeScript 5.7+ and matching `@types/node`.
+Install the downloaded package with `npm install ./blocksign-esign-core-0.3.0.tgz`. After npm publication use `npm install @blocksign/esign-core`. TypeScript users need TypeScript 5.7+ and matching `@types/node`.
 
 ```js
 import { allows, placement, transport } from "@blocksign/esign-core";
@@ -29,3 +29,7 @@ if (job.completed) {
 ```
 
 Supply your own synchronous `saveSync` that throws on failure. Reload the persisted job on retry. Check `job.completed` before releasing anything. A false return can also mean manual review or cancellation. Never restart an ambiguous write with a fresh job. Check payment separately. Keep keys server-side. [API](https://blocksign.io/api/docs)
+
+## BlockSign Connect
+
+Use `transport(credentialFor(integration, process.env))` to prefer an existing key and otherwise load the configured Connect profile. [Setup and local CLI packages](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md)

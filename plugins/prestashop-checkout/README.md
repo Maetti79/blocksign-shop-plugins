@@ -23,3 +23,7 @@ Beim Storno einer unbezahlten Bestellung beendet das Modul zuerst eine noch offe
 ## Status der Abnahme
 
 Getestet mit simulierten Stripe-Antworten und PrestaShop-Bestelldaten. Die Abnahme mit einem echten PrestaShop-Testshop, einem BlockSign-Testkonto und den freigeschalteten Zahlungsarten steht aus. Prüfe dabei auch die Bestellrückkehr im Browser, eine verzögerte SEPA-Bestätigung, die Stornierung einer offenen Bestellung und die Bestellansicht nach Erstattung.
+
+## BlockSign Connect
+
+Set up Connect once in the main PrestaShop eSign module. The checkout add-on shares this connection. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

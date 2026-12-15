@@ -1,3 +1,4 @@
+import { credentialFor } from "../../../packages/typescript/src/connect.ts";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
@@ -229,15 +230,14 @@ export function createApp(config: Config, store: Store, blocksign: Transport, re
   });
 }
 
-function start(): void {
-  const env = process.env;
+export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = false) {
   const url = new URL(env.ASSFINET_PUBLIC_URL ?? "");
   const clientId = env.ASSFINET_CLIENT_ID;
   const clientSecret = env.ASSFINET_CLIENT_SECRET;
   const environment = env.ASSFINET_ENV ?? "production";
   const license = env.ASSFINET_LICENSE;
   const storageHosts = (env.ASSFINET_DOWNLOAD_HOSTS ?? "").toLowerCase().split(",").map((host) => host.trim()).filter(Boolean);
-  const apiKey = env.BLOCKSIGN_ESIGN_API_KEY;
+  const apiKey = credentialFor("assfinet", env);
   const directory = env.ASSFINET_STORAGE_DIR;
   const key = Buffer.from(env.ASSFINET_STORAGE_KEY ?? "", "base64");
   if (url.protocol !== "https:" || url.pathname !== "/" || url.search || url.hash || url.username || url.password
@@ -246,6 +246,7 @@ function start(): void {
       || storageHosts.some((host) => !/^(?:[a-z0-9][a-z0-9-]*\.)+blob\.core\.windows\.net$/.test(host))) {
     throw new Error("Invalid assfinet configuration. See plugins/assfinet/README.md.");
   }
+  if (checkOnly) return false;
   process.umask(0o077);
   const store = new Store(resolve(directory), key, environment + ":" + license, "assfinet.sqlite");
   createApp({
@@ -254,4 +255,4 @@ function start(): void {
   }, store, transport(apiKey)).listen(Number(env.PORT ?? "3000"), env.HOST ?? "127.0.0.1");
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) start();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await start();
