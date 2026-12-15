@@ -185,6 +185,13 @@ jobs:
         with:
           name: blocksign-esign-openproject
           path: build/blocksign-esign-openproject.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/casavi/tsconfig.json
+      - run: scripts/build-record-app.sh casavi
+      - run: unzip -q build/blocksign-esign-casavi.zip -d build && node --test build/blocksign-casavi/tests/casavi.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-casavi
+          path: build/blocksign-esign-casavi.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
