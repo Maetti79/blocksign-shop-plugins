@@ -9,6 +9,7 @@ Detailed feature matrices, platform limitations, installation guides and develop
 | Shops | [Shop integrations](en/shops.md) | [Shop-Integrationen](de/shops.md) |
 | CRM | [CRM integrations](en/crm.md) | [CRM-Integrationen](de/crm.md) |
 | ERP | [ERP integrations](en/erp.md) | [ERP-Integrationen](de/erp.md) |
+| Professional services | [Professional-services integrations](en/others.md#professional-services-integrations) | [Dienstleistungs-Integrationen](de/others.md#dienstleistungs-integrationen) |
 | HR | [HR integrations](en/others.md#hr-integrations) | [HR-Integrationen](de/others.md#hr-integrationen) |
 | Recruitment | [Recruitment integrations](en/others.md#recruitment-integrations) | [Personalvermittlungs-Integrationen](de/others.md#personalvermittlungs-integrationen) |
 | Associations | [Association integrations](en/others.md#association-integrations) | [Vereins-Integrationen](de/others.md#vereins-integrationen) |

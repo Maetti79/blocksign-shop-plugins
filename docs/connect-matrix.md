@@ -18,6 +18,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [erpnext](../plugins/erpnext/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-erpnext.zip |
 | [dolibarr](../plugins/dolibarr/README.md) | 0.1.0 | ZIP · npm run setup | Deployment / private Node file | M | Node + provider | blocksign-esign-dolibarr.zip |
 | [hubspot](../plugins/hubspot/README.md) | 0.1.0 | ZIP · npm run setup | Deployment / private Node file | M | Node + provider | blocksign-esign-hubspot.zip |
+| [moco](../plugins/moco/README.md) | 0.1.0 | ZIP · npm run setup | Deployment / private Node file | M | Node + provider | blocksign-esign-moco.zip |
 | [jtl-shop](../plugins/jtl-shop/README.md) | 0.2.0 | PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-jtl-shop.zip |
 | [jtl-wawi](../plugins/jtl-wawi/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + optional record | blocksign-esign-jtl-wawi.zip |
 | [lexware-office](../plugins/lexware-office/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-lexware-office.zip |
