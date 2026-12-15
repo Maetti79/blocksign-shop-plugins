@@ -1,4 +1,4 @@
-# BlockSign eSign für JTL-Wawi · 0.1.1
+# BlockSign eSign für JTL-Wawi · 0.1.2
 
 [Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP im jeweiligen Prüflauf unter blocksign-esign-jtl-wawi](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
@@ -47,7 +47,7 @@ Starte die JTL-Wawi-API und aktiviere die App-Registrierung in der Wawi. Sende d
 | Variable | Wert |
 | --- | --- |
 | `JTL_WAWI_API_BASE` | Standard `http://127.0.0.1:64110/api/eazybusiness/`. Für Zugriff über das Netzwerk verwende HTTPS. |
-| `JTL_WAWI_ORDER_RESOURCE` | Standard `sales-orders`. Setze `salesOrders`, wenn das lokale v2-Swagger diesen Ressourcenpfad ausweist. |
+| `JTL_WAWI_ORDER_RESOURCE` | Standard `salesOrders` gemäß ERP REST v2. Nur für eine ältere lokale API mit abweichendem Swagger auf `sales-orders` setzen. |
 | `JTL_WAWI_API_KEY` | Permanenter API-Key aus der Registrierung |
 | `JTL_WAWI_APP_ID` | App-Kennung aus der Registrierung für `x-appid` |
 | `JTL_WAWI_APP_VERSION` | Registrierte App-Version |
@@ -55,13 +55,15 @@ Starte die JTL-Wawi-API und aktiviere die App-Registrierung in der Wawi. Sende d
 
 ### JTL Cloud
 
-Registriere die App im JTL Partner Portal und stelle sicher, dass der Zielmandant verbunden und die App installiert ist. Die REST-Aufrufe benötigen die Berechtigungen für Verkaufsaufträge (`salesorders.read`, für die Ablage `salesorders.write`). Prüfe die für Auftragsanhänge ausgewiesenen Berechtigungen in der API-Referenz. [JTL-ERP-Anbindung](https://developer.jtl-software.com/cloud/guides/erp-integration/integration-overview.md) · [ERP REST v2](https://developer.jtl-software.com/openapi/erp/2.0.json)
+Registriere die App im JTL Partner Portal und stelle sicher, dass der Zielmandant verbunden und die App installiert ist. Gib der Installation nur die in der aktuellen API-Referenz ausgewiesenen Rechte zum Lesen von Verkaufsaufträgen sowie zum Lesen und Erstellen ihrer Dateien. Die Cloud-Aufrufe senden neben OAuth und Mandanten-ID auch die registrierte App-Kennung und Version. [Auftragsdatei lesen](https://developer.jtl-software.com/api-reference/v2.0/salesorder/query-sales-order-file-data) · [Auftragsdatei erstellen](https://developer.jtl-software.com/api-reference/v2.0/salesorder/create-sales-order-file) · [Auftrags-PDF erzeugen](https://developer.jtl-software.com/api-reference/v2.0/salesorder/pdf-sales-order)
 
 | Variable | Wert |
 | --- | --- |
 | `JTL_WAWI_TENANT_ID` | UUID des freigeschalteten Zielmandanten, aktiviert den Cloud-Modus |
 | `JTL_WAWI_CLIENT_ID` | Client-ID aus dem JTL Partner Portal |
 | `JTL_WAWI_CLIENT_SECRET` | Client-Secret aus dem JTL Partner Portal |
+| `JTL_WAWI_APP_ID` | Registrierte App-Kennung für den erforderlichen Header `x-appid` |
+| `JTL_WAWI_APP_VERSION` | Registrierte App-Version für den erforderlichen Header `x-appversion` |
 
 ### Dienst starten
 

@@ -7,7 +7,7 @@ const tokenEndpoint = "https://id.jtl-cloud.com/oauth/v2/token";
 const generated = { id: "generate", name: "Auftrags-PDF aus JTL-Wawi erzeugen" };
 
 type Local = { base: string; apiKey: string; appId: string; appVersion: string; challenge: string; resource?: "salesOrders" | "sales-orders" };
-type Cloud = { tenant: string; clientId: string; clientSecret: string };
+type Cloud = { tenant: string; clientId: string; clientSecret: string; appId: string; appVersion: string };
 export type JtlConfig = (Local | Cloud) & { formId?: string; company?: string };
 
 function uuid(value: unknown): string | undefined {
@@ -58,13 +58,18 @@ export class Jtl implements Records {
     this.send = send;
     if ("tenant" in config) {
       this.base = new URL(cloudBase);
-      this.resource = "sales-orders";
-      if (!config.clientId || !config.clientSecret || !uuid(config.tenant)) throw new Error("Invalid JTL Cloud credentials");
+      this.resource = "salesOrders";
+      if (!config.clientId || !config.clientSecret || !config.appId || !config.appVersion || !uuid(config.tenant)) {
+        throw new Error("Invalid JTL Cloud credentials");
+      }
       const token = credentials(config, send);
-      this.auth = async () => ({ Authorization: "Bearer " + await token(), "X-Tenant-ID": config.tenant });
+      this.auth = async () => ({
+        Authorization: "Bearer " + await token(), "x-appid": config.appId,
+        "x-appversion": config.appVersion, "x-tenant-id": config.tenant,
+      });
     } else {
       this.base = new URL(config.base);
-      this.resource = config.resource ?? "sales-orders";
+      this.resource = config.resource ?? "salesOrders";
       if (this.base.username || this.base.password || this.base.search || this.base.hash || !this.base.pathname.endsWith("/")
           || (this.base.protocol !== "https:" && !(this.base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(this.base.hostname)))
           || !config.apiKey || !config.appId || !config.appVersion || !config.challenge || config.challenge.length > 30) {
