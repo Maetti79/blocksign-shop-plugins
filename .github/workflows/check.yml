@@ -171,6 +171,13 @@ jobs:
         with:
           name: blocksign-esign-smartrecruiters
           path: build/blocksign-esign-smartrecruiters.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/business-central/tsconfig.json
+      - run: scripts/build-record-app.sh business-central
+      - run: unzip -q build/blocksign-esign-business-central.zip -d build && node --test build/blocksign-business-central/tests/business-central.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-business-central
+          path: build/blocksign-esign-business-central.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test
