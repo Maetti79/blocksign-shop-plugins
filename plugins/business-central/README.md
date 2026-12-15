@@ -1,4 +1,4 @@
-# BlockSign eSign für Microsoft Dynamics 365 Business Central · 0.1.0
+# BlockSign eSign für Microsoft Dynamics 365 Business Central · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 

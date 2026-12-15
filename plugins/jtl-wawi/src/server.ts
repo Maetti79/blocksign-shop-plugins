@@ -27,7 +27,12 @@ export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = fa
   };
   const tenant = "tenant" in connection
     ? connection.tenant : new URL(connection.base).href + "/" + connection.appId;
-  if (checkOnly) return false;
+  if (checkOnly) {
+    const api = new Jtl({...connection, formId: env.JTL_WAWI_FORM_ID, company: env.JTL_WAWI_COMPANY_ID});
+    if (!env.JTL_WAWI_TEST_ORDER_ID) return false;
+    await api.title(env.JTL_WAWI_TEST_ORDER_ID);
+    return true;
+  }
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "jtl-wawi:" + tenant + "/" + (env.JTL_WAWI_COMPANY_ID ?? ""), "jtl-wawi.sqlite");
   createApp({

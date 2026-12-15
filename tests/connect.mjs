@@ -99,3 +99,12 @@ test("two workers rotate once and never replay a lost response",async t=>{
   await assert.rejects(worker.status(),/reauthorize/);
   assert.equal(calls.filter(s=>s==="/oauth/token").length,3);
 });
+
+test("logout preserves the tenant boundary for existing queues",async t=>{
+  const {client,f,store} = mock(t);
+  await client.login(()=>{});
+  await client.logout();
+  f.status.organization.id++;
+  await assert.rejects(client.login(()=>{}),/connection_mismatch/);
+  assert.equal(store.read(),undefined);
+});

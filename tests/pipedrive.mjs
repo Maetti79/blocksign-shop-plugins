@@ -190,3 +190,17 @@ test("Ambiguous deal targets are rejected before contacting the CRM", async (t) 
   }
   assert.equal(calls, 0);
 });
+
+test("provider probe reads only the current Pipedrive user and checks the company",async ()=>{
+  const {Pipedrive} = await import("../plugins/pipedrive/src/pipedrive.ts");
+  let company_domain = "team";
+  const api = new Pipedrive(config,async (url,options)=>{
+    assert.equal(url,"https://team.pipedrive.com/api/v1/users/me");
+    assert.equal(options.method,"GET");
+    assert.equal(options.redirect,"error");
+    return Response.json({success:true,data:{id:5,company_id:123,company_domain}});
+  });
+  await api.verifyAccount();
+  company_domain = "other";
+  await assert.rejects(api.verifyAccount(),/Unexpected Pipedrive account/);
+});

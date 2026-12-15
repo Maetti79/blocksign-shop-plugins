@@ -48,8 +48,19 @@ export function fileStore(file: string): ConnectStore {
   if (!isAbsolute(file) || resolve(file) !== file) throw new ConnectError("absolute_config_path_required");
   privateDirectory(dirname(file));
   return {
-    read: () => existsSync(file) ? JSON.parse(readPrivate(file)) as Session : undefined,
+    read() {
+      if (!existsSync(file)) return undefined;
+      const data = JSON.parse(readPrivate(file)) as Session;
+      const pin = file + ".organization";
+      if (existsSync(pin)) check(readPrivate(pin) === JSON.stringify([data.integration, data.organization]), "connection_mismatch");
+      return data;
+    },
     save(data) {
+      // Retain a non-secret tenant binding across logout. Existing queues must not change owner.
+      const pin = file + ".organization";
+      const identity = JSON.stringify([data.integration, data.organization]);
+      if (existsSync(pin)) check(readPrivate(pin) === identity, "connection_mismatch");
+      else writeFileSync(pin, identity, {flag:"wx",mode:0o600,flush:true});
       const temp = file + "." + randomUUID();
       writeFileSync(temp, JSON.stringify(data), {flag: "wx", mode: 0o600, flush: true});
       renameSync(temp, file);

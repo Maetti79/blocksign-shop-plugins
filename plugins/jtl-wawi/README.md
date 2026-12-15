@@ -1,4 +1,4 @@
-# BlockSign eSign für JTL-Wawi · 0.1.2
+# BlockSign eSign für JTL-Wawi · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP im jeweiligen Prüflauf unter blocksign-esign-jtl-wawi](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 

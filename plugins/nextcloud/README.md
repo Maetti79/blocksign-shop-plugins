@@ -1,4 +1,4 @@
-# BlockSign eSign für Nextcloud WebDAV · 0.1.0
+# BlockSign eSign für Nextcloud WebDAV · 0.2.0
 
 [Deutsche Projektübersicht](../../liesmich.md#dokumentablage) · [English project overview](../../README.md#document-storage)
 

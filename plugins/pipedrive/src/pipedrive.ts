@@ -64,6 +64,14 @@ export class Pipedrive implements Records {
     });
   }
 
+  async verifyAccount() {
+    const user = object((await payload(await this.request("/api/v1/users/me"))).data);
+    if (!positiveId(user.id) || !positiveId(user.company_id) ||
+        (user.company_domain && String(user.company_domain) + ".pipedrive.com" !== this.config.company)) {
+      throw new Error("Unexpected Pipedrive account");
+    }
+  }
+
   async title(id: number | string): Promise<string> {
     const deal = object((await payload(await this.request("/api/v2/deals/" + readId(id)))).data);
     if (readId(deal.id) !== id) throw new Error("Unexpected Pipedrive deal");

@@ -12,7 +12,7 @@ export interface Shopify {
   tagOrder(id: string, add: boolean): Promise<void>;
 }
 
-export function shopify(config: Config): Shopify {
+export function shopify(config: Config): Shopify & { verifyShop(): Promise<void> } {
   let offlineToken: { value: string; expires: number } | undefined;
   const origin = "https://" + config.shop;
 
@@ -48,6 +48,11 @@ export function shopify(config: Config): Shopify {
   }
 
   return {
+    async verifyShop() {
+      const result = await query<{ shop: { myshopifyDomain: string } }>(
+        "query BlockSignShop { shop { myshopifyDomain } }", {});
+      if (result.shop.myshopifyDomain !== config.shop) throw new Error("Unexpected Shopify store.");
+    },
     async order(id) {
       const result = await query<{ order: Order | null }>(`query BlockSignOrder($id: ID!) {
         order(id: $id) {

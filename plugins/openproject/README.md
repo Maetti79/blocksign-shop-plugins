@@ -1,4 +1,4 @@
-# BlockSign eSign für OpenProject · 0.1.0
+# BlockSign eSign für OpenProject · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#bau--und-projektmanagement-integrationen) · [English overview](../../README.md#construction-and-project-management-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 

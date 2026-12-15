@@ -80,6 +80,9 @@ final class Connect
         if (($data['format'] ?? '') !== 'php-1' || ($data['integration'] ?? null) !== $this->integration) {
             throw new RuntimeException('connection_mismatch');
         }
+        if ($path === $this->file && $data['organization'] !== ($this->read($path . '.organization')['organization'] ?? null)) {
+            throw new RuntimeException('connection_mismatch');
+        }
         return $data;
     }
 
@@ -254,6 +257,13 @@ final class Connect
             throw new RuntimeException('reauthorize');
         }
         $info = $this->inspect($access, $old);
+        $binding = $this->file . '.organization';
+        $pinned = $this->read($binding);
+        if (!$pinned) {
+            $this->save($binding, ['organization' => $info['organization']['id']]);
+        } elseif ($pinned['organization'] !== $info['organization']['id']) {
+            throw new RuntimeException('connection_mismatch');
+        }
         $this->save($this->file, [
             'organization' => $info['organization']['id'], 'installation' => $info['installation_id'],
             'access' => $access, 'refresh' => $refresh, 'client' => $client, 'expires' => $this->now() + $token['expires_in'],

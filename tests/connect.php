@@ -99,6 +99,11 @@ try {
         $errors = ['access_denied'];
         $now += 2;
         failsWith(fn() => $client->poll('a'), 'access_denied');
+        $client->begin('a');
+        $now += 2;
+        ++$f['status']['organization']['id'];
+        failsWith(fn() => $client->poll('a'), 'connection_mismatch');
+        checkConnect(!$client->linked());
         $f['manifest']['issuer'] = 'https://example.net';
         failsWith(fn() => $client->begin('a'), 'connect_unavailable');
         echo "PASS $id device flow, scopes, billing, rotation, logout and failed authorization\n";

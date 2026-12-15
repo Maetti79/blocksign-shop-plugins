@@ -8,3 +8,4 @@ connection.json
 *.app.json
 *.pending-*
 connection.json.lock
+*.json.organization

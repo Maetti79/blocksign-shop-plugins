@@ -276,3 +276,19 @@ test("TypeScript workflow supports electronic proof of delivery", async () => {
   assert.equal(await advance(uncertain, email, () => {}, async () => file, async () => assert.fail("No retry expected")), false);
   assert.equal(invitations, 1);
 });
+
+test("server-side setup checks the Shopify store without a mutation",async t=>{
+  const {shopify} = await import("../plugins/shopify/src/shopify.ts");
+  let myshopifyDomain = shop;
+  t.mock.method(globalThis,"fetch",async (url,init)=>{
+    assert.equal(init.redirect,"error");
+    assert.equal(new URL(url).hostname,shop);
+    if (url.endsWith("/access_token")) return Response.json({access_token:"test-only",expires_in:3600});
+    assert.match(JSON.parse(init.body).query,/^query BlockSignShop/);
+    return Response.json({data:{shop:{myshopifyDomain}}});
+  });
+  const api = shopify({shop,appId:"app",appSecret:secret});
+  await api.verifyShop();
+  myshopifyDomain = "other.myshopify.com";
+  await assert.rejects(api.verifyShop(),/Unexpected Shopify store/);
+});

@@ -15,8 +15,9 @@ const entry = new URL("./plugins/" + integration + "/src/server.ts", import.meta
 async function checkProvider(env) {
   if (integration === "shopify") {
     const {loadConfig} = await import("./plugins/shopify/src/config.ts");
-    loadConfig(env);
-    return false;
+    const {shopify} = await import("./plugins/shopify/src/shopify.ts");
+    await shopify(loadConfig(env)).verifyShop();
+    return true;
   }
   return (await import(entry)).start(env, true);
 }

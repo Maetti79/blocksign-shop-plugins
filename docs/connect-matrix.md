@@ -17,7 +17,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [epilot](../plugins/epilot/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-epilot.zip |
 | [erpnext](../plugins/erpnext/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-erpnext.zip |
 | [jtl-shop](../plugins/jtl-shop/README.md) | 0.2.0 | PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-jtl-shop.zip |
-| [jtl-wawi](../plugins/jtl-wawi/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + settings | blocksign-esign-jtl-wawi.zip |
+| [jtl-wawi](../plugins/jtl-wawi/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + optional record | blocksign-esign-jtl-wawi.zip |
 | [lexware-office](../plugins/lexware-office/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-lexware-office.zip |
 | [n8n](../plugins/n8n/README.md) | main | ZIP · node blocksign.mjs setup | Dedicated instance / private Node file | S | Adapter + classic flows | blocksign-esign-n8n.zip |
 | [nextcloud](../plugins/nextcloud/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-nextcloud.zip |
@@ -27,13 +27,13 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [openai-mcp](../plugins/openai-mcp/README.md) | 1.0.1 | OAuth PKCE | MCP client / native OAuth | S | Package + manifest | blocksign-mcp-openai.zip |
 | [openproject](../plugins/openproject/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-openproject.zip |
 | [personio](../plugins/personio/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-personio.zip |
-| [pipedrive](../plugins/pipedrive/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + settings | blocksign-esign-pipedrive.zip |
+| [pipedrive](../plugins/pipedrive/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-pipedrive.zip |
 | [prestashop](../plugins/prestashop/README.md) | 0.16.0 | Admin + PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-prestashop.zip |
 | [prestashop-checkout](../plugins/prestashop-checkout/README.md) | 0.1.0 | Inherited from PrestaShop | Parent shop | P | Parent + add-on | blocksign-checkout-prestashop.zip |
-| [propstack](../plugins/propstack/README.md) | 0.3.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + settings | blocksign-esign-propstack.zip |
+| [propstack](../plugins/propstack/README.md) | 0.3.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + optional record | blocksign-esign-propstack.zip |
 | [qonekto](../plugins/qonekto/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | P | Node + provider | blocksign-esign-qonekto.zip |
 | [rentman](../plugins/rentman/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-rentman.zip |
-| [shopify](../plugins/shopify/README.md) | 0.2.0 | ZIP · npm run setup | One store per process / private Node file | P | Node + settings | blocksign-esign-shopify.zip |
+| [shopify](../plugins/shopify/README.md) | 0.2.0 | ZIP · npm run setup | One store per process / private Node file | P | Node + provider | blocksign-esign-shopify.zip |
 | [shopware](../plugins/shopware/README.md) | main | PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-shopware.zip |
 | [smartrecruiters](../plugins/smartrecruiters/README.md) | 0.2.0 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-smartrecruiters.zip |
 | [woocommerce](../plugins/woocommerce/README.md) | 0.20.0 | Admin + PHP CLI | Shop / private PHP file | P | PHP | blocksign-esign-woocommerce.zip |

@@ -1,4 +1,4 @@
-# BlockSign eSign für Pipedrive · 0.1.1
+# BlockSign eSign für Pipedrive · 0.2.0
 
 [Projektübersicht auf Deutsch](../../liesmich.md#crm-integrationen) · [English overview](../../README.md#crm-integrations) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip)
 

@@ -25,3 +25,7 @@ composer config repositories.packagist.org false
 composer require --no-plugins --no-scripts --no-interaction "blocksign/esign-core:$version" blocksign/cli
 vendor/bin/blocksign setup --help --json | grep -q usage
 php "$repo/tests/sdk.php"
+cp "$repo/build/blocksign-versions.json" "$work/artifacts/"
+node_modules/.bin/blocksign update --from "$repo/build" --json | grep -q '"eligible":false'
+vendor/bin/blocksign update --from "$work/artifacts" --json | grep -q '"eligible":false'
+echo "PASS offline update checks against CLI and SDK checksums"

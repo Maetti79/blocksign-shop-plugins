@@ -18,7 +18,10 @@ export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = fa
   const company = (env.PIPEDRIVE_COMPANY_HOST ?? "").toLowerCase();
   const apiToken = env.PIPEDRIVE_API_TOKEN ?? "";
   const downloadHosts = (env.PIPEDRIVE_DOWNLOAD_HOSTS ?? "").split(",").map((host) => host.trim()).filter(Boolean);
-  if (checkOnly) return false;
+  if (checkOnly) {
+    await new Pipedrive({company, apiToken, downloadHosts}).verifyAccount();
+    return true;
+  }
   process.umask(0o077);
   const store = new Store(resolve(settings.directory), settings.key, "pipedrive:" + company, "pipedrive.sqlite");
   createApp({

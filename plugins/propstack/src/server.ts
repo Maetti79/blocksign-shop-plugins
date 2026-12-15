@@ -252,7 +252,13 @@ export async function start(env: NodeJS.ProcessEnv = process.env, checkOnly = fa
   }
   const port = positiveId(env.PORT ?? "3000");
   if (!port || port > 65535) invalid("PORT");
-  if (checkOnly) return false;
+  if (checkOnly) {
+    if (!env.PROPSTACK_TEST_CONTACT_ID) return false;
+    const recordId = positiveId(env.PROPSTACK_TEST_CONTACT_ID);
+    if (!recordId) invalid("PROPSTACK_TEST_CONTACT_ID");
+    await new Propstack(apiKey, downloadHosts).record({module:"client", recordId});
+    return true;
+  }
   process.umask(0o077);
   const store = new Store(resolve(directory), key, "propstack:" + url.origin, "propstack.sqlite");
   createApp({ origin: url.origin, apiKey, proxySecret, downloadHosts }, store, transport(blocksign))
