@@ -368,6 +368,10 @@ function wp_remote_request(string $url, array $options): array
         check($payload['signature_level'] === 'aes' && $payload['page'] === 1
             && $payload['x'] === 50 && $payload['y'] === 50, 'legacy order must keep the default placement');
     }
+    if (($GLOBALS['lose_send_response'] ?? false) && str_ends_with($call['path'], '/send')) {
+        $GLOBALS['lose_send_response'] = false;
+        throw new RuntimeException('BlockSign accepted the invitation but the response was lost.');
+    }
     return $call;
 }
 
@@ -416,6 +420,33 @@ check(!advance($order, $order->state), 'completed signature should stop polling'
 check(download_allowed($order, $order->state), 'signed download should unlock');
 check($responses === [], 'unused API responses');
 echo "PASS WooCommerce pilot with mocked BlockSign API\n";
+
+$order = new WC_Order([
+    'phase' => 'upload',
+    'completed' => false,
+    'signer_email' => $signer,
+    'agreement_hash' => hash('sha256', '%PDF-mock agreement'),
+]);
+$responses = [
+    ['method' => 'POST', 'path' => $documents, 'code' => 202, 'body' => ['document_id' => $documentId]],
+    ['method' => 'POST', 'path' => $requests, 'code' => 201, 'body' => ['request_id' => $requestId]],
+    ['method' => 'POST', 'path' => "$request/send", 'code' => 200, 'body' => ['sent_at' => '2026-11-26T00:00:00Z']],
+    ['method' => 'GET', 'path' => $request, 'code' => 200, 'body' => $pending + ['sent_at' => '2026-11-26T00:00:00Z']],
+    ['method' => 'GET', 'path' => $request, 'code' => 200, 'body' => $complete],
+];
+$lose_send_response = true;
+try {
+    advance($order, $order->state);
+    check(false, 'lost invitation response did not interrupt the worker');
+} catch (RuntimeException $error) {
+    check($order->state['phase'] === 'verify_send' && count($responses) === 2,
+        'uncertain invitation was not persisted for status reconciliation');
+}
+check(advance($order, $order->state) && $order->state['phase'] === 'status' && count($responses) === 1,
+    'uncertain invitation was not reconciled by request status');
+check(!advance($order, $order->state) && $order->state['completed'] && $responses === [],
+    'reconciled invitation did not complete without another send');
+echo "PASS WooCommerce lost invitation response cannot cause a repeated send\n";
 
 $order->state = [
     'timing' => 'after_payment',

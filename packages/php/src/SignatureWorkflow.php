@@ -60,6 +60,11 @@ final class SignatureWorkflow
         }
 
         if ($state['phase'] === 'send') {
+            // Persist before the POST. If the response is lost after BlockSign accepted
+            // the invitation, the next worker reconciles the known request by GET and
+            // never repeats the email-producing operation.
+            $state['phase'] = 'verify_send';
+            $persist($state);
             $status = $client->send($state['request_id']);
             if (empty($status['sent_at']) && ($status['completed'] ?? false) !== true) {
                 return true;
@@ -68,7 +73,7 @@ final class SignatureWorkflow
             $persist($state);
         }
 
-        if ($state['phase'] === 'status') {
+        if ($state['phase'] === 'status' || $state['phase'] === 'verify_send') {
             $status = $client->status($state['request_id']);
             if (($status['request_id'] ?? null) !== $state['request_id']
                 || ($status['document_id'] ?? null) !== $state['document_id']) {
@@ -77,12 +82,17 @@ final class SignatureWorkflow
             if (($status['completed'] ?? false) === true) {
                 foreach ($status['signers'] ?? [] as $signer) {
                     if (!empty($signer['signed_at']) && strcasecmp($signer['email'] ?? '', $state['signer_email']) === 0) {
+                        $state['phase'] = 'status';
                         $state['completed'] = true;
                         $persist($state);
                         return false;
                     }
                 }
                 throw new RuntimeException('BlockSign has not confirmed the expected signer.');
+            }
+            if ($state['phase'] === 'verify_send' && !empty($status['sent_at'])) {
+                $state['phase'] = 'status';
+                $persist($state);
             }
             return !in_array($status['status'] ?? '', ['canceled', 'cancelled', 'declined', 'expired'], true);
         }
