@@ -242,6 +242,13 @@ jobs:
         with:
           name: blocksign-esign-rentman
           path: build/blocksign-esign-rentman.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/sharepoint/tsconfig.json
+      - run: scripts/build-record-app.sh sharepoint
+      - run: unzip -q build/blocksign-esign-sharepoint.zip -d build && node --test build/blocksign-sharepoint/tests/sharepoint.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-sharepoint
+          path: build/blocksign-esign-sharepoint.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test

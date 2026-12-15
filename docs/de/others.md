@@ -148,20 +148,24 @@ Das Vermietungsteam prüft einen Mietvertrag oder ein Übergabe-PDF am Rentman-P
 
 ## Dokumentablage
 
-| Funktion | Nextcloud WebDAV |
-| --- | --- |
-| Paket | [Artefakt des jeweiligen Prüflaufs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Quelldokumente | PDFs in einem fest konfigurierten persönlichen Nextcloud-Ordner |
-| Anmeldung | Eigener Benutzername und widerrufbares App-Passwort |
-| EES, FES und QES | Ja |
-| Elektronischer Zustellnachweis | Ja |
-| Status und Nachweise herunterladen | Ja |
-| Bestätigtes PDF und Signatur-Audit-Trail ablegen | Ja · ausdrückliche Rückablage in einen konfigurierten Unterordner |
-| Änderungen an Quelldateien | Keine |
-| Automatisierte Funktionstests | Bestanden · simuliertes WebDAV und BlockSign |
-| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+| Funktion | Nextcloud WebDAV | Microsoft SharePoint |
+| --- | --- | --- |
+| Paket | [Artefakt des jeweiligen Prüflaufs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [Artefakt des jeweiligen Prüflaufs](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDFs in einem fest konfigurierten persönlichen Nextcloud-Ordner | PDFs in einem fest konfigurierten Ordner einer SharePoint-Dokumentbibliothek |
+| Anmeldung | Eigener Benutzername und widerrufbares App-Passwort | Microsoft-Entra-App mit Client Credentials; bevorzugt `Sites.Selected` und Freigabe nur der benötigten Site |
+| EES, FES und QES | Ja | Ja |
+| Elektronischer Zustellnachweis | Ja | Ja |
+| Status und Nachweise herunterladen | Ja | Ja |
+| Bestätigtes PDF und Signatur-Audit-Trail ablegen | Ja · ausdrückliche Rückablage in einen konfigurierten Unterordner | Bestätigtes PDF ja · kollisionssichere Rückablage in einen getrennten Ordner; Audit-Trail bleibt über BlockSign abrufbar |
+| Änderungen an Quelldateien | Keine | Keine |
+| Rechte- und Zuordnungsprüfung | Ordner, Pfad und ETag | Site, Drive, Quell-/Nachweisordner, Parent-Referenz und ETag |
+| Doppelversandschutz | Ja · stabiler inhaltsgebundener Vorgangsschlüssel | Ja · stabiler inhaltsgebundener Vorgangsschlüssel |
+| Automatisierte Funktionstests | Bestanden · simuliertes WebDAV und BlockSign | Bestanden · simuliertes Microsoft Graph, Dateispeicher und BlockSign |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen | Offen |
 
 Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei. Ein stabiler Schlüssel aus Bediener, Ordner, Datei, ETag, Empfänger und Verfahren verhindert identische Einladungen auch aus parallel geöffneten Seiten. Nachweise werden ausschließlich neu angelegt und anschließend per SHA-256 geprüft. Vorhandene Inhalte werden nicht überschrieben. [Nextcloud WebDAV einrichten](../../plugins/nextcloud/README.md)
+
+Die SharePoint-App prüft Site, Dokumentbibliothek, Parent-Ordner, ETag und Größe vor sowie nach dem Download. Der Graph-Bearer-Token wird nicht an vorausautorisierte Speicher-URLs gesendet. Bestätigte PDFs werden mit `conflictBehavior=fail` ausschließlich neu angelegt, erneut heruntergeladen und per SHA-256 geprüft. [Microsoft SharePoint einrichten](../../plugins/sharepoint/README.md)
 
 ## Automatisierung und MCP
 
