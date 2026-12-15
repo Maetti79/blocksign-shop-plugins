@@ -71,6 +71,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | Construction | OpenProject | 0.2.2 | [Guide](plugins/openproject/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Rental | Rentman | 0.2.2 | [Guide](plugins/rentman/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Storage | Nextcloud | 0.2.3 | [Guide](plugins/nextcloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Storage | Microsoft SharePoint | 0.1.0 | [Guide](plugins/sharepoint/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automation | n8n | main (unversioned) | [Guide](plugins/n8n/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
 | Automation | Node-RED | 0.2.2 | [Guide](plugins/node-red/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Guide](plugins/openai-mcp/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |

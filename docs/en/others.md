@@ -148,20 +148,24 @@ Rental staff review a contract or handover PDF attached to a Rentman project, re
 
 ## Document storage
 
-| Feature | Nextcloud WebDAV |
-| --- | --- |
-| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Source documents | PDFs in one configured personal Nextcloud folder |
-| Authentication | Dedicated username and revocable app password |
-| Simple, advanced and qualified electronic signatures | Yes |
-| Electronic proof of delivery | Yes |
-| Status and evidence download | Yes |
-| File confirmed PDF and signature audit trail | Yes · explicit write-back to a configured subfolder |
-| Source-file changes | None |
-| Automated functional tests | Passed · simulated WebDAV and BlockSign |
-| End-to-end acceptance with an authorized account | Open |
+| Feature | Nextcloud WebDAV | Microsoft SharePoint |
+| --- | --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDFs in one configured personal Nextcloud folder | PDFs in one configured folder of a SharePoint document library |
+| Authentication | Dedicated username and revocable app password | Microsoft Entra application with client credentials; prefer `Sites.Selected` and a grant for only the required site |
+| Simple, advanced and qualified electronic signatures | Yes | Yes |
+| Electronic proof of delivery | Yes | Yes |
+| Status and evidence download | Yes | Yes |
+| File confirmed PDF and signature audit trail | Yes · explicit write-back to a configured subfolder | Confirmed PDF yes · conflict-safe write-back to a separate folder; the audit trail remains available from BlockSign |
+| Source-file changes | None | None |
+| Rights and assignment checks | Folder, path and ETag | Site, drive, source/evidence folder, parent reference and ETag |
+| Duplicate-send protection | Yes · stable content-bound operation key | Yes · stable content-bound operation key |
+| Automated functional tests | Passed · simulated WebDAV and BlockSign | Passed · simulated Microsoft Graph, file storage and BlockSign |
+| End-to-end acceptance with an authorized account | Open | Open |
 
 The Nextcloud app verifies the selected file's WebDAV ETag before sending it. A stable key derived from the operator, folder, file, ETag, recipient and procedure prevents identical invitations even from parallel pages. Evidence is written with create-only semantics and verified by SHA-256, so existing content is never overwritten. [Set up Nextcloud WebDAV](../../plugins/nextcloud/README.md)
+
+The SharePoint app verifies the site, document library, parent folder, ETag and size before and after download. It never sends the Graph bearer token to pre-authorized storage URLs. Confirmed PDFs are only created with `conflictBehavior=fail`, downloaded again and verified by SHA-256. [Set up Microsoft SharePoint](../../plugins/sharepoint/README.md)
 
 ## Automation and MCP
 
