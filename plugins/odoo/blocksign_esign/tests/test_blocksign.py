@@ -164,6 +164,57 @@ class TestBlockSign(TransactionCase):
         self.assertEqual(request.pdf_attachment_id.raw, RESULT)
         self.assertFalse(request.audit_attachment_id)
 
+    def test_lost_signature_send_is_reconciled_without_a_second_invitation(self):
+        request = self._queue(self._wizard(level="qes"))
+        calls = {"send": 0, "status": 0}
+
+        def upstream(method, url, **options):
+            path = url.removeprefix(client.ORIGIN)
+            signature_url = f"/api/v1/signature-requests/{SIGNATURE}"
+            if path == "/api/v1/documents":
+                return Response({"document_id": DOCUMENT})
+            if path == "/api/v1/signature-requests":
+                return Response({"request_id": SIGNATURE})
+            if path == signature_url + "/send":
+                calls["send"] += 1
+                raise client.requests.ConnectionError("response lost after send")
+            self.assertEqual((method, path), ("GET", signature_url))
+            calls["status"] += 1
+            return Response({
+                "document_id": DOCUMENT, "request_id": SIGNATURE, "completed": False,
+                "sent_at": "2026-12-15T03:00:00Z", "signers": [{"email": EMAIL, "signed_at": None}],
+            })
+
+        with patch.object(client.requests, "request", side_effect=upstream):
+            self._run_cron()
+            self.assertEqual(request.phase, "waiting")
+            request.with_user(self.agent).action_check_now()
+            self._run_cron()
+        self.assertEqual(calls["send"], 1)
+        self.assertGreaterEqual(calls["status"], 2)
+        self.assertEqual(request.signature_id, SIGNATURE)
+        self.assertFalse(request.pdf_attachment_id)
+
+    def test_lost_delivery_invitation_stays_in_review_without_a_second_invitation(self):
+        request = self._queue(self._wizard(level="pod"))
+        calls = {"invite": 0}
+
+        def upstream(method, url, **options):
+            path = url.removeprefix(client.ORIGIN)
+            if path == "/api/upload-document":
+                return Response({"uuid": DOCUMENT})
+            self.assertEqual(path, "/api/invite-for-sign")
+            calls["invite"] += 1
+            raise client.requests.ConnectionError("response lost after invitation")
+
+        with patch.object(client.requests, "request", side_effect=upstream):
+            self._run_cron()
+            self._run_cron()
+        self.assertEqual(calls["invite"], 1)
+        self.assertEqual(request.phase, "review")
+        self.assertFalse(request.next_check)
+        self.assertIn("before sending again", request.last_error)
+
     def test_wrong_order_attachment_and_uncertain_upload(self):
         other_order = self.order.copy()
         attachment = self.source.copy({"res_id": other_order.id})

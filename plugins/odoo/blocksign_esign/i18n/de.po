@@ -82,6 +82,17 @@ msgid "Sending signature invitation"
 msgstr "Signatureinladung wird versendet"
 
 #. module: blocksign_esign
+#: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__verify_send
+msgid "Verifying signature invitation"
+msgstr "Versand der Signatureinladung wird geprüft"
+
+#. module: blocksign_esign
+#: code:addons/blocksign_esign/models/request.py:0
+#, python-format
+msgid "BlockSign status does not confirm that the invitation was sent. Verify the request before sending again."
+msgstr "Der BlockSign-Status bestätigt den Versand der Einladung nicht. Prüfe den Vorgang, bevor du erneut sendest."
+
+#. module: blocksign_esign
 #: model:ir.model.fields.selection,name:blocksign_esign.selection__blocksign_request__phase__invite
 msgid "Sending delivery invitation"
 msgstr "Zustelleinladung wird versendet"

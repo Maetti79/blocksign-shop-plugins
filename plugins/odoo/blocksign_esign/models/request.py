@@ -16,6 +16,7 @@ LEVELS = [
 ]
 PHASES = [
     ("upload", "Queued for upload"), ("prepare", "Preparing signature"), ("send", "Sending signature invitation"),
+    ("verify_send", "Verifying signature invitation"),
     ("invite", "Sending delivery invitation"), ("waiting", "Waiting for confirmation"),
     ("pdf", "Downloading confirmed PDF"), ("audit", "Downloading audit trail"),
     ("done", "Filed on sales order"), ("closed", "Closed without confirmation"),
@@ -118,13 +119,17 @@ class BlockSignRequest(models.Model):
         elif phase == "invite":
             service.invite(self.document_id, self.recipient)
             values["phase"] = "waiting"
-        elif phase == "waiting":
-            result = service.status(self.document_id, self.recipient, signature)
+        elif phase in {"waiting", "verify_send"}:
+            result = service.status(self.document_id, self.recipient, signature, verify_send=phase == "verify_send")
             values["phase"] = result
             if result == "waiting":
                 values["next_check"] += timedelta(minutes=2)
-            elif result == "closed":
+            elif result in {"closed", "review"}:
                 values["next_check"] = False
+                if result == "review":
+                    values["last_error"] = self.env._(
+                        "BlockSign status does not confirm that the invitation was sent. Verify the request before sending again."
+                    )
         elif phase == "pdf":
             data = service.pdf(self.document_id, signature)
             suffix = "delivery" if delivery else "signed"
@@ -192,9 +197,11 @@ class BlockSignRequest(models.Model):
             return
 
         if phase in REMOTE_WRITES:
-            # Commit the review marker before the external write so a crash cannot repeat a billable action.
+            # Commit before the external write so a crash cannot repeat a billable action. A prepared
+            # signature has a stable request ID and can be reconciled with a read-only status request.
             self.write({
-                "phase": "review", "next_check": False,
+                "phase": "verify_send" if phase == "send" else "review",
+                "next_check": fields.Datetime.now() if phase == "send" else False,
                 "last_error": self.env._("BlockSign has not confirmed the action yet."),
             })
             if not cron._commit_progress():
