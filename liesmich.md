@@ -193,6 +193,24 @@ Das Vereinsteam prüft die von easyVerein erzeugte Antrags-PDF, fordert eine Sig
 
 Das Stadtwerke-Team prüft ein privates PDF aus einem epilot-Vertrag, Auftrag oder anderen konfigurierten Vorgang, fordert eine Signatur oder einen Zustellnachweis an und legt die bestätigte Fassung als neue private Datei am selben Vorgang ab. [epilot einrichten](plugins/epilot/README.md)
 
+## Hausverwaltungs-Integrationen
+
+| Funktion | casavi |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDF-Anlagen an Tickets eines fest konfigurierten Objekts |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
+| Bestätigtes PDF sicher ablegen | Ja · deterministische casavi-Dokument-ID, vollständiger SHA-256-Marker und Freigabe nur an den aktuellen Kontakt |
+| Rechte und Datensatzzuordnung prüfen | Ja · API-Zugang zum Konto, festes Objekt, Ticket, aktueller Kontakt und Anlagenrevision |
+| Plattformbeschränkungen | API-Zugang erfordert casavi-Connectivity-Freigabe und gilt für das ganze Konto; die Manager API liefert Metadaten, aber keinen erneuten Download des abgelegten Inhalts |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs und Dateispeicher |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Hausverwaltungen prüfen ein PDF am casavi-Ticket, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte Fassung unter einer stabilen Dokument-ID ausschließlich für den aktuellen Ticketkontakt ab. [casavi einrichten](plugins/casavi/README.md)
+
 ## Bau- und Projektmanagement-Integrationen
 
 | Funktion | OpenProject 17.9+ |
