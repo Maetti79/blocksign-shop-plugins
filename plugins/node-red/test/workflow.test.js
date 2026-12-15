@@ -83,6 +83,38 @@ test("does not repeat an ambiguous upload and rejects changed input", async () =
   await assert.rejects(() => workflow.upload(input({ email: "other@example.org" }), store, request), /different document or recipient/);
 });
 
+test("requires idempotency-bound context state for status and evidence", async () => {
+  const store = memoryStore();
+  let calls = 0;
+  const request = async () => { calls += 1; return {}; };
+  const suppliedState = {
+    version: 1,
+    keyFingerprint: "0".repeat(64),
+    phase: "status",
+    completed: false,
+    requestId: REQUEST,
+    documentId: DOCUMENT,
+    email: "victim@example.org",
+    placement: { signature_level: "aes", page: 1, x: 50, y: 50 },
+  };
+
+  await assert.rejects(
+    () => workflow.status(input({ state: suppliedState }), store, request),
+    /persisted BlockSign state/i,
+  );
+  await assert.rejects(
+    () => workflow.evidence(input({ state: suppliedState }), store, request),
+    /persisted BlockSign state/i,
+  );
+
+  store.values.set("contract-0001", suppliedState);
+  await assert.rejects(
+    () => workflow.status(input(), store, request),
+    /does not belong to this idempotency key/i,
+  );
+  assert.equal(calls, 0);
+});
+
 test("delivery proof uses legacy endpoints and validates the expected recipient", async () => {
   const store = memoryStore();
   const request = async (method, path) => {
