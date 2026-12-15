@@ -23,7 +23,7 @@ Die selbst gehostete Web-App liest das von easyVerein erzeugte PDF eines Mitglie
 1. Den Aufnahmeantrag in easyVerein anlegen. easyVerein erzeugt dabei die Antrags-PDF. [Mitgliedsanträge](https://docs.easyverein.com/api/applications-resignations)
 2. Die easyVerein-Mitglieds-ID öffnen, beispielsweise `/easyverein?record=123`. Die App liest ausschließlich API v3.0 und das Feld `declaration_of_application` dieses Mitglieds.
 3. Das Original-PDF prüfen, Empfänger und EES/FES/QES oder Zustellnachweis wählen und senden. Der Download-Link muss auf `https://easyverein.com/app/file/` zeigen, wird mit demselben Bearer-Token abgerufen und vor dem Versand erneut dem Mitglied zugeordnet. PDFs sind auf 10 MiB begrenzt. [Datei-Abruf und -Upload](https://docs.easyverein.com/api/basics#datei-upload-und-download)
-4. Status aktualisieren und bestätigtes PDF beziehungsweise Signatur-Audit-Trail herunterladen. Verlorene Versandantworten lösen keine zweite Einladung aus.
+4. Status aktualisieren und bestätigtes PDF beziehungsweise Signatur-Audit-Trail herunterladen. Ein stabiler Schlüssel aus Bediener, Mitglied, geprüftem PDF-Inhalt, Empfänger und Verfahren verhindert dieselbe Einladung auch aus parallel geöffneten Seiten. Verlorene Versandantworten lösen ebenfalls keine zweite Einladung aus.
 5. **In easyVerein ablegen** ersetzt die dortige Antrags-PDF erst nach einem abgeschlossenen BlockSign-Vorgang. Die App prüft die Mitglieds-ID, lädt ausschließlich dieses eine Feld per `PATCH multipart/form-data` hoch und liest die Datei anschließend erneut mit Bearer-Token. Erst wenn deren SHA-256 dem BlockSign-PDF entspricht, gilt die Ablage als bestätigt. Bei einer verlorenen Upload-Antwort führt **Ablage prüfen** nur diese Inhaltsprüfung aus und schreibt nicht erneut.
 
 Die Rückablage ersetzt bewusst die ursprüngliche Antrags-PDF durch ihre bestätigte Fassung; andere Mitgliedsfelder werden nicht geändert. Wer das Original zusätzlich außerhalb des BlockSign-Vorgangs aufbewahren muss, sollte es vor der Rückablage nach dem eigenen Aufbewahrungskonzept sichern. API-Schlüssel, Dokumentinhalte und Mitgliedsdaten gehören nicht in Proxy- oder Zugriffslogs. easyVerein begrenzt die API auf 100 Anfragen pro Minute und bietet keine Webhooks; die App verwendet deshalb nur explizite, manuelle Statusabrufe. [Limits](https://docs.easyverein.com/api/errors), [API-Abgrenzung](https://docs.easyverein.com/api/)
@@ -38,7 +38,7 @@ Die Rückablage ersetzt bewusst die ursprüngliche Antrags-PDF durch ihre bestä
 | Bestätigtes PDF und Signatur-Audit-Trail | Implementiert |
 | Rückablage und Inhaltsprüfung | Implementiert · ersetzt `declaration_of_application` desselben Mitglieds |
 | Rechte- und Zuordnungsprüfung | Implementiert · technische Rolle, Mitglieds-ID, Feld und autorisierter Download-Link |
-| Idempotenz und Schutz vor Doppelversand | Implementiert |
+| Idempotenz und Schutz vor Doppelversand | Implementiert · inhaltsgebunden und sitzungsübergreifend |
 | Live-Abnahme | Offen |
 
 - `npm --prefix plugins/easyverein test` führt die Tests mit synthetischen Mitgliedsdaten und simulierten easyVerein- und BlockSign-Diensten aus.

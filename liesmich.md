@@ -65,7 +65,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Dienstleistungen | MOCO | 0.1.2 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.3 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Personalvermittlung | SmartRecruiters | 0.2.2 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| Verein | easyVerein | 0.2.2 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Verein | easyVerein | 0.2.3 | [Anleitung](plugins/easyverein/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Stadtwerke | epilot | 0.2.2 | [Anleitung](plugins/epilot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Hausverwaltung | casavi | 0.2.2 | [Anleitung](plugins/casavi/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Bau | OpenProject | 0.2.2 | [Anleitung](plugins/openproject/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
