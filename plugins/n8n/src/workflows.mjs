@@ -79,6 +79,16 @@ function signatureMatches(state, body, checkRequest = true) {
       && (body.completed !== true || Boolean(signer.signed_at)));
 }
 
+function sendConfirmed(state, body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  if (body.request_id !== undefined && uuid(body.request_id) !== state.requestId) return false;
+  if (body.document_id !== undefined && uuid(body.document_id) !== state.documentId) return false;
+  if (body.signature_level !== undefined && body.signature_level !== state.level) return false;
+  if (body.signers !== undefined && (!Array.isArray(body.signers) || !body.signers.some((signer) =>
+    typeof signer?.email === "string" && signer.email.toLowerCase() === state.email.toLowerCase()))) return false;
+  return (typeof body.sent_at === "string" && body.sent_at.length > 0) || body.completed === true;
+}
+
 function statusPath(state) {
   return state.level === "pod"
     ? "/api/documents/signed_status?uuid=" + state.documentId + "&email=" + encodeURIComponent(state.email)
@@ -160,7 +170,7 @@ async function stepResult() {
     return [{ json: pending({ ...state, phase: "send", requestId }, 0) }];
   }
   if (phase === "send" && httpStatus === 200) {
-    if (!signatureMatches(state, body) || (!body.sent_at && body.completed !== true)) {
+    if (!sendConfirmed(state, body)) {
       return [{ json: review(state, "send_not_confirmed", httpStatus) }];
     }
     return [{ json: pending({ ...state, phase: "status" }, 60) }];
@@ -295,6 +305,7 @@ function workflow(name, nodes, connections) {
 
 const errors = [result, pending, review, responseError];
 const statuses = [...errors, uuid, signatureMatches, statusResult];
+const advance = [...statuses, sendConfirmed];
 
 export const workflows = {
   "01-upload.json": workflow("PDF hochladen", [
@@ -308,7 +319,7 @@ export const workflows = {
     condition("Mit JSON senden?", "hasBody", [440, 0]),
     request("Einladung vorbereiten", [660, -120], "json", "json"),
     request("Senden oder Status prüfen", [660, 120], "json", "step"),
-    code("Schritt auswerten", stepResult, [880, 0], statuses),
+    code("Schritt auswerten", stepResult, [880, 0], advance),
   ], [
     ["Eingang", "Schritt planen"], ["Schritt planen", "Mit JSON senden?"],
     ["Mit JSON senden?", "Einladung vorbereiten", "Senden oder Status prüfen"],

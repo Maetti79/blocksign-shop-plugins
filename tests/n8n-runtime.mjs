@@ -61,7 +61,9 @@ const server = createServer(async (request, response) => {
     }
     if (method === "POST" && pathname === path + "/" + requestId + "/send") {
       assert.equal(body, "");
-      json(response, 200, { ...signature(), sent_at: "2026-11-30" });
+      // The send endpoint returns a compact acknowledgement. Identity fields are
+      // confirmed by the following status request, not repeated in this response.
+      json(response, 200, { sent_at: "2026-11-30" });
       return;
     }
     if (method === "GET" && pathname === path + "/" + requestId) {

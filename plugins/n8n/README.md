@@ -39,4 +39,4 @@ Die Vorlagen deaktivieren das Speichern von Ausführungsdaten in den Teilworkflo
 
 ## Paket und Prüfung
 
-`scripts/build-n8n.sh` baut das ZIP. `node plugins/n8n/src/workflows.mjs` aktualisiert die JSON-Dateien aus dem Quellcode. Die CI importiert die Vorlagen in n8n 2.49.9 und prüft Signatur und Zustellnachweis mit einer simulierten BlockSign-API. Ein Live-Test mit einem freigeschalteten BlockSign-Konto ist offen.
+`scripts/build-n8n.sh` baut das ZIP. `node plugins/n8n/src/workflows.mjs` aktualisiert die JSON-Dateien aus dem Quellcode. Die CI importiert die Vorlagen in n8n 2.49.9 und prüft Signatur und Zustellnachweis einschließlich der kompakten BlockSign-Versandbestätigung mit einer simulierten API. Ein Live-Test mit einem freigeschalteten BlockSign-Konto ist offen.
