@@ -746,6 +746,7 @@ Order::$paidOrder = true;
 Order::$paid = true;
 Order::$storedShippingItems = [];
 $order = new Order(42);
+$order->id_cart = 999;
 $module->hookActionValidateOrderAfter(['orders' => [$order], 'customer' => $customer]);
 
 $lostSendDocument = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
