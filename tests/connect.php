@@ -25,7 +25,7 @@ function failsWith(Closure $operation, string $reason): void
 $folder = sys_get_temp_dir() . '/blocksign-' . bin2hex(random_bytes(8));
 mkdir($folder, 0700);
 try {
-    foreach (['woocommerce', 'prestashop', 'shopware', 'jtl-shop'] as $id) {
+    foreach (['woocommerce', 'prestashop', 'shopware', 'jtl-shop', 'magento-open-source'] as $id) {
         $file = "$folder/$id.json";
         $f = json_decode(file_get_contents(__DIR__ . '/connect-v1.json'), true, 16, JSON_THROW_ON_ERROR);
         $f['manifest']['integrations'][$id] = $f['client'];

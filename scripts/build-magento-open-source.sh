@@ -9,7 +9,7 @@ cp -R plugins/magento-open-source/. "$root/"
 cp packages/php/src/*.php "$root/Core/"
 cp LICENSE "$root/"
 sed 's|@CORE@|Core|g;s|@INTEGRATION@|magento-open-source|g' scripts/shop-connect.php > "$root/blocksign.php"
-cp docs/connect.md "$root/CONNECT.md"
+bash scripts/attach-connect-docs.sh "$root"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +
 archive="$PWD/build/blocksign-esign-magento-open-source.zip"

@@ -1,4 +1,4 @@
-# BlockSign eSign für casavi · 0.2.0
+# BlockSign eSign für casavi · 0.2.1
 
 [Projektübersicht auf Deutsch](../../liesmich.md#hausverwaltungs-integrationen) · [English overview](../../README.md#property-management-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 

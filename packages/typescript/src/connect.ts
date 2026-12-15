@@ -14,7 +14,7 @@ export const signingScopes = ["documents:read", "documents:write", "signatures:r
 export type ConnectStatus = {
   connected: boolean; integration_id: string | null; installation_id: string | null;
   organization: {id: number; name: string} | null; scopes: string[]; can_send: boolean;
-  billing_state: string; next_action: string;
+  billing_state: string; next_action: string; billing_manage_url?: string; retry_after?: number;
 };
 type Session = {
   format: "node-1"; integration: string; client: string; installation: string; organization: number;
@@ -26,7 +26,15 @@ export type ConnectStore = {
   clear(): void;
   locked<T>(operation: () => Promise<T>): Promise<T>;
 };
-export class ConnectError extends Error {}
+export class ConnectError extends Error {
+  retryAfter?: number;
+}
+
+function retrySeconds(value: string | null, now: number) {
+  if (!value) return 0;
+  const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - now) / 1000);
+  return seconds > 0 ? seconds : 0;
+}
 
 export function privateDirectory(dir: string) {
   if (!isAbsolute(dir) || dir === "/" || resolve(dir) !== dir) throw new ConnectError("private_directory_required");
@@ -95,16 +103,21 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
   const now = deps.now ?? Date.now;
   const wait = deps.wait ?? sleep;
   const send = deps.fetch ?? fetch;
-  async function request(path: string, fields?: Record<string, string>, bearer?: string) {
+  async function request(path: string, fields?: Record<string, string>, bearer?: string, timeout = 20000) {
     const headers: Record<string, string> = {Accept: "application/json"};
     if (bearer) headers.Authorization = "Bearer " + secret(bearer);
     let response: Response;
     try {
       response = await send(issuer + path, { method: fields ? "POST" : "GET", headers,
-        body: fields ? new URLSearchParams(fields) : undefined, redirect: "error", signal: AbortSignal.timeout(20000) });
+        body: fields ? new URLSearchParams(fields) : undefined, redirect: "error", signal: AbortSignal.timeout(Math.max(1, Math.min(20000, Math.floor(timeout)))) });
     } catch { throw new ConnectError("connection_failed"); }
     if (path === endpoints.revocation && response.status === 200) return {};
-    if (response.status === 429) throw new ConnectError("slow_down");
+    const retry = retrySeconds(response.headers.get("retry-after"), now());
+    if (response.status === 429) {
+      const error = new ConnectError("slow_down");
+      error.retryAfter = retry;
+      throw error;
+    }
     if (response.status === 401) throw new ConnectError("reauthorize");
     check(response.headers.get("content-type")?.includes("application/json"), "invalid_response");
     const result = await response.json().catch(() => null);
@@ -113,12 +126,13 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
       const allowed = ["authorization_pending", "slow_down", "access_denied", "expired_token", "invalid_grant", "invalid_scope", "invalid_client"];
       throw new ConnectError(allowed.includes(result.error) ? result.error : "authorization_failed");
     }
+    if (path === endpoints.status && retry) result.retry_after = Math.max(retry, Number(result.retry_after) || 0);
     return result;
   }
 
   async function manifest() {
     const m = await request("/api/v1/connect/manifest");
-    check(m.ready === true && m.environment === "production" && m.issuer === issuer &&
+    check(m.ready === true && m.environment === "production" && m.issuer === issuer && m.billing_manage_url === billing &&
       /^1\.\d+$/.test(m.contract_version) && m.openapi_url === issuer + "/api/v1/connect/openapi.json" &&
       Object.entries(endpoints).every(([key, path]) => m.endpoints?.[key] === path), "connect_unavailable");
     const client = m.integrations?.[integration];
@@ -129,14 +143,15 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
     return { client: client.client_id as string, scopes, missing: signingScopes.filter(s => !scopes.includes(s)) };
   }
 
-  async function inspect(token: string, legacy = false): Promise<ConnectStatus> {
-    const status = await request(endpoints.status, undefined, token);
+  async function inspect(token: string, legacy = false, timeout?: number): Promise<ConnectStatus> {
+    const status = await request(endpoints.status, undefined, token, timeout);
     check(status.connected === true && Array.isArray(status.scopes) && typeof status.can_send === "boolean" &&
       ["ready","setup_required","past_due","blocked"].includes(status.billing_state) &&
       ["none","complete_billing_setup","contact_workspace_admin","resolve_billing_issue","reauthorize"].includes(status.next_action),
       "invalid_status");
     if (!legacy) check(status.integration_id === integration && typeof status.installation_id === "string" &&
       status.installation_id && Number.isSafeInteger(status.organization?.id), "connection_mismatch");
+    if (legacy && status.integration_id != null) check(status.integration_id === integration, "connection_mismatch");
     return status;
   }
 
@@ -171,7 +186,7 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
         tokens = await request(endpoints.token, {client_id: client, grant_type: grant, device_code: deviceCode});
       } catch (error) {
         if (!(error instanceof ConnectError)) throw error;
-        if (error.message === "slow_down") delay += 5;
+        if (error.message === "slow_down") delay = Math.max(delay + 5, error.retryAfter ?? 0);
         else if (error.message === "connection_failed") delay *= 2;
         else if (error.message !== "authorization_pending") throw error;
         continue;
@@ -210,6 +225,15 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
     check(info.installation_id === state.installation && info.organization?.id === state.organization, "connection_mismatch");
     return info;
   }
+  // The billing loop only reads the status. Never rotate or replay a grant as part of a poll.
+  async function pollStatus(remainingMs: number, key?: string) {
+    if (key) return inspect(key, true, remainingMs);
+    const saved = current();
+    check(!saved.rotating, "reauthorize");
+    const info = await inspect(saved.access, false, remainingMs);
+    check(info.installation_id === saved.installation && info.organization?.id === saved.organization, "connection_mismatch");
+    return info;
+  }
   async function credential(method: string, path: string) {
     const state = await session();
     if (method !== "GET") {
@@ -228,7 +252,7 @@ export function connect(integration: string, store: ConnectStore, deps: Dependen
       store.clear();
     });
   }
-  return {login, status, manifest, credential, logout, testKey: (key: string) => inspect(key, true)};
+  return {login, status, pollStatus, manifest, credential, logout, testKey: (key: string) => inspect(key, true)};
 }
 
 export type Credential = string | ((method: string, path: string) => Promise<string>);

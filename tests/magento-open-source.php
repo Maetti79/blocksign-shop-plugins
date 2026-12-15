@@ -6,6 +6,7 @@ $core = is_dir($root . '/Core') ? $root . '/Core' : __DIR__ . '/../packages/php/
 foreach (['Client', 'SignatureSettings', 'SignatureWorkflow', 'RequiredSignatures'] as $name) { require_once "$core/$name.php"; }
 foreach (['ClientProviderInterface', 'DocumentProviderInterface', 'RequestStoreInterface', 'ArchiveInterface'] as $name) { require_once "$root/Api/$name.php"; }
 require_once "$root/Model/PrivateArchive.php";
+require_once __DIR__ . '/magento-connect-provider.php';
 require_once "$root/Model/Processor.php";
 
 use BlockSign\ESign\Client;

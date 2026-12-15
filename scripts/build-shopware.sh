@@ -8,7 +8,7 @@ cp -R plugins/shopware/. "$staging/BlockSignEsign/"
 cp packages/php/src/*.php "$staging/BlockSignEsign/src/Core/"
 cp LICENSE "$staging/BlockSignEsign/"
 sed 's|@CORE@|src/Core|g;s|@INTEGRATION@|shopware|g' scripts/shop-connect.php > "$staging/BlockSignEsign/blocksign.php"
-cp docs/connect.md "$staging/BlockSignEsign/CONNECT.md"
+bash scripts/attach-connect-docs.sh "$staging/BlockSignEsign"
 find "$staging" -mindepth 1 -type d -exec chmod 755 {} +
 find "$staging" -type f -exec chmod 644 {} +
 archive="$PWD/build/blocksign-esign-shopware.zip"

@@ -2,7 +2,7 @@
 Tags: woocommerce, electronic signature, digital downloads, document workflow
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.20.0
+Stable tag: 0.20.1
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,9 +16,9 @@ Use it for access to a free property brochure, member documents or an order with
 
 == External services ==
 
-This plugin connects to the BlockSign service when a merchant or customer starts a configured confirmation workflow and when checking status or retrieving evidence. The plugin sends the selected PDF, the recipient email address, the requested signature or delivery-proof type and, for electronic signatures, the PDF page and coordinates. It uses document and request identifiers when querying status and downloading evidence. The site authenticates with the BlockSign API key. BlockSign sends the invitation email and returns status or evidence to the store.
+This plugin connects to the BlockSign service when a merchant or customer starts a configured confirmation workflow and when checking status or retrieving evidence. The plugin sends the selected PDF, the recipient email address, the requested signature or delivery-proof type and, for electronic signatures, the PDF page and coordinates. It uses document and request identifiers when querying status and downloading evidence. The site authenticates with BlockSign Connect or an existing BlockSign API key. BlockSign sends the invitation email and returns status or evidence to the store.
 
-A BlockSign account and API key are required. The BlockSign service may charge for signature and delivery-proof requests. For advanced or qualified signatures, identity verification or signing authorization may carry additional charges under the applicable service terms.
+A BlockSign account is required. The BlockSign service may charge for signature and delivery-proof requests. For advanced or qualified signatures, identity verification or signing authorization may carry additional charges under the applicable service terms.
 
 * Service: https://blocksign.io/
 * Pricing: https://blocksign.io/pricing
@@ -52,6 +52,9 @@ They use the invitation sent by BlockSign. The shop checks the status and applie
 Under Settings > BlockSign eSign, upload a sample PDF up to 10 MiB and enter an agreed test recipient. Choose EES, FES or QES, the page number and X/Y coordinates. BlockSign sends the invitation using your saved key. A test may incur BlockSign charges. Check the latest test on the settings page and download the signed PDF after completion to confirm the placement.
 
 == Changelog ==
+
+= 0.20.1 =
+* Add guided Connect setup, local QR codes and checks for billing and permissions.
 
 = 0.20.0 =
 * Optional BlockSign Connect in Settings and the server CLI.
