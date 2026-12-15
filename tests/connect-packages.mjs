@@ -22,6 +22,10 @@ try {
       assert.ok(setup.missingSettings.includes("MOCO_API_KEY"));
       assert.ok(setup.missingSettings.includes("MOCO_BASE_URL"));
     }
+    if (id === "sharepoint") {
+      assert.ok(setup.missingSettings.includes("SHAREPOINT_TENANT_ID"));
+      assert.ok(setup.missingSettings.includes("SHAREPOINT_ARCHIVE_FOLDER_ID"));
+    }
     assert.equal(cli.stderr.includes("▀"),false);
     for (const guide of ["CONNECT.md","CONNECT.de.md"]) {
       assert.match(readFileSync(join(cwd,guide),"utf8"),/npm run setup/);
