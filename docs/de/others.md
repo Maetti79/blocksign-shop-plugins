@@ -161,7 +161,7 @@ Das Vermietungsteam prüft einen Mietvertrag oder ein Übergabe-PDF am Rentman-P
 | Automatisierte Funktionstests | Bestanden · simuliertes WebDAV und BlockSign |
 | End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
 
-Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei. Nachweise werden ausschließlich neu angelegt und anschließend per SHA-256 geprüft. Vorhandene Inhalte werden nicht überschrieben. [Nextcloud WebDAV einrichten](../../plugins/nextcloud/README.md)
+Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei. Ein stabiler Schlüssel aus Bediener, Ordner, Datei, ETag, Empfänger und Verfahren verhindert identische Einladungen auch aus parallel geöffneten Seiten. Nachweise werden ausschließlich neu angelegt und anschließend per SHA-256 geprüft. Vorhandene Inhalte werden nicht überschrieben. [Nextcloud WebDAV einrichten](../../plugins/nextcloud/README.md)
 
 ## Automatisierung und MCP
 

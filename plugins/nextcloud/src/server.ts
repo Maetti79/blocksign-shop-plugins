@@ -51,14 +51,22 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
   const starting = new Map<string, Promise<void>>();
 
   async function inviteOnce(view: View, fields: URLSearchParams): Promise<void> {
-    if (store.get(view.nonce, view.user, scope)) return;
     const path = fields.get("file") ?? "";
     const revision = view.revisions?.[path];
     if (!revision) throw new NextcloudError("changed");
     let input;
     try { input = setting(fields); } catch { throw new Error("invalid"); }
-    const job = await workflow.start(view.nonce, view.user, scope, input.email, input.placement, () => cloud.source(path, revision));
-    await workflow.advance(job.id, view.user, scope);
+    const id = sha256(Buffer.from(JSON.stringify([
+      "nextcloud-v1", view.user, scope.recordId, path, revision, input.email.toLowerCase(), input.placement,
+    ])));
+    if (!starting.has(id)) {
+      starting.set(id, (async () => {
+        if (store.get(id, view.user, scope)) return;
+        const job = await workflow.start(id, view.user, scope, input.email, input.placement, () => cloud.source(path, revision));
+        await workflow.advance(job.id, view.user, scope);
+      })().finally(() => starting.delete(id)));
+    }
+    await starting.get(id);
   }
 
   async function show(response: ServerResponse, nonce: string, user: string, code?: string): Promise<void> {
@@ -161,8 +169,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
       try {
         const action = fields.get("action");
         if (action === "start") {
-          if (!starting.has(view.nonce)) starting.set(view.nonce, inviteOnce(view, fields).finally(() => starting.delete(view.nonce)));
-          await starting.get(view.nonce);
+          await inviteOnce(view, fields);
         } else {
           const job = store.get(fields.get("job") ?? "", user, scope);
           if (!job) {

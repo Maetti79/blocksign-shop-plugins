@@ -30,7 +30,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [jtl-wawi](../plugins/jtl-wawi/README.md) | 0.2.1 | ZIP · npm run setup | Deployment / private Node file | S | Node + optional record | blocksign-esign-jtl-wawi.zip |
 | [lexware-office](../plugins/lexware-office/README.md) | 0.2.1 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-lexware-office.zip |
 | [n8n](../plugins/n8n/README.md) | main | ZIP · npm run setup | Dedicated instance / private Node file | S | Adapter + classic flows | blocksign-esign-n8n.zip |
-| [nextcloud](../plugins/nextcloud/README.md) | 0.2.1 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-nextcloud.zip |
+| [nextcloud](../plugins/nextcloud/README.md) | 0.2.2 | ZIP · npm run setup | Deployment / private Node file | S | Node + provider | blocksign-esign-nextcloud.zip |
 | [node-red](../plugins/node-red/README.md) | 0.2.1 | ZIP · npm run setup | Config node / private Node file | S | Node + adapter | blocksign-esign-node-red.zip |
 | [odoo](../plugins/odoo/README.md) | 19.0.1.1.0 | Company administration | DB + company / private POSIX file | S | Python | blocksign-esign-odoo.zip |
 | [onoffice](../plugins/onoffice/README.md) | 0.2.1 | ZIP · npm run setup | Deployment / private Node file | S | Node + settings | blocksign-esign-onoffice.zip |
