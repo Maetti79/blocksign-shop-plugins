@@ -235,6 +235,13 @@ jobs:
         with:
           name: blocksign-esign-openproject
           path: build/blocksign-esign-openproject.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/jira-cloud/tsconfig.json
+      - run: scripts/build-record-app.sh jira-cloud
+      - run: unzip -q build/blocksign-esign-jira-cloud.zip -d build && node --test build/blocksign-jira-cloud/tests/jira-cloud.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-jira-cloud
+          path: build/blocksign-esign-jira-cloud.zip
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/casavi/tsconfig.json
       - run: scripts/build-record-app.sh casavi
       - run: unzip -q build/blocksign-esign-casavi.zip -d build && node --test build/blocksign-casavi/tests/casavi.mjs

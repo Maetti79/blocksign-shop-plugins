@@ -70,6 +70,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Stadtwerke | epilot | 0.2.2 | [Anleitung](plugins/epilot/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Hausverwaltung | casavi | 0.2.2 | [Anleitung](plugins/casavi/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Bau | OpenProject | 0.2.2 | [Anleitung](plugins/openproject/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Projektmanagement | Jira Cloud | 0.1.0 | [Anleitung](plugins/jira-cloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Vermietung | Rentman | 0.2.2 | [Anleitung](plugins/rentman/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Ablage | Nextcloud | 0.2.3 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Ablage | Microsoft SharePoint | 0.1.0 | [Anleitung](plugins/sharepoint/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

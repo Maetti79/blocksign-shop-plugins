@@ -128,6 +128,25 @@ Property managers review a PDF attached to a casavi ticket, request a signature 
 
 Construction and project teams review an acceptance report, variation or handover PDF attached to an OpenProject work package, request a signature or proof of delivery and file the confirmed, content-verified version on the same work package. [Set up OpenProject](../../plugins/openproject/README.md)
 
+
+### Jira Cloud
+
+| Feature | Jira Cloud |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | PDF attachments on issues in one configured project |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes |
+| Prevent content-identical invitations from parallel pages | Yes |
+| File and verify the confirmed PDF on the original issue | Yes · new attachment, tenant-bound re-download and SHA-256 verification |
+| Rights and record assignment check | Yes · Jira permissions, expected account ID, fixed project, issue and attachment revision |
+| Platform constraints | Recipient is entered manually; API-token mode is for internally hosted automation, not a distributed SaaS app |
+| Automated package and functional tests | Passed · simulated APIs |
+| End-to-end acceptance with an authorized account | Open |
+
+Project and construction teams review an approval, specification, variation or handover PDF attached to a Jira issue, request a signature or proof of delivery and file the confirmed, content-verified version on the same issue. [Set up Jira Cloud](../../plugins/jira-cloud/README.md)
+
 ## Rental integrations
 
 | Feature | Rentman |
