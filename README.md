@@ -16,7 +16,7 @@ Direct integrations use BlockSign Billing for the selected workspace, including 
 
 ## API
 
-[Choose a local PDF](docs/connect.md#from-the-source-pdf-to-a-confirmation), upload it and invite the recipient by email with an optional name. For EES, FES or QES, specify the page and X/Y position. Choose PoD for delivery confirmation without a signature field.
+[Choose a local PDF](docs/connect.md#from-the-source-pdf-to-a-confirmation), upload it and invite the recipient by email with an optional name. Choose Signature or Proof of Delivery (PoD), then select EES, FES or QES for either type. Set page and X/Y only for Signature.
 
 Direct integrations use the [BlockSign API](https://blocksign.io/api/docs). The shared [PHP Composer library](packages/php/README.md) and [Node.js/TypeScript npm package](packages/typescript/README.md) provide the common clients, status handling and evidence downloads.
 
@@ -31,7 +31,7 @@ Platform-specific support and limitations are documented in the detailed matrice
 | Core feature | Common implementation |
 | --- | --- |
 | Signature levels | EES, FES and QES |
-| Delivery | Electronic proof of delivery |
+| Document types | Signature or proof of delivery (PoD), each with all three levels |
 | Workflow | Invitation, status and completion verification |
 | Evidence | Confirmed PDF, plus an audit trail for signatures |
 | Filing | Secure write-back where the platform supports it |
@@ -62,7 +62,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | CRM | Salesforce | 0.1.0 | [Guide](plugins/salesforce/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | AMEISE via Qonekto | 0.2.2 | [Guide](plugins/qonekto/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | JTL-Wawi | 0.2.2 | [Guide](plugins/jtl-wawi/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| ERP | Odoo 19 | 19.0.1.2.0 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| ERP | Odoo 19 | 19.0.1.3.0 | [Guide](plugins/odoo/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
 | ERP | Lexware Office | 0.2.2 | [Guide](plugins/lexware-office/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | ERPNext / Frappe | 0.2.2 | [Guide](plugins/erpnext/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.2 | [Guide](plugins/dolibarr/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

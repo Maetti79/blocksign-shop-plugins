@@ -17,10 +17,8 @@ final class SignatureWorkflow
     {
         $client = $this->client;
         $placement = SignatureSettings::validate($state['placement'] ?? SignatureSettings::DEFAULTS);
-        if (isset($state['placement'])) {
-            $state['placement']['signature_level'] = $placement['signature_level'];
-        }
-        $deliveryProof = $placement['signature_level'] === SignatureSettings::DELIVERY_PROOF;
+        $state['placement'] = $placement;
+        $deliveryProof = SignatureSettings::isDelivery($placement);
         $recipient = SignatureSettings::recipient($state);
         if ($state['phase'] === 'upload') {
             $pdf = $readAgreement();
@@ -110,7 +108,9 @@ final class SignatureWorkflow
             $state['phase'] = 'delivery_invite_pending_review';
             $persist($state);
             try {
-                $this->client->inviteDelivery($state['document_id'], $state['signer_email'], $state);
+                $this->client->inviteDelivery(
+                    $state['document_id'], $state['signer_email'], $state, $state['placement']['signature_level']
+                );
             } catch (RuntimeException $error) {
                 if ($error->getCode() !== 409) {
                     throw $error;

@@ -16,7 +16,7 @@ Drei importierbare n8n-Teilworkflows für elektronische Signaturen (EES, FES, QE
 | [Vorgang weiterführen](workflows/02-advance.json) | `json.state` unverändert aus dem letzten Ergebnis. | Führt einen Schritt aus, etwa Signatur vorbereiten, Einladung senden oder Status prüfen. Liefert den aktualisierten Zustand. |
 | [Nachweis abrufen](workflows/03-evidence.json) | `json.state` und optional `json.artifact` mit `pdf` (Standard) oder `audit` (nur Signatur). | Prüft die Bestätigung bei BlockSign. Danach liegt das PDF in `binary.file` oder der Audit-Trail in `json.audit`. |
 
-`level` ist `aes` (EES, Standard, auch als `ees`), `fes`, `qes` oder `pod`. Bei Signaturen sind Seite 1 und X/Y jeweils 50 die Standardposition. `reference` ist optional und wird im Zustand mitgeführt, etwa für eine interne Auftragsnummer.
+Wähle `document_type` als `signature` (Standard) oder `pod` und für beide Typen `level` als `aes` (EES, Standard, auch als `ees`), `fes` oder `qes`. Alte Vorgänge mit `level=pod` laufen als Zustellnachweis mit EES weiter. Bei Signaturen sind Seite 1 und X/Y jeweils 50 die Standardposition. `reference` ist optional und wird im Zustand mitgeführt, etwa für eine interne Auftragsnummer.
 
 ### Einen Auftrag mit Rückablage automatisieren
 

@@ -51,7 +51,7 @@ function signature_test_form(): void
             esc_attr($field), esc_html($label));
     }
     echo '<tr><th scope="row"><label for="blocksign-test-level">Signature level</label></th><td><select id="blocksign-test-level" name="test_level">';
-    $level = $defaults['signature_level'] === SignatureSettings::DELIVERY_PROOF ? 'aes' : $defaults['signature_level'];
+    $level = $defaults['signature_level'];
     foreach ($levels as $value => $label) {
         printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($level, $value, false), esc_html($label));
     }
@@ -185,7 +185,7 @@ function start_signature_test(string $key, int $user, string $test): void
         'signature_level' => admin_post_field('test_level'), 'page' => admin_post_field('test_page'),
         'x' => admin_post_field('test_x'), 'y' => admin_post_field('test_y'),
     ]);
-    if ($placement['signature_level'] === SignatureSettings::DELIVERY_PROOF) {
+    if (SignatureSettings::isDelivery($placement)) {
         throw new InvalidArgumentException('Choose EES, FES or QES to test a signature position.');
     }
     $recipient = SignatureSettings::recipient([

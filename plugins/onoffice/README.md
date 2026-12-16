@@ -1,6 +1,6 @@
 # BlockSign eSign für onOffice enterprise · 0.2.2
 
-BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein vorhandenes PDF aus einem **Kontakt** oder **Immobilienobjekt** und versendet eine Einladung zur elektronischen Signatur (EES, FES, QES) oder zum bestätigten Empfang (Zustellnachweis). Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen, Sondervereinbarungen und Objektunterlagen.
+BlockSign öffnet sich als Dienst im onOffice Marketplace. Das Plugin lädt ein vorhandenes PDF aus einem **Kontakt** oder **Immobilienobjekt** und versendet eine Einladung zur elektronischen Signatur oder zum bestätigten Empfang (Zustellnachweis). Für beide Typen stehen EES, FES und QES zur Wahl. Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen, Sondervereinbarungen und Objektunterlagen.
 
 ## Einrichtung
 

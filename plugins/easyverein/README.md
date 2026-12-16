@@ -1,6 +1,6 @@
 # BlockSign eSign für easyVerein
 
-Die selbst gehostete Web-App liest das von easyVerein erzeugte PDF eines Mitgliedsantrags, zeigt das unveränderte Original vor dem Versand an und startet EES, FES, QES oder einen Zustellnachweis über BlockSign. Nach Abschluss kann die bestätigte Fassung kontrolliert in das Feld **Antragserklärung** desselben Mitglieds zurückgeschrieben werden.
+Die selbst gehostete Web-App liest das von easyVerein erzeugte PDF eines Mitgliedsantrags, zeigt das unveränderte Original vor dem Versand an und startet eine Signatur oder einen Zustellnachweis mit EES, FES oder QES über BlockSign. Nach Abschluss kann die bestätigte Fassung kontrolliert in das Feld **Antragserklärung** desselben Mitglieds zurückgeschrieben werden.
 
 ## Voraussetzungen und Einrichtung
 
@@ -22,7 +22,7 @@ Die selbst gehostete Web-App liest das von easyVerein erzeugte PDF eines Mitglie
 
 1. Den Aufnahmeantrag in easyVerein anlegen. easyVerein erzeugt dabei die Antrags-PDF. [Mitgliedsanträge](https://docs.easyverein.com/api/applications-resignations)
 2. Die easyVerein-Mitglieds-ID öffnen, beispielsweise `/easyverein?record=123`. Die App liest ausschließlich API v3.0 und das Feld `declaration_of_application` dieses Mitglieds.
-3. Das Original-PDF prüfen, Empfänger und EES/FES/QES oder Zustellnachweis wählen und senden. Der Download-Link muss auf `https://easyverein.com/app/file/` zeigen, wird mit demselben Bearer-Token abgerufen und vor dem Versand erneut dem Mitglied zugeordnet. PDFs sind auf 10 MiB begrenzt. [Datei-Abruf und -Upload](https://docs.easyverein.com/api/basics#datei-upload-und-download)
+3. Das Original-PDF prüfen, Empfänger und Dokumenttyp (Signatur oder Zustellnachweis) und Stufe (EES, FES oder QES) wählen und senden. Der Download-Link muss auf `https://easyverein.com/app/file/` zeigen, wird mit demselben Bearer-Token abgerufen und vor dem Versand erneut dem Mitglied zugeordnet. PDFs sind auf 10 MiB begrenzt. [Datei-Abruf und -Upload](https://docs.easyverein.com/api/basics#datei-upload-und-download)
 4. Status aktualisieren und bestätigtes PDF beziehungsweise Signatur-Audit-Trail herunterladen. Ein stabiler Schlüssel aus Bediener, Mitglied, geprüftem PDF-Inhalt, Empfänger und Verfahren verhindert dieselbe Einladung auch aus parallel geöffneten Seiten. Verlorene Versandantworten lösen ebenfalls keine zweite Einladung aus.
 5. **In easyVerein ablegen** ersetzt die dortige Antrags-PDF erst nach einem abgeschlossenen BlockSign-Vorgang. Die App prüft die Mitglieds-ID, lädt ausschließlich dieses eine Feld per `PATCH multipart/form-data` hoch und liest die Datei anschließend erneut mit Bearer-Token. Erst wenn deren SHA-256 dem BlockSign-PDF entspricht, gilt die Ablage als bestätigt. Bei einer verlorenen Upload-Antwort führt **Ablage prüfen** nur diese Inhaltsprüfung aus und schreibt nicht erneut.
 

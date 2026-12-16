@@ -17,7 +17,7 @@ Das Plugin kann als ZIP installiert werden. `composer require blocksign/jtl-shop
 
 `products` und `categories` verwenden numerische JTL-IDs. `default` kann gemeinsame Regeln für alle Produkte festlegen. Kategorieregeln greifen in aufsteigender ID-Reihenfolge. Eine Produktregel überschreibt die geerbten Werte. Setze `enabled` auf `false`, um ein Produkt aus einer geerbten Regel auszunehmen. PDF-Dateinamen bestehen aus ASCII-Buchstaben, Ziffern, Punkten, Bindestrichen und Unterstrichen.
 
-Wähle je Dokument EES (`aes`), FES (`fes`), QES (`qes`) oder Zustellnachweis (`pod`). Für zusätzliche Dokumente enthält `documents` je Zeile den PDF-Namen und die Signaturdetails, etwa `mandat.pdf | FES | 1 | 50 | 60` oder `empfang.pdf | POD`. Die Verfahren entsprechen den anderen PHP-Plugins. Ein optionaler privater `archive`-Pfad nimmt signierte PDFs, Audit-Trails und Zustellnachweise auf.
+Wähle je Dokument `document_type` (`signature` oder `pod`) und `signature_level` (`aes` für EES, `fes` oder `qes`). Für zusätzliche Dokumente enthält `documents` je Zeile den PDF-Namen und die Signaturdetails, etwa `mandat.pdf | FES | 1 | 50 | 60` oder `empfang.pdf | POD | QES`. Die Verfahren entsprechen den anderen PHP-Plugins. Ein optionaler privater `archive`-Pfad nimmt signierte PDFs, Audit-Trails und Zustellnachweise auf.
 
 ## Status, Download und Abnahme
 

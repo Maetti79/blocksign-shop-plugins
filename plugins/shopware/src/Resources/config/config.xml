@@ -49,6 +49,14 @@
             </options>
         </input-field>
         <input-field type="single-select">
+            <name>documentType</name>
+            <label>Dokumenttyp des ersten Pflichtdokuments</label>
+            <options>
+                <option><id>signature</id><name>Signatur</name></option>
+                <option><id>pod</id><name>Zustellnachweis (PoD)</name></option>
+            </options>
+        </input-field>
+        <input-field type="single-select">
             <name>level</name>
             <label>Signaturniveau des ersten Pflichtdokuments</label>
             <defaultValue>aes</defaultValue>
@@ -64,10 +72,6 @@
                 <option>
                     <id>qes</id>
                     <name>QES</name>
-                </option>
-                <option>
-                    <id>pod</id>
-                    <name>Zustellnachweis</name>
                 </option>
             </options>
         </input-field>

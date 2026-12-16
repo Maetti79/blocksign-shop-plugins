@@ -111,7 +111,7 @@ Der geschützte Bereich gibt den gespeicherten Seiteninhalt aus. Verwende dort k
 
 ## Elektronischer Zustellnachweis
 
-Wähle **Proof of delivery** für das erste Pflichtdokument. Für ein zusätzliches PDF verwende die Kurzform `mitteilung.pdf | POD`. Bei einer Kategorie stellst du ihre ID voran, zum Beispiel `21 | mitteilung.pdf | POD`. BlockSign versendet das Dokument zur Empfangsbestätigung. Für diesen Vorgang sind keine Signaturposition oder Signaturstufe erforderlich.
+Wähle **Proof of delivery** für das erste Pflichtdokument und dann EES, FES oder QES. Für ein zusätzliches PDF verwende etwa `mitteilung.pdf | POD | FES`. Bei einer Kategorie stellst du ihre ID voran, zum Beispiel `21 | mitteilung.pdf | POD | QES`. Die Kurzform `mitteilung.pdf | POD` entspricht EES. Für die Empfangsbestätigung entfällt die Signaturposition.
 
 Der Shop wartet auf die Bestätigung für genau dieses Dokument und diesen Empfänger. Eine versendete Einladung genügt für die Freigabe nicht. Ist die private Archivierung aktiviert, speichert das Modul das zugestellte PDF mit dem von BlockSign eingebetteten Nachweis als `<document-id>.delivery.pdf`. Der Ablauf ist mit simulierten API-Antworten geprüft. Der Test mit einem echten BlockSign-Konto steht noch aus.
 

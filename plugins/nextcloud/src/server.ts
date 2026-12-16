@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sha256, transport, type Transport } from "../../../packages/typescript/src/blocksign.ts";
+import { isDelivery, placementIdentity, sha256, transport, type Transport } from "../../../packages/typescript/src/blocksign.ts";
 import { Store, type Job, type RecordScope } from "../../../packages/typescript/src/crm-store.ts";
 import { escapeHtml, formData, headers, html, inviteForm, jobCard, sendEvidence } from "../../../packages/typescript/src/crm-ui.ts";
 import { CrmWorkflow, setting } from "../../../packages/typescript/src/crm-workflow.ts";
@@ -57,7 +57,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
     let input;
     try { input = setting(fields); } catch { throw new Error("invalid"); }
     const id = sha256(Buffer.from(JSON.stringify([
-      "nextcloud-v1", view.user, scope.recordId, path, revision, input.email.toLowerCase(), input.placement,
+      "nextcloud-v1", view.user, scope.recordId, path, revision, input.email.toLowerCase(), placementIdentity(input.placement),
     ])));
     if (!starting.has(id)) {
       starting.set(id, (async () => {
@@ -85,19 +85,14 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
     )).join("");
     html(response, nonce, "BlockSign für Nextcloud", `${alert}<p>Vertragsordner <strong>${escapeHtml(config.folder || "/")}</strong></p>
       <section><h2>Dokument senden</h2>${inviteForm(actions, invite, files, "PDF aus Nextcloud")}</section>
-      <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}
-      ${files.length ? `<script nonce="${nonce}">
-        const level=document.querySelector('select[name="level"]');const position=level.form.querySelector('fieldset');
-        function update(){position.hidden=position.disabled=level.value==='pod'}
-        level.addEventListener('change',update);window.addEventListener('pageshow',update);update();
-      </script>` : ""}`);
+      <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}`);
   }
 
   async function archive(job: Job, save: () => void, checkOnly: boolean): Promise<void> {
     if (!job.document.completed || job.archive === "done") return;
     let archived = parseArchived(job);
     if (!checkOnly && !job.archive) {
-      const delivery = job.document.placement.signature_level === "pod";
+      const delivery = isDelivery(job.document.placement);
       const paths = cloud.archivePaths(String(job.source.id), job.id, delivery);
       const pdf = await workflow.evidence(job, "pdf");
       const files = [{ path: paths.pdf, content: pdf.content, contentType: "application/pdf" }];

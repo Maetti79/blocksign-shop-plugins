@@ -135,7 +135,7 @@ test("onOffice activation, case-scoped signatures and delivery evidence through 
       };
     }
     if (path === "/api/invite-for-sign") {
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email: fixture.email, type: "pod" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email: fixture.email, type: "pod", signature_level: "aes" });
       return { uuid: documentId, email: fixture.email, success: "invitation email sent" };
     }
     if (path.startsWith("/api/documents/signed_status?")) {

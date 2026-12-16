@@ -147,7 +147,8 @@ namespace {
     if (strlen($proof) !== 64 || array_column($state['documents'], 'file') !== ['early.pdf']
         || array_column($state['after'], 'file') !== ['late.pdf', 'mandate.pdf'] || $state['shipping'] !== ['early']
         || ($state['downloads']['late']['file'] ?? '') !== 'download.pdf'
-        || $state['after'][1]['placement']['signature_level'] !== 'pod'
+        || $state['after'][1]['placement']['document_type'] !== 'pod'
+        || $state['after'][1]['placement']['signature_level'] !== 'aes'
         || $state['documents'][0]['placement']['signature_level'] !== 'fes') {
         throw new RuntimeException('Product and category rules did not keep the intended document phases.');
     }

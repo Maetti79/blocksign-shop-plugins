@@ -34,7 +34,7 @@ final class EvidenceArchive
 
         $savedDocument = false;
         foreach ($state['documents'] ?? [$state] as $document) {
-            $deliveryProof = ($document['placement']['signature_level'] ?? '') === SignatureSettings::DELIVERY_PROOF;
+            $deliveryProof = SignatureSettings::isDelivery($document['placement'] ?? []);
             $request = $deliveryProof ? ($document['document_id'] ?? '') : ($document['request_id'] ?? '');
             if (!is_string($request) || !preg_match('/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iD', $request)) {
                 throw new RuntimeException('BlockSign order archive requires a valid request or document ID.');

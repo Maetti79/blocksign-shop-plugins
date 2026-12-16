@@ -32,23 +32,41 @@ final class SignatureSettings
         return $recipient;
     }
 
+    /** Legacy snapshots encoded the type as a fourth level. */
+    public static function isDelivery(array $input): bool
+    {
+        return self::typeAndLevel($input)['document_type'] === self::DELIVERY_PROOF;
+    }
+
+    private static function typeAndLevel(array $input): array
+    {
+        $raw = $input['signature_level'] ?? 'aes';
+        $level = is_string($raw) ? strtolower($raw) : '';
+        $rawType = $input['document_type'] ?? ($level === 'pod' ? 'pod' : 'signature');
+        $type = is_string($rawType) ? strtolower($rawType) : '';
+        if ($level === 'ees' || ($level === 'pod' && $type === 'pod')) {
+            $level = 'aes';
+        }
+        if (!in_array($type, ['signature', 'pod'], true) || !in_array($level, ['aes', 'fes', 'qes'], true)) {
+            throw new InvalidArgumentException('Choose a document type and an EES, FES or QES level.');
+        }
+        return ['document_type' => $type, 'signature_level' => $level];
+    }
+
     public static function validate(array $input): array
     {
-        $level = $input['signature_level'] ?? null;
-        if (is_string($level)) {
-            $level = strtolower($level);
-            $level = $level === 'ees' ? 'aes' : $level;
-        }
-        if ($level === self::DELIVERY_PROOF) {
-            return ['signature_level' => self::DELIVERY_PROOF] + self::DEFAULTS;
+        $spec = self::typeAndLevel($input);
+        if ($spec['document_type'] === self::DELIVERY_PROOF) {
+            // Editors can switch back to signature. These defaults never go on a delivery invitation.
+            return $spec + self::DEFAULTS;
         }
         $page = filter_var($input['page'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $x = filter_var($input['x'] ?? null, FILTER_VALIDATE_FLOAT);
         $y = filter_var($input['y'] ?? null, FILTER_VALIDATE_FLOAT);
-        if (!in_array($level, ['aes', 'fes', 'qes'], true) || $page === false
+        if ($page === false
             || $x === false || $y === false || !is_finite($x) || !is_finite($y) || $x < 0 || $y < 0) {
             throw new InvalidArgumentException('Choose a signature level, a page starting at 1 and non-negative X/Y coordinates.');
         }
-        return ['signature_level' => $level, 'page' => $page, 'x' => $x, 'y' => $y];
+        return $spec + ['page' => $page, 'x' => $x, 'y' => $y];
     }
 }

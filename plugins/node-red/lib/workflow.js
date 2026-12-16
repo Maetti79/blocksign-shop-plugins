@@ -3,7 +3,7 @@
 const { createHash } = require("node:crypto");
 const { BlockSignResponseError, multipartPdf } = require("./client");
 
-const LEVELS = new Set(["aes", "fes", "qes", "pod"]);
+const LEVELS = new Set(["aes", "fes", "qes"]);
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const TERMINAL = new Set(["canceled", "cancelled", "declined", "expired"]);
 
@@ -38,16 +38,20 @@ function signerName(value = {}) {
 }
 
 function placement(input = {}) {
-  const submitted = (input.level ?? "aes").toLowerCase();
-  const level = submitted === "ees" ? "aes" : submitted;
-  if (level === "pod") return { signature_level: "pod", page: 1, x: 50, y: 50 };
+  const submitted = (input.level ?? input.signature_level ?? "aes").toLowerCase();
+  const document_type = (input.document_type ?? (submitted === "pod" ? "pod" : "signature")).toLowerCase();
+  const level = submitted === "ees" || (submitted === "pod" && document_type === "pod") ? "aes" : submitted;
+  if (!["signature", "pod"].includes(document_type) || !LEVELS.has(level)) {
+    throw new Error("Invalid BlockSign document type or signature level.");
+  }
+  if (document_type === "pod") return { document_type, signature_level: level };
   const result = {
-    signature_level: level,
+    document_type, signature_level: level,
     page: input.page === undefined ? 1 : Number(input.page),
     x: input.x === undefined ? 50 : Number(input.x),
     y: input.y === undefined ? 50 : Number(input.y),
   };
-  if (!LEVELS.has(result.signature_level) || !Number.isSafeInteger(result.page) || result.page < 1
+  if (!Number.isSafeInteger(result.page) || result.page < 1
       || ![result.x, result.y].every(value => Number.isFinite(value) && value >= 0)) {
     throw new Error("Invalid BlockSign signature placement.");
   }
@@ -85,7 +89,7 @@ async function loadState(key, store) {
 function sameJob(state, pdfHash, recipient, signaturePlacement, signer) {
   return state.pdfHash === pdfHash && state.email === recipient
     && JSON.stringify(signerName(state.signer)) === JSON.stringify(signer)
-    && JSON.stringify(state.placement) === JSON.stringify(signaturePlacement);
+    && JSON.stringify(placement(state.placement)) === JSON.stringify(signaturePlacement);
 }
 
 function definitiveRejection(error) {
@@ -122,10 +126,10 @@ async function upload(input, store, request) {
   await store.save(key, state);
   try {
     const multipart = multipartPdf(input.pdf);
-    const path = signaturePlacement.signature_level === "pod" ? "/api/upload-document" : "/api/v1/documents";
+    const path = signaturePlacement.document_type === "pod" ? "/api/upload-document" : "/api/v1/documents";
     const response = object(await request("POST", path, multipart.contentType, multipart.body), "BlockSign upload response");
-    state.documentId = uuid(response[signaturePlacement.signature_level === "pod" ? "uuid" : "document_id"]);
-    state.phase = signaturePlacement.signature_level === "pod" ? "delivery_invite" : "prepare";
+    state.documentId = uuid(response[signaturePlacement.document_type === "pod" ? "uuid" : "document_id"]);
+    state.phase = signaturePlacement.document_type === "pod" ? "delivery_invite" : "prepare";
     await store.save(key, state);
     return result(state);
   } catch (error) {
@@ -147,13 +151,17 @@ async function invite(input, store, request) {
   if (state.phase === "status" || state.phase === "delivery_status") return status(input, store, request);
   if (!state.documentId) throw new Error("Upload the PDF before sending the invitation.");
 
+  const { document_type, ...coordinates } = placement(state.placement);
+  if ((document_type === "pod") !== (state.phase === "delivery_invite")) {
+    throw new Error("The document type does not match the stored BlockSign phase.");
+  }
   if (state.phase === "prepare") {
     state.phase = "prepare_pending_review";
     await store.save(key, state);
     try {
       const prepared = object(await request("POST", "/api/v1/signature-requests", "application/json", JSON.stringify({
         document_id: uuid(state.documentId), signer_email: email(state.email), ...signerName(state.signer),
-        ...placement({ ...state.placement, level: state.placement.signature_level }),
+        ...coordinates,
       })), "BlockSign prepare response");
       state.requestId = uuid(prepared.request_id);
       state.phase = "send";
@@ -197,7 +205,7 @@ async function invite(input, store, request) {
     await store.save(key, state);
     try {
       const invited = object(await request("POST", "/api/invite-for-sign", "application/json", JSON.stringify({
-        uuid: uuid(state.documentId), email: email(state.email), type: "pod",
+        uuid: uuid(state.documentId), email: email(state.email), type: "pod", signature_level: coordinates.signature_level,
         firstname: state.signer?.signer_firstname, lastname: state.signer?.signer_lastname,
       })), "BlockSign delivery response");
       if (invited.uuid !== state.documentId || String(invited.email).toLowerCase() !== state.email
@@ -246,7 +254,7 @@ async function status(input, store, request) {
   const key = validateIdempotencyKey(input.idempotencyKey);
   const state = await loadState(key, store);
   if (state.completed && input.force !== true) return result(state, "completed");
-  if (state.placement.signature_level !== "pod") return signatureStatus(key, state, store, request);
+  if (placement(state.placement).document_type !== "pod") return signatureStatus(key, state, store, request);
   const query = new URLSearchParams({ uuid: uuid(state.documentId), email: email(state.email) });
   try {
     const response = object(await request("GET", `/api/documents/signed_status?${query}`, "application/json"), "BlockSign delivery status");
@@ -265,7 +273,7 @@ async function evidence(input, store, request) {
   const checked = await status({ ...input, force: true }, store, request);
   if (checked.status !== "completed") return checked;
   const state = checked.state;
-  const delivery = state.placement.signature_level === "pod";
+  const delivery = placement(state.placement).document_type === "pod";
   const kind = input.artifact || "pdf";
   if (kind === "audit" && delivery) throw new Error("Delivery proofs do not expose a signature audit trail.");
   if (!new Set(["pdf", "audit"]).has(kind)) throw new Error("artifact must be pdf or audit.");

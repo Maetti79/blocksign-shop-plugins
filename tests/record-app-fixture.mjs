@@ -41,7 +41,7 @@ export async function fixture(t, { createApp, root, config, send, level }) {
     }
     if (path === "/api/invite-for-sign") {
       assert.equal(method, "POST");
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", firstname: "Jörg", lastname: "Ng" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", signature_level: "qes", firstname: "Jörg", lastname: "Ng" });
       sent++;
       return { uuid: documentId, email, success: "invitation email sent" };
     }
@@ -80,7 +80,8 @@ export async function fixture(t, { createApp, root, config, send, level }) {
   const post = (session, action, fields = {}, user, requestOrigin = origin) => fetch(base + root + "/action", {
     method: "POST", redirect: "manual", headers: { ...headers(user), Origin: requestOrigin },
     body: new URLSearchParams({ session, action,
-      ...(action === "start" && { signer_firstname: " Jörg ", signer_lastname: "Ng" }), ...fields }),
+      ...(action === "start" && { signer_firstname: " Jörg ", signer_lastname: "Ng" }), ...fields,
+      ...(action === "start" && fields.level === "pod" && { document_type: "pod", level: "qes" }) }),
   });
   const start = (session, file, user, requestOrigin) => post(session, "start", { file, email, level, page: 2, x: 40, y: 55 }, user, requestOrigin);
   return {

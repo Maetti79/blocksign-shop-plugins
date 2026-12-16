@@ -126,14 +126,14 @@ test("delivery proof uses legacy endpoints and validates the expected recipient"
   const request = async (method, path, type, body) => {
     if (path === "/api/upload-document") return { uuid: DOCUMENT };
     if (path === "/api/invite-for-sign") {
-      assert.deepEqual(JSON.parse(body), { uuid: DOCUMENT, email: "signer@example.org", type: "pod", lastname: "Ng" });
+      assert.deepEqual(JSON.parse(body), { uuid: DOCUMENT, email: "signer@example.org", type: "pod", signature_level: "fes", lastname: "Ng" });
       return { uuid: DOCUMENT, email: "signer@example.org", success: "invitation email sent" };
     }
     if (path.startsWith("/api/documents/signed_status?")) return { success: "Document is signed" };
     if (path.startsWith("/api/download-document?")) return PDF;
     throw new Error(`Unexpected ${method} ${path}`);
   };
-  const pod = input({ level: "PoD", signer_lastname: "Ng" });
+  const pod = input({ document_type: "pod", level: "FES", signer_lastname: "Ng" });
   assert.equal((await workflow.upload(pod, store, request)).state.phase, "delivery_invite");
   assert.equal((await workflow.invite(pod, store, request)).state.phase, "delivery_status");
   assert.equal((await workflow.status(pod, store, request)).status, "completed");
@@ -187,4 +187,25 @@ test("serializes concurrent work for one idempotency key", async () => {
   });
   await Promise.all([action(), action(), action()]);
   assert.equal(maximum, 1);
+});
+
+test("a resumed legacy PoD reuses its upload, recipient and level", async () => {
+  const store = memoryStore();
+  const old = input({ level: "pod" });
+  let calls = 0;
+  const request = async (method, path, type, body) => {
+    calls++;
+    if (path === "/api/upload-document") return { uuid: DOCUMENT };
+    assert.deepEqual(JSON.parse(body), { uuid: DOCUMENT, email: old.email, type: "pod", signature_level: "aes" });
+    return { uuid: DOCUMENT, email: old.email, success: "invitation email sent" };
+  };
+  await workflow.upload(old, store, request);
+  const state = await store.load(old.idempotencyKey);
+  state.placement = { signature_level: "pod", page: 1, x: 50, y: 50 };
+  await store.save(old.idempotencyKey, state);
+  const current = input({ document_type: "pod" });
+  await workflow.upload(current, store, request);
+  await assert.rejects(() => workflow.upload({ ...current, level: "qes" }, store, request), /different document/);
+  assert.equal((await workflow.invite(current, store, request)).state.phase, "delivery_status");
+  assert.equal(calls, 2);
 });

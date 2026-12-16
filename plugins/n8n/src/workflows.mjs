@@ -19,21 +19,22 @@ function settings(value) {
     }
     if (part.trim()) names[key] = part.trim();
   }
-  const submittedLevel = (value.level ?? "aes").toLowerCase();
-  const level = submittedLevel === "ees" ? "aes" : submittedLevel;
+  const submittedLevel = (value.level ?? value.signature_level ?? "aes").toLowerCase();
+  const document_type = (value.document_type ?? (submittedLevel === "pod" ? "pod" : "signature")).toLowerCase();
+  const level = submittedLevel === "ees" || (submittedLevel === "pod" && document_type === "pod") ? "aes" : submittedLevel;
   const email = typeof value.email === "string" ? value.email.trim() : "";
   const { page = 1, x = 50, y = 50, reference } = value;
-  if (!["aes", "fes", "qes", "pod"].includes(level)
+  if (!["signature", "pod"].includes(document_type) || !["aes", "fes", "qes"].includes(level)
       || email.length > 254 || !/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(email)
       || (reference !== undefined && (typeof reference !== "string" || reference.length > 120))) {
-    throw new Error("BlockSign benötigt level, eine gültige E-Mail-Adresse und optional reference (maximal 120 Zeichen).");
+    throw new Error("BlockSign benötigt einen gültigen Dokumenttyp, eine Signaturstufe, eine gültige E-Mail-Adresse und optional reference (maximal 120 Zeichen).");
   }
-  if (level !== "pod" && (!Number.isSafeInteger(page) || page < 1
+  if (document_type !== "pod" && (!Number.isSafeInteger(page) || page < 1
       || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0))) {
     throw new Error("Signaturposition ungültig. Seite ab 1 und X/Y als Zahlen ab 0 angeben.");
   }
   return {
-    level, email, ...names, ...(level !== "pod" && { page, x, y }),
+    document_type, level, email, ...names, ...(document_type !== "pod" && { page, x, y }),
     ...(reference !== undefined && { reference }),
   };
 }
@@ -42,7 +43,7 @@ function getState(value, evidence) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("state aus dem vorherigen Ergebnis fehlt.");
   const state = settings(value);
   const { phase } = value;
-  const delivery = state.level === "pod";
+  const delivery = state.document_type === "pod";
   const phases = delivery ? ["delivery_invite", "delivery_status"] : ["prepare", "send", "status"];
   const statusPhases = delivery ? ["delivery_status", "completed", "review"] : ["status", "completed", "review"];
   if (!(evidence ? statusPhases : phases).includes(phase)) throw new Error("Für diesen Schritt ist die BlockSign-Phase ungültig.");
@@ -99,14 +100,14 @@ function sendConfirmed(state, body) {
 }
 
 function statusPath(state) {
-  return state.level === "pod"
+  return state.document_type === "pod"
     ? "/api/documents/signed_status?uuid=" + state.documentId + "&email=" + encodeURIComponent(state.email)
     : "/api/v1/signature-requests/" + state.requestId;
 }
 
 function statusResult(state, response) {
   const { statusCode: httpStatus, body } = response;
-  const delivery = state.level === "pod";
+  const delivery = state.document_type === "pod";
   if (delivery && httpStatus === 404) return pending(state, 60);
   if (httpStatus !== 200) return responseError(state, httpStatus, false);
   if (delivery) {
@@ -127,7 +128,7 @@ async function uploadInput() {
   const state = { ...settings(items[0].json), phase: "upload" };
   const pdf = await this.helpers.getBinaryDataBuffer(0, "file");
   if (!pdfValid(pdf, 10 * 1024 * 1024)) throw new Error("Ein vollständiges PDF bis 10 MiB ist erforderlich.");
-  const path = state.level === "pod" ? "/api/upload-document" : "/api/v1/documents";
+  const path = state.document_type === "pod" ? "/api/upload-document" : "/api/v1/documents";
   return [{ json: { state, url: ORIGIN + path }, binary: {
     file: { ...items[0].binary.file, fileName: "document.pdf", mimeType: "application/pdf" },
   } }];
@@ -140,7 +141,7 @@ async function uploadResult() {
     return [{ json: result(state, "blocked", { reason: "upload_rejected", httpStatus }) }];
   }
   if (httpStatus !== 202) return [{ json: responseError(state, httpStatus, true) }];
-  const delivery = state.level === "pod";
+  const delivery = state.document_type === "pod";
   const documentId = uuid(body?.[delivery ? "uuid" : "document_id"]);
   if (!documentId) return [{ json: review(state, "missing_document_id", httpStatus) }];
   return [{ json: pending({ ...state, phase: delivery ? "delivery_invite" : "prepare", documentId }, 0) }];
@@ -161,7 +162,7 @@ async function planStep() {
   if (phase === "send") return [{ json: { state, method: "POST", url: ORIGIN + requestPath + "/" + requestId + "/send" } }];
   if (phase === "delivery_invite") {
     return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + "/api/invite-for-sign", body: {
-      uuid: documentId, email, type: "pod",
+      uuid: documentId, email, type: "pod", signature_level: level,
       ...(state.signer_firstname && { firstname: state.signer_firstname }),
       ...(state.signer_lastname && { lastname: state.signer_lastname }),
     } } }];
@@ -205,7 +206,7 @@ async function planEvidence() {
   const input = $input.first().json;
   const state = getState(input.state, true);
   const artifact = input.artifact ?? "pdf";
-  if (!["pdf", "audit"].includes(artifact) || (artifact === "audit" && state.level === "pod")) {
+  if (!["pdf", "audit"].includes(artifact) || (artifact === "audit" && state.document_type === "pod")) {
     throw new Error("Verfügbar ist pdf sowie audit für elektronische Signaturen.");
   }
   return [{ json: { state, artifact, url: ORIGIN + statusPath(state) } }];
@@ -216,7 +217,7 @@ async function verifyEvidence() {
   const checked = statusResult(state, $input.first().json);
   if (checked.status !== "completed") return [{ json: { ...checked, fetch: false } }];
   const isPdf = artifact === "pdf";
-  const path = state.level === "pod" ? "/api/download-document?uuid=" + state.documentId
+  const path = state.document_type === "pod" ? "/api/download-document?uuid=" + state.documentId
     : "/api/v1/signature-requests/" + state.requestId + (isPdf ? "/document" : "/audit-trail");
   return [{ json: { ...checked, fetch: true, isPdf, url: ORIGIN + path } }];
 }
@@ -234,7 +235,7 @@ async function pdfResult() {
   }
   const bytes = await this.helpers.getBinaryDataBuffer(0, "file");
   if (!pdfValid(bytes, 16 * 1024 * 1024)) return [{ json: result(state, "blocked", { reason: "invalid_pdf" }) }];
-  const fileName = state.level === "pod" ? state.documentId + ".delivery.pdf" : state.requestId + ".pdf";
+  const fileName = state.document_type === "pod" ? state.documentId + ".delivery.pdf" : state.requestId + ".pdf";
   return [{ json: result(state, "completed", { artifact: "pdf", fileName }), binary: {
     file: { ...$input.first().binary.file, fileName, mimeType: "application/pdf" },
   } }];

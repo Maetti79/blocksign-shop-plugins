@@ -2,10 +2,10 @@ import { connect, credentialFor, fileStore, type ConnectStatus, type ConnectStor
 import { realpathSync, readFileSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { placement } from "../../../packages/typescript/src/blocksign.ts";
-import type { Placement } from "../../../packages/typescript/src/blocksign.ts";
+import type { PlacementInput } from "../../../packages/typescript/src/blocksign.ts";
 
 export type Template = ({ file: string; metafield?: never } | { metafield: string; file?: never }) & {
-  placement?: Partial<Placement>;
+  placement?: PlacementInput;
 };
 export type Recipient = "customer" | "merchant";
 export interface Rule {
@@ -95,7 +95,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     rule.documents = rule.documents.map((document): Template => {
       const spec = placement(document.placement);
-      if (spec.signature_level === "pod" && rule.copies?.length) throw new Error("Signed copies require a signature.");
+      if (spec.document_type === "pod" && rule.copies?.length) throw new Error("Signed copies require a signature.");
       if (document.metafield !== undefined) {
         if (document.file !== undefined || typeof document.metafield !== "string"
           || !/^[a-zA-Z0-9_-]{3,255}\.[a-zA-Z0-9_-]{2,64}$/.test(document.metafield)) {

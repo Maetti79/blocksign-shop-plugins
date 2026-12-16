@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Node.js-App verbindet BlockSign mit weclapp API v2. Teams öffnen ein aktives Angebot, prüfen dessen aktuelles PDF, fordern EES, FES, QES oder einen elektronischen Zustellnachweis an und legen die bestätigte Fassung anschließend als neues, inhaltlich verifiziertes Dokument am selben Angebot ab. Die App akzeptiert, versendet oder bucht keine weclapp-Belege.
+Die selbst gehostete Node.js-App verbindet BlockSign mit weclapp API v2. Teams öffnen ein aktives Angebot, prüfen dessen aktuelles PDF, fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES an und legen die bestätigte Fassung anschließend als neues, inhaltlich verifiziertes Dokument am selben Angebot ab. Die App akzeptiert, versendet oder bucht keine weclapp-Belege.
 
 ## Voraussetzungen
 

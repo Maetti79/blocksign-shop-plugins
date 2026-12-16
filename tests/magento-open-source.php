@@ -7,6 +7,7 @@ foreach (['Client', 'SignatureSettings', 'SignatureWorkflow', 'RequiredSignature
 foreach (['ClientProviderInterface', 'DocumentProviderInterface', 'RequestStoreInterface', 'ArchiveInterface'] as $name) { require_once "$root/Api/$name.php"; }
 require_once "$root/Model/PrivateArchive.php";
 require_once __DIR__ . '/magento-connect-provider.php';
+require_once __DIR__ . '/magento-upgrade.php';
 require_once "$root/Model/Processor.php";
 
 use BlockSign\ESign\Client;
@@ -83,7 +84,7 @@ try {
         $deliveryCalls[] = "$method $path";
         if ($method === 'POST' && $path === '/api/upload-document') { return ['uuid'=>$deliveryId]; }
         if ($method === 'POST' && $path === '/api/invite-for-sign') {
-            ok(json_decode($body, true) === ['uuid'=>$deliveryId,'email'=>$email,'type'=>'pod'], 'wrong POD invitation');
+            ok(json_decode($body, true) === ['uuid'=>$deliveryId,'email'=>$email,'type'=>'pod','signature_level'=>'fes'], 'wrong POD invitation');
             return ['uuid'=>$deliveryId,'email'=>$email,'success'=>'invitation email sent'];
         }
         if ($method === 'GET' && str_starts_with($path, '/api/documents/signed_status?')) { return ['success'=>'Document is signed']; }
@@ -91,7 +92,8 @@ try {
         throw new RuntimeException("unexpected delivery $method $path");
     });
     $deliveryClients = new class($deliveryClient) implements ClientProviderInterface { public function __construct(private Client $client) {} public function get(): Client { return $this->client; } };
-    $delivery = (new Processor($deliveryClients, $provider, new MemoryStore(), new PrivateArchive($dir)))->start(10, 'pod');
+    $delivery = (new Processor($deliveryClients, $provider, new MemoryStore(), new PrivateArchive($dir)))->start(10, 'fes', documentType: 'pod');
+    ok($delivery['level'] === 'fes' && $delivery['document_type'] === 'pod', 'Magento must retain both dimensions');
     ok($delivery['status'] === 'completed' && $delivery['audit_path'] === null, 'POD was not archived without audit');
     ok(count(array_filter($deliveryCalls, static fn($x)=>$x === 'POST /api/invite-for-sign')) === 1, 'POD invitation duplicated');
     echo "PASS Magento assignment, QES/POD, lost-response recovery, duplicate-send guard, PDF and audit filing\n";

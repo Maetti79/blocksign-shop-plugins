@@ -102,6 +102,7 @@ final class Rules
                 throw new \RuntimeException('Invalid BlockSign product timing or fulfillment type.');
             }
             $placement = SignatureSettings::validate([
+                'document_type' => $this->get('documentType', $channel) ?: null,
                 'signature_level' => $this->get('level', $channel) ?: 'aes',
                 'page' => $this->get('page', $channel) ?: 1,
                 'x' => $this->get('x', $channel) === '' ? 50 : $this->get('x', $channel),

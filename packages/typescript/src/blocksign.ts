@@ -1,12 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 
-export type Level = "aes" | "fes" | "qes" | "pod";
-export interface Placement {
-  signature_level: Level;
-  page: number;
-  x: number;
-  y: number;
-}
+export type DocumentType = "signature" | "pod";
+export type Level = "aes" | "fes" | "qes";
+export type Placement =
+  | { document_type: "signature"; signature_level: Level; page: number; x: number; y: number }
+  | { document_type: "pod"; signature_level: Level };
+
 export interface SignerName {
   signer_firstname?: string;
   signer_lastname?: string;
@@ -29,7 +28,7 @@ export interface Document {
   signer?: SignerName;
   file: string;
   hash: string;
-  placement: Placement;
+  placement: PlacementInput;
   phase: "upload" | "upload_pending_review" | "prepare" | "prepare_pending_review" | "send" | "verify_send" | "status" | "delivery_invite" | "delivery_invite_pending_review" | "delivery_status";
   completed: boolean;
   documentId?: string;
@@ -47,21 +46,40 @@ export function sha256(body: Uint8Array): string {
   return createHash("sha256").update(body).digest("hex");
 }
 
-type PlacementInput = Partial<Pick<Placement, "page" | "x" | "y">> & {
-  signature_level?: Level | "ees" | Uppercase<Level | "ees"> | "PoD";
-};
+export interface PlacementInput {
+  document_type?: DocumentType | "PoD" | "POD" | "Signature";
+  // Older packages wrote "pod" into the level. It is an input alias only.
+  signature_level?: Level | "ees" | Uppercase<Level | "ees"> | "pod" | "POD" | "PoD";
+  page?: number;
+  x?: number;
+  y?: number;
+}
 
 export function placement(value: PlacementInput = {}): Placement {
   const { signature_level = "aes", page = 1, x = 50, y = 50 } = value;
-  const level = signature_level.toLowerCase();
-  if (level === "pod") return { signature_level: "pod", page: 1, x: 50, y: 50 };
-  const settings = { signature_level: (level === "ees" ? "aes" : level) as Level, page, x, y };
-  if (!["aes", "fes", "qes"].includes(settings.signature_level)
-      || !Number.isSafeInteger(settings.page) || settings.page < 1
-      || ![settings.x, settings.y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0)) {
-    throw new Error("Invalid BlockSign document placement.");
+  const raw = signature_level.toLowerCase();
+  const kind = value.document_type === undefined ? (raw === "pod" ? "pod" : "signature") : value.document_type.toLowerCase();
+  const level = raw === "ees" || (raw === "pod" && kind === "pod") ? "aes" : raw;
+  if (level !== "aes" && level !== "fes" && level !== "qes") throw new Error("Invalid BlockSign signature level.");
+  if (kind === "pod") return { document_type: "pod", signature_level: level };
+  if (kind !== "signature" || !Number.isSafeInteger(page) || page < 1
+      || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0)) {
+    throw new Error("Invalid BlockSign document type or placement.");
   }
-  return settings;
+  return { document_type: "signature", signature_level: level, page, x, y };
+}
+
+export function isDelivery(value: PlacementInput): boolean {
+  return placement(value).document_type === "pod";
+}
+
+// Preserve pre-upgrade invitation keys for existing signatures and legacy delivery proofs.
+export function placementIdentity(value: PlacementInput) {
+  const spec = placement(value);
+  if (spec.document_type === "pod") {
+    return spec.signature_level === "aes" ? { signature_level: "pod", page: 1, x: 50, y: 50 } : spec;
+  }
+  return { signature_level: spec.signature_level, page: spec.page, x: spec.x, y: spec.y };
 }
 
 function completePdf(pdf: unknown): pdf is Buffer {
@@ -129,7 +147,7 @@ export async function advance(
 ): Promise<boolean> {
   if (document.completed || document.phase.endsWith("_pending_review")) return false;
   const position = placement(document.placement);
-  const delivery = position.signature_level === "pod";
+  const delivery = position.document_type === "pod";
   const name = signerName(document.signer);
   document.placement = position;
   if (document.signer) document.signer = name;
@@ -160,20 +178,23 @@ export async function advance(
   }
 
   if (document.phase === "prepare" || document.phase === "delivery_invite") {
-    const sendingDelivery = document.phase === "delivery_invite";
+    if ((document.phase === "delivery_invite") !== delivery) throw new Error("BlockSign document type mismatch.");
+    const sendingDelivery = delivery;
     const fileId = uuid(document.documentId);
     stage(sendingDelivery ? "delivery_invite_pending_review" : "prepare_pending_review");
     try {
       if (sendingDelivery) {
         const invitation = json(await request("POST", "/api/invite-for-sign", "application/json", JSON.stringify({
-          uuid: fileId, email, type: "pod", firstname: name.signer_firstname, lastname: name.signer_lastname,
+          uuid: fileId, email, type: "pod", signature_level: position.signature_level,
+          firstname: name.signer_firstname, lastname: name.signer_lastname,
         })));
         if (invitation.uuid !== fileId || String(invitation.email).toLowerCase() !== email.toLowerCase()
             || invitation.success !== "invitation email sent") throw new Error("BlockSign did not confirm the expected recipient.");
         stage("delivery_status");
       } else {
         const prepared = json(await request("POST", "/api/v1/signature-requests", "application/json", JSON.stringify({
-          document_id: fileId, signer_email: email, ...name, ...position,
+          document_id: fileId, signer_email: email, ...name, signature_level: position.signature_level,
+          page: position.page, x: position.x, y: position.y,
         })));
         document.requestId = uuid(prepared.request_id);
         stage("send");
@@ -230,7 +251,7 @@ export async function evidence(
   document: Document, request: Transport, kind?: "pdf" | "audit",
 ): Promise<{ name: string; content: Buffer }[]> {
   if (!document.completed) throw new Error("Unconfirmed BlockSign document.");
-  const delivery = document.placement.signature_level === "pod";
+  const delivery = isDelivery(document.placement);
   const id = uuid(delivery ? document.documentId : document.requestId);
   const files: { name: string; content: Buffer }[] = [];
   if (kind !== "audit") {

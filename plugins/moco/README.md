@@ -45,7 +45,7 @@ Live acceptance remains open for an authorized MOCO test account and BlockSign t
 
 ## Deutsche Kurzfassung
 
-Die App bindet MOCO-Angebote über die aktuelle offizielle API an. Ein berechtigter Mitarbeitender prüft das aktuelle Angebots-PDF, bestätigt die am Angebot hinterlegte Empfängeradresse, startet EES, FES, QES oder Zustellnachweis, verfolgt den Status und legt die bestätigte Fassung als neuen, über den vollständigen SHA-256-Wert benannten Anhang am selben Angebot ab. Die App aktiviert oder versendet die MOCO-Kundenfreigabe nicht und verändert weder Angebot noch Abrechnung. Die Live-Abnahme mit freigeschalteten Testkonten ist noch offen.
+Die App bindet MOCO-Angebote über die aktuelle offizielle API an. Ein berechtigter Mitarbeitender prüft das aktuelle Angebots-PDF, bestätigt die am Angebot hinterlegte Empfängeradresse, startet eine Signatur oder einen Zustellnachweis mit EES, FES oder QES, verfolgt den Status und legt die bestätigte Fassung als neuen, über den vollständigen SHA-256-Wert benannten Anhang am selben Angebot ab. Die App aktiviert oder versendet die MOCO-Kundenfreigabe nicht und verändert weder Angebot noch Abrechnung. Die Live-Abnahme mit freigeschalteten Testkonten ist noch offen.
 
 ## BlockSign Connect
 

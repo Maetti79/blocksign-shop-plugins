@@ -20,18 +20,20 @@ final class Processor
         private ArchiveInterface $archive
     ) {}
 
-    public function start(int $invoiceId, string $level, int $page = 1, float $x = 50, float $y = 50): array
+    public function start(int $invoiceId, string $level, int $page = 1, float $x = 50, float $y = 50, ?string $documentType = null): array
     {
         $document = $this->documents->get($invoiceId);
-        $level = strtolower($level) === 'ees' ? 'aes' : strtolower($level);
-        $placement = SignatureSettings::validate(['signature_level' => $level, 'page' => $page, 'x' => $x, 'y' => $y]);
+        $placement = SignatureSettings::validate([
+            'document_type' => $documentType, 'signature_level' => $level, 'page' => $page, 'x' => $x, 'y' => $y,
+        ]);
         $state = ['signer_email' => $document['email'],
             'signer_firstname' => $document['signer_firstname'] ?? '',
             'signer_lastname' => $document['signer_lastname'] ?? '',
             'phase' => 'upload', 'completed' => false,
             'agreement_hash' => hash('sha256', $document['pdf']), 'placement' => $placement];
         $row = $this->requests->claim(['invoice_id' => $document['invoice_id'], 'order_id' => $document['order_id'],
-            'recipient_email' => $document['email'], 'pdf_hash' => $state['agreement_hash'], 'level' => $level,
+            'recipient_email' => $document['email'], 'pdf_hash' => $state['agreement_hash'],
+            'document_type' => $placement['document_type'], 'level' => $placement['signature_level'],
             'state' => $state, 'pdf_path' => null, 'audit_path' => null]);
         return $this->process($row, $document);
     }
@@ -64,7 +66,7 @@ final class Processor
         };
         $workflow->advance($row['state'], $persist, static fn () => $document['pdf']);
         if (!RequiredSignatures::complete($row['state'])) { return $row; }
-        $delivery = $row['level'] === SignatureSettings::DELIVERY_PROOF;
+        $delivery = SignatureSettings::isDelivery($row['state']['placement']);
         $requestId = (string) ($delivery ? $row['state']['document_id'] : $row['state']['request_id']);
         $pdf = $delivery ? $client->deliveryPdf($requestId) : $client->signedPdf($requestId);
         $audit = $delivery ? null : $client->auditTrail($requestId);

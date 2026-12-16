@@ -88,6 +88,8 @@ class BlockSign:
         return identifier(result.get("uuid" if delivery else "document_id"))
 
     def prepare(self, document, email, level, page, x, y, firstname=None, lastname=None):
+        if level not in ("aes", "fes", "qes"):
+            raise ServiceError()
         result = self._call("POST", "/api/v1/signature-requests", payload={
             "document_id": identifier(document), "signer_email": email, "signature_level": level,
             "page": page, "x": x, "y": y, **recipient_names(firstname, lastname),
@@ -99,9 +101,11 @@ class BlockSign:
         if not (result.get("sent_at") or result.get("completed") is True or result.get("sent_now") == 1):
             raise ServiceError()
 
-    def invite(self, document, email, firstname=None, lastname=None):
+    def invite(self, document, email, firstname=None, lastname=None, *, level="aes"):
+        if level not in ("aes", "fes", "qes"):
+            raise ServiceError()
         result = self._call("POST", "/api/invite-for-sign", payload={
-            "uuid": identifier(document), "email": email, "type": "pod",
+            "uuid": identifier(document), "email": email, "type": "pod", "signature_level": level,
             **recipient_names(firstname, lastname, delivery=True),
         })
         if (result.get("uuid") != document or str(result.get("email", "")).casefold() != email.casefold()

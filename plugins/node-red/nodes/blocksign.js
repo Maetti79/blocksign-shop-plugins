@@ -42,7 +42,8 @@ function inputOf(msg, config) {
     // A name configured for one fixed address must never follow an email override.
     signer_firstname: supplied.signer_firstname ?? (!supplied.email || supplied.email === config.email ? config.signer_firstname : undefined),
     signer_lastname: supplied.signer_lastname ?? (!supplied.email || supplied.email === config.email ? config.signer_lastname : undefined),
-    level: supplied.level || config.level,
+    document_type: supplied.document_type ?? (supplied.level?.toLowerCase() === "pod" ? "pod" : config.document_type || undefined),
+    level: supplied.level ?? supplied.signature_level ?? config.level,
     page: supplied.page === undefined ? config.page : supplied.page,
     x: supplied.x === undefined ? config.x : supplied.x,
     y: supplied.y === undefined ? config.y : supplied.y,

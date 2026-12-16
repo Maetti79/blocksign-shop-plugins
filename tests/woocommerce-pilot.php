@@ -623,7 +623,7 @@ $_POST[\BlockSign\WooCommerce\DOCUMENT_META] = '72';
 $hooks['woocommerce_admin_process_product_object']($product);
 $order = new WC_Order([]);
 $hooks['woocommerce_checkout_create_order']($order);
-check($order->state['documents'][0]['file'] === $libraryFile && $order->state['documents'][0]['placement'] === $placement,
+check($order->state['documents'][0]['file'] === $libraryFile && $order->state['documents'][0]['placement'] === ['document_type' => 'signature'] + $placement,
     'the selected library PDF and its placement must take precedence');
 $placement['x'] = 35.5;
 $libraryEntry->post_content = json_encode(['file' => $libraryFile, 'placement' => $placement], JSON_THROW_ON_ERROR);

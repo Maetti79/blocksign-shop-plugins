@@ -7,8 +7,8 @@ Das Plugin verbindet sich über Streamable HTTP mit `https://blocksign.io/mcp` u
 ## PDF für eine Signatur oder einen Zustellnachweis
 
 1. Hänge das Original-PDF aus dem Quellsystem an. Lade es mit `upload_document` hoch und verwende die erhaltene Dokument-ID für diesen Vorgang. Ein erneuter Statusabruf benötigt keinen weiteren Upload.
-2. Gib die E-Mail-Adresse an. Vor- und Nachname sind optional. Für eine Signatur verwende EES (`aes`), FES oder QES sowie Seite ab 1 und X/Y in PDF-Punkten ab der linken oberen Ecke.
-3. Für einen Zustellnachweis muss der Server `document_type=pod` anbieten. Verwende dann `prepare_signature_request` ohne Signaturposition. Fehlt diese Möglichkeit, stoppe vor dem Versand. Eine Signatur wäre ein anderes Verfahren.
+2. Gib die E-Mail-Adresse an. Vor- und Nachname sind optional. Wähle für eine Signatur oder einen Zustellnachweis jeweils die Stufe EES (`aes`), FES (`fes`) oder QES (`qes`). Nur Signaturen brauchen Seite ab 1 und X/Y in PDF-Punkten ab der linken oberen Ecke.
+3. Für einen Zustellnachweis muss der Server `document_type=pod` und die gewählte Stufe über `signature_level` anbieten. Verwende dann `prepare_signature_request` ohne Signaturposition. Fehlt diese Möglichkeit, stoppe vor dem Versand. Eine Signatur wäre ein anderes Verfahren.
 4. Prüfe den Empfänger und das Verfahren. Erst nach ausdrücklicher Freigabe mit `send_signature_request` versenden. Bei unklarer Antwort den bestehenden Vorgang prüfen.
 
 BlockSign Billing zählt im gewählten Workspace je abgeschlossener Signatur oder bestätigter Zustellung eine Einheit. Ein PoD bleibt als Zustellnachweis gekennzeichnet. Die Verfügbarkeit der PoD-Option hängt vom veröffentlichten MCP-Server ab.

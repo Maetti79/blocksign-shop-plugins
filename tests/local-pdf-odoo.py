@@ -35,10 +35,11 @@ class OdooPdf(unittest.TestCase):
         self.assertEqual(self.api.upload(PDF, True), DOC)
         self.api._call.assert_called_with("POST", "/api/upload-document", file=PDF)
         self.api._call.return_value = {"uuid": DOC, "email": EMAIL, "success": "invitation email sent"}
-        self.api.invite(DOC, EMAIL, False, "Ng")
-        self.api._call.assert_called_with("POST", "/api/invite-for-sign", payload={
-            "uuid": DOC, "email": EMAIL, "lastname": "Ng", "type": "pod",
-        })
+        for level in ("aes", "fes", "qes"):
+            self.api.invite(DOC, EMAIL, False, "Ng", level=level)
+            self.api._call.assert_called_with("POST", "/api/invite-for-sign", payload={
+                "uuid": DOC, "email": EMAIL, "lastname": "Ng", "type": "pod", "signature_level": level,
+            })
         self.assertEqual(self.api.status(DOC, EMAIL), "waiting")
         self.api._call.return_value = {"success": "Document is signed"}
         self.assertEqual(self.api.status(DOC, EMAIL), "pdf")
@@ -50,6 +51,8 @@ class OdooPdf(unittest.TestCase):
                 self.api.invite(DOC, EMAIL, value)
         with self.assertRaises(ServiceError):
             self.api.upload(b"%PDF-1.7", False)
+        with self.assertRaises(ServiceError):
+            self.api.invite(DOC, EMAIL, level="pod")
         self.api._call.assert_not_called()
 
 

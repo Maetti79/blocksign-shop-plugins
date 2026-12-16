@@ -1,6 +1,6 @@
 # BlockSign eSign for Magento Open Source / Adobe Commerce
 
-Native Magento 2 module for sending an existing invoice PDF to the invoice's assigned order customer. The command supports EES, FES, QES and electronic proof of delivery, reconciles status without repeating uncertain invitations, and writes the confirmed PDF plus the signature audit trail to private Magento `var/blocksign/<order-id>/` storage.
+Native Magento 2 module for sending an existing invoice PDF to the invoice's assigned order customer. The command supports signatures and electronic proof of delivery at EES, FES or QES level, reconciles status without repeating uncertain invitations, and writes the confirmed PDF plus the signature audit trail to private Magento `var/blocksign/<order-id>/` storage.
 
 ## Requirements and installation
 
@@ -23,13 +23,15 @@ To use BlockSign Connect, set `BLOCKSIGN_CONNECT_FILE` to an absolute private pa
 
 ## Use
 
+Choose `--type=signature` or `--type=pod` and independently set `--level=aes` (EES), `--level=fes` or `--level=qes`. Run `bin/magento setup:upgrade` before resuming existing jobs. It retains legacy PoD requests as delivery with EES and preserves request IDs. Only signatures use page and coordinates.
+
 Send the invoice identified by its numeric Magento `sales_invoice.entity_id`:
 
 ```bash
 bin/magento blocksign:esign:send 42 --level=ees
 bin/magento blocksign:esign:send 43 --level=fes --page=1 --x=50 --y=50
 bin/magento blocksign:esign:send 44 --level=qes --page=1 --x=50 --y=50
-bin/magento blocksign:esign:send 45 --level=pod
+bin/magento blocksign:esign:send 45 --type=pod --level=fes
 ```
 
 Run reconciliation from cron, with only one active worker per installation:

@@ -103,9 +103,10 @@ final class Client
     public function prepare(string $document, array $signer, array $placement): string
     {
         $position = SignatureSettings::validate($placement);
-        if ($position['signature_level'] === SignatureSettings::DELIVERY_PROOF) {
+        if (SignatureSettings::isDelivery($position)) {
             throw new \InvalidArgumentException('Use inviteDelivery for proof of delivery.');
         }
+        unset($position['document_type']); // API v1 defaults to a signature request.
         $body = ['document_id' => self::uuid($document)] + SignatureSettings::recipient($signer) + $position
             + array_intersect_key($placement + $signer, array_flip(['width', 'height', 'legal_regime']));
         $result = ($this->request)('POST', '/api/v1/signature-requests', 'application/json', json_encode($body, JSON_THROW_ON_ERROR));
@@ -128,11 +129,12 @@ final class Client
         return ($this->request)('GET', '/api/v1/documents/' . self::uuid($document), 'application/json', '');
     }
 
-    public function inviteDelivery(string $document, string $recipient, array $names = []): void
+    public function inviteDelivery(string $document, string $recipient, array $names = [], string $level = 'aes'): void
     {
+        $spec = SignatureSettings::validate(['document_type' => 'pod', 'signature_level' => $level]);
         $signer = SignatureSettings::recipient(['signer_email' => $recipient] + $names);
         $body = json_encode(array_filter([
-            'uuid' => self::uuid($document), 'email' => $recipient, 'type' => 'pod',
+            'uuid' => self::uuid($document), 'email' => $recipient, 'type' => 'pod', 'signature_level' => $spec['signature_level'],
             'firstname' => $signer['signer_firstname'] ?? null, 'lastname' => $signer['signer_lastname'] ?? null,
         ], static fn ($value) => $value !== null), JSON_THROW_ON_ERROR);
         $result = ($this->request)('POST', '/api/invite-for-sign', 'application/json', $body);

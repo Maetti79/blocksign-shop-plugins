@@ -1,6 +1,6 @@
 # BlockSign eSign für epilot
 
-Die selbst gehostete Web-App verbindet private PDF-Dateien aus einem epilot-Vorgang mit BlockSign. Mitarbeitende prüfen das unveränderte PDF, starten EES, FES, QES oder einen elektronischen Zustellnachweis und legen die bestätigte Fassung anschließend als neue private Datei am selben epilot-Vorgang ab. Der Quellvorgang und seine Originaldatei werden nicht überschrieben.
+Die selbst gehostete Web-App verbindet private PDF-Dateien aus einem epilot-Vorgang mit BlockSign. Mitarbeitende prüfen das unveränderte PDF, starten eine Signatur oder einen Zustellnachweis mit EES, FES oder QES und legen die bestätigte Fassung anschließend als neue private Datei am selben epilot-Vorgang ab. Der Quellvorgang und seine Originaldatei werden nicht überschrieben.
 
 ## Voraussetzungen und Einrichtung
 
@@ -25,7 +25,7 @@ Die selbst gehostete Web-App verbindet private PDF-Dateien aus einem epilot-Vorg
 
 1. Einen Vorgang in epilot öffnen und dessen UUID an die App übergeben, beispielsweise `/epilot?record=123e4567-e89b-42d3-a456-426614174000`.
 2. Die App liest ausschließlich direkte File-Relationen aus dem konfigurierten Attribut. Ein noch unbelegtes oder fehlendes optionales Dateiattribut wird als leere Dokumentliste behandelt. Angezeigt werden private PDFs aus derselben epilot-Organisation bis 10 MiB. Vor dem Versand werden Vorgang, Organisation, Relation, Dateiname, Größe, Änderungszeit und – sofern von epilot geliefert – der Datei-ETag erneut geprüft. epilot liefert für Downloads einen 15 Minuten gültigen, vorsignierten S3-Link; der Access Token wird nicht an S3 gesendet. [File API](https://docs.epilot.io/docs/files/file-api/) · [API-Changelog](https://docs.epilot.io/api/changelog/)
-3. Empfängeradresse, EES/FES/QES oder Zustellnachweis, Seite und Position eingeben. epilot-Schemas sind anpassbar, daher liest die App keine vermeintliche Empfängeradresse aus einem kundenspezifischen Feld aus.
+3. Empfängeradresse eingeben, Signatur oder Zustellnachweis wählen und EES, FES oder QES festlegen. Bei Signaturen Seite und Position ergänzen. epilot-Schemas sind anpassbar, daher liest die App keine vermeintliche Empfängeradresse aus einem kundenspezifischen Feld aus.
 4. Nach Abschluss Status, bestätigtes PDF und Signatur-Audit-Trail abrufen. Eine unklare Versandantwort wird geprüft und niemals durch eine zweite Einladung aufgelöst.
 5. **In epilot ablegen** lädt das bestätigte PDF über epilots dreistufigen Ablauf hoch: Upload-URL anfordern, Binärdaten per `PUT` übertragen, private File-Entität speichern und diese am ursprünglichen Vorgang referenzieren. Anschließend werden Organisation, Sichtbarkeit, Relation, Größe und SHA-256 des erneut heruntergeladenen PDFs geprüft. [Upload-Ablauf](https://docs.epilot.io/docs/files/file-api/#uploading-files)
 

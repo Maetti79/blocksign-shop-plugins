@@ -71,7 +71,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     if (method === "POST" && pathname === "/api/invite-for-sign") {
-      assert.deepEqual(JSON.parse(body), { uuid: deliveryId, email, type: "pod", firstname: "Jörg", lastname: "Ng" });
+      assert.deepEqual(JSON.parse(body), { uuid: deliveryId, email, type: "pod", signature_level: "qes", firstname: "Jörg", lastname: "Ng" });
       json(response, 200, { uuid: deliveryId, email, success: "invitation email sent" });
       return;
     }
@@ -115,7 +115,7 @@ function parent(level) {
   });
 
   add("Manual", "manualTrigger", 1, {});
-  const fields = { level, email, signer_firstname: " Jörg ", signer_lastname: "Ng", page: 2, x: 25, y: 30, reference: "Auftrag-1" };
+  const fields = { document_type: delivery ? "pod" : "signature", level: delivery ? "qes" : level, email, signer_firstname: " Jörg ", signer_lastname: "Ng", page: 2, x: 25, y: 30, reference: "Auftrag-1" };
   code("Fixture", `return [{ json: ${JSON.stringify(fields)}, binary: { file: {
     data: "${pdf.toString("base64")}", fileName: "fixture.pdf", mimeType: "application/pdf"
   } } }];`);

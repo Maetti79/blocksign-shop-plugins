@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { evidence } from "../../../packages/typescript/src/blocksign.ts";
+import { evidence, isDelivery } from "../../../packages/typescript/src/blocksign.ts";
 import type { Transport } from "../../../packages/typescript/src/blocksign.ts";
 import { mailbox } from "./config.ts";
 import type { Config, Recipient } from "./config.ts";
@@ -42,7 +42,7 @@ export function queued(job: Job): boolean {
 // One document per tick. A lost handoff acknowledgement must never cause a duplicate.
 export async function sendCopies(job: Job, config: Config, blocksign: Transport, persist: () => void, deliver: Deliver) {
   const document = job.documents.find((doc) => recipients.some((r) => doc.copies?.[r] === "queued"));
-  if (!document?.copies || !document.completed || document.placement.signature_level === "pod") return;
+  if (!document?.copies || !document.completed || isDelivery(document.placement)) return;
   const copies = document.copies;
   const [file] = await evidence(document, blocksign, "pdf");
   for (const recipient of recipients) {

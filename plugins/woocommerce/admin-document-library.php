@@ -67,7 +67,7 @@ function document_library_form(): void
     $noticeKey = DOCUMENT_ACTION . '_' . get_current_user_id();
     $notice = get_transient($noticeKey);
     delete_transient($noticeKey);
-    $levels = ['aes' => 'EES', 'fes' => 'FES', 'qes' => 'QES', 'pod' => 'Proof of delivery'];
+    $levels = ['aes' => 'EES', 'fes' => 'FES', 'qes' => 'QES'];
 
     echo '<hr><section aria-labelledby="blocksign-library-title"><h2 id="blocksign-library-title">Document library</h2>';
     echo '<p>Upload an agreement PDF and set where recipients sign. Select the saved document in a product’s General settings to use it as that product’s first required PDF.</p>';
@@ -83,8 +83,9 @@ function document_library_form(): void
             if ($placement === null) {
                 continue;
             }
-            $summary = $levels[$placement['signature_level']];
-            if ($placement['signature_level'] !== SignatureSettings::DELIVERY_PROOF) {
+            $summary = (SignatureSettings::isDelivery($placement) ? 'Proof of delivery' : 'Signature')
+                . ' · ' . $levels[$placement['signature_level']];
+            if (!SignatureSettings::isDelivery($placement)) {
                 $summary .= sprintf(' · Page %d · X %s · Y %s', $placement['page'], $placement['x'], $placement['y']);
             }
             printf('<li><a href="%s" aria-label="%s">%s</a> · %s</li>',
@@ -114,7 +115,8 @@ function document_library_form(): void
     if (!$editing) {
         echo '<tr><th scope="row"><label for="blocksign-document-pdf">Agreement PDF</label></th><td><input id="blocksign-document-pdf" name="document_pdf" type="file" accept=".pdf,application/pdf" aria-describedby="blocksign-document-pdf-help" required><p class="description" id="blocksign-document-pdf-help">Up to 10 MiB. The PDF stays in the private BlockSign directory.</p></td></tr>';
     }
-    echo '<tr><th scope="row"><label for="blocksign-document-level">Signature level or proof of delivery</label></th><td><select id="blocksign-document-level" name="document_level" aria-describedby="blocksign-document-level-help">';
+    document_type_field('document_type', $placement);
+    echo '<tr><th scope="row"><label for="blocksign-document-level">Signature level</label></th><td><select id="blocksign-document-level" name="document_level" aria-describedby="blocksign-document-level-help">';
     foreach ($levels as $value => $label) {
         printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($placement['signature_level'], $value, false), esc_html($label));
     }
@@ -151,6 +153,7 @@ function handle_document_save(): never
             throw new InvalidArgumentException('Enter a document name of up to 120 characters.');
         }
         $placement = SignatureSettings::validate([
+            'document_type' => admin_post_field('document_type') ?: null,
             'signature_level' => admin_post_field('document_level'), 'page' => admin_post_field('document_page'),
             'x' => admin_post_field('document_x'), 'y' => admin_post_field('document_y'),
         ]);

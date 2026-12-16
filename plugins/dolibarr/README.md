@@ -45,7 +45,7 @@ Live acceptance remains open for an authorized Dolibarr 24.0 test installation a
 
 ## Deutsche Kurzfassung
 
-Die App bindet Dolibarr 24.0.x über die offizielle REST-API an. Ein berechtigter Mitarbeitender prüft ein vorhandenes Auftrags-PDF, startet EES, FES, QES oder Zustellnachweis, verfolgt den Status und legt die per SHA-256 geprüfte bestätigte Fassung ohne Überschreiben am selben Auftrag ab. Rechte und Mandant ergeben sich ausschließlich aus dem eingeschränkten Dolibarr-API-Benutzer und der optional fest konfigurierten Entity. Die Live-Abnahme mit freigeschalteten Testkonten ist noch offen.
+Die App bindet Dolibarr 24.0.x über die offizielle REST-API an. Ein berechtigter Mitarbeitender prüft ein vorhandenes Auftrags-PDF, startet eine Signatur oder einen Zustellnachweis mit EES, FES oder QES, verfolgt den Status und legt die per SHA-256 geprüfte bestätigte Fassung ohne Überschreiben am selben Auftrag ab. Rechte und Mandant ergeben sich ausschließlich aus dem eingeschränkten Dolibarr-API-Benutzer und der optional fest konfigurierten Entity. Die Live-Abnahme mit freigeschalteten Testkonten ist noch offen.
 
 ## BlockSign Connect
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { advance, evidence } from "../../../packages/typescript/src/blocksign.ts";
+import { advance, evidence, isDelivery } from "../../../packages/typescript/src/blocksign.ts";
 import type { Transport } from "../../../packages/typescript/src/blocksign.ts";
 import { signingScopes } from "../../../packages/typescript/src/connect.ts";
 import { allows } from "../../../packages/typescript/src/gate.ts";
@@ -213,7 +213,7 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
     }
     if (pending || queued(job) || config.archive) {
       await workspace(!!pending && ["upload", "prepare", "delivery_invite"].includes(pending.phase),
-        pending?.placement.signature_level === "pod");
+        !!pending && isDelivery(pending.placement));
     }
     if (pending) {
       if (job.kind === "draft" && (await api.customerEmail(job.customer))?.toLowerCase() !== job.email.toLowerCase()) {

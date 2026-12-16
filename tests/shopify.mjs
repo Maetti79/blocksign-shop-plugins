@@ -94,7 +94,7 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
         signer_firstname: "Jörg", signer_lastname: "Ng", page: 1, x: 50, y: 50, signature_level: "aes" });
     }
     if (path === "/api/invite-for-sign") {
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", firstname: "Jörg", lastname: "Ng" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", signature_level: "qes", firstname: "Jörg", lastname: "Ng" });
     }
     if (path === "/api/v1/documents" || path === "/api/upload-document") {
       return path === "/api/v1/documents" ? { document_id: documentId } : { uuid: documentId };
@@ -116,7 +116,7 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
     files: root, archive, includeCustomerName: true, rules: [
       { variant: variantId, flow: "after_payment", mode: "download", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
       { variant: onlyDraftVariant, flow: "before_payment", slug: "private-access", mode: "membership", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
-      { tag: "blocksign-versand", flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf", placement: { signature_level: "pod" } }] },
+      { tag: "blocksign-versand", flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf", placement: { document_type: "pod", signature_level: "qes" } }] },
     ],
   }, api, client);
   t.after(async () => {

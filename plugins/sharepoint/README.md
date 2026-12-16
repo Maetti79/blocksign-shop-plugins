@@ -1,6 +1,6 @@
 # BlockSign eSign für Microsoft SharePoint · 0.1.0
 
-Die selbst gehostete Node.js-App verbindet einen fest freigegebenen SharePoint-Vertragsordner mit BlockSign. Mitarbeitende prüfen ein PDF, starten EES, FES, QES oder einen elektronischen Zustellnachweis, verfolgen den Status und laden bestätigtes PDF beziehungsweise Audit-Trail herunter. Das bestätigte PDF kann anschließend in einen getrennten SharePoint-Nachweisordner geschrieben und per SHA-256 erneut geprüft werden.
+Die selbst gehostete Node.js-App verbindet einen fest freigegebenen SharePoint-Vertragsordner mit BlockSign. Mitarbeitende prüfen ein PDF, starten eine Signatur oder einen Zustellnachweis mit EES, FES oder QES, verfolgen den Status und laden bestätigtes PDF beziehungsweise Audit-Trail herunter. Das bestätigte PDF kann anschließend in einen getrennten SharePoint-Nachweisordner geschrieben und per SHA-256 erneut geprüft werden.
 
 ## Voraussetzungen und Rechte
 
