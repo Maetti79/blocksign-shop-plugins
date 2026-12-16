@@ -128,6 +128,25 @@ Hausverwaltungen prüfen ein PDF am casavi-Ticket, fordern eine Signatur oder ei
 
 Bau- und Projektteams prüfen ein Abnahme-, Nachtrags- oder Übergabe-PDF am OpenProject-Arbeitspaket, fordern eine Signatur oder einen Zustellnachweis an und legen die bestätigte, inhaltlich geprüfte Fassung am selben Arbeitspaket ab. [OpenProject einrichten](../../plugins/openproject/README.md)
 
+
+### Jira Cloud
+
+| Funktion | Jira Cloud |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | PDF-Anlagen an Vorgängen in einem fest konfigurierten Projekt |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
+| Inhaltsgleiche Einladungen aus parallelen Seiten verhindern | Ja |
+| Bestätigtes PDF am ursprünglichen Vorgang ablegen und prüfen | Ja · neue Anlage, tenantgebundener Download und SHA-256-Prüfung |
+| Rechte und Datensatzzuordnung prüfen | Ja · Jira-Rechte, erwartete Konto-ID, festes Projekt, Vorgang und Anlagenrevision |
+| Plattformbeschränkungen | Empfänger wird manuell eingegeben; API-Token-Modus nur für intern betriebene Automatisierung, nicht für einen verteilten SaaS-Dienst |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs |
+| End-to-End-Abnahme mit freigeschaltetem Konto | Offen |
+
+Projekt- und Bauteams prüfen eine Freigabe, ein Leistungsverzeichnis, einen Nachtrag oder ein Übergabe-PDF am Jira-Vorgang, fordern Signatur oder Zustellnachweis an und legen die bestätigte, inhaltlich geprüfte Fassung am selben Vorgang ab. [Jira Cloud einrichten](../../plugins/jira-cloud/README.md)
+
 ## Vermietungs-Integrationen
 
 | Funktion | Rentman |

@@ -70,6 +70,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | Utility | epilot | 0.2.2 | [Guide](plugins/epilot/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Property management | casavi | 0.2.2 | [Guide](plugins/casavi/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Construction | OpenProject | 0.2.2 | [Guide](plugins/openproject/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Project management | Jira Cloud | 0.1.0 | [Guide](plugins/jira-cloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Rental | Rentman | 0.2.2 | [Guide](plugins/rentman/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Storage | Nextcloud | 0.2.3 | [Guide](plugins/nextcloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Storage | Microsoft SharePoint | 0.1.0 | [Guide](plugins/sharepoint/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

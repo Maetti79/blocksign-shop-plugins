@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 integration="${1:-}"
 case "$integration" in
-  jtl-wawi|pipedrive|hubspot|salesforce|lexware-office|qonekto|erpnext|dolibarr|moco|personio|easyverein|epilot|smartrecruiters|business-central|openproject|casavi|rentman|sharepoint) ;;
-  *) printf 'Usage: %s <jtl-wawi|pipedrive|hubspot|salesforce|lexware-office|qonekto|erpnext|dolibarr|moco|personio|easyverein|epilot|smartrecruiters|business-central|openproject|casavi|rentman|sharepoint>\n' "$0" >&2; exit 2 ;;
+  jtl-wawi|pipedrive|hubspot|salesforce|lexware-office|qonekto|erpnext|dolibarr|moco|personio|easyverein|epilot|smartrecruiters|business-central|openproject|jira-cloud|casavi|rentman|sharepoint) ;;
+  *) printf 'Usage: %s <jtl-wawi|pipedrive|hubspot|salesforce|lexware-office|qonekto|erpnext|dolibarr|moco|personio|easyverein|epilot|smartrecruiters|business-central|openproject|jira-cloud|casavi|rentman|sharepoint>\n' "$0" >&2; exit 2 ;;
 esac
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
