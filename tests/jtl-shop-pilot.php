@@ -8,6 +8,7 @@ namespace JTL\DB {
 
 namespace {
     use BlockSign\ESign\Client;
+    use BlockSign\ESign\EvidenceArchive;
     use BlockSign\ESign\SignatureWorkflow;
     use JTL\DB\DbInterface;
     use Plugin\blocksign_esign\Orders;
@@ -71,7 +72,7 @@ namespace {
     require ($argv[1] ?? 'build/blocksign_esign') . '/src/load.php';
     $files = sys_get_temp_dir() . '/blocksign-jtl-' . bin2hex(random_bytes(8));
     mkdir($files, 0700);
-    foreach (['agreement.pdf', 'category.pdf', 'download.pdf'] as $name) {
+    foreach (['agreement.pdf', 'category.pdf', 'download.pdf', 'ees.pdf', 'fes.pdf', 'qes.pdf', 'pod.pdf'] as $name) {
         file_put_contents($files . '/' . $name, '%PDF fixture');
     }
     register_shutdown_function(static function () use ($files): void {
@@ -181,5 +182,107 @@ namespace {
     $db->orders[43]->cStatus = BESTELLUNG_STATUS_STORNO;
     requireState(!$orders->allowed($db->orders[43], $orders->find(43)), 'a cancelled order retained its download');
     requireState(!$db->locked, 'the worker did not release its advisory lock');
-    echo "PASS JTL-Shop payments, assignments, signatures, duplicate-send protection, and revoked downloads\n";
+
+    $archive = sys_get_temp_dir() . '/blocksign-jtl-archive-' . bin2hex(random_bytes(8));
+    mkdir($archive, 0700);
+    register_shutdown_function(static function () use ($archive): void {
+        foreach (glob($archive . '/jtl-*/*') ?: [] as $file) {
+            unlink($file);
+        }
+        foreach (glob($archive . '/jtl-*') ?: [] as $folder) {
+            rmdir($folder);
+        }
+        rmdir($archive);
+    });
+
+    $paritySettings = new Settings([
+        'files' => $files,
+        'archive' => $archive,
+        'categories' => [21 => [
+            'agreement' => 'ees.pdf',
+            'download' => 'download.pdf',
+            'placement' => ['signature_level' => 'aes', 'page' => 1, 'x' => 10, 'y' => 20],
+            'documents' => implode("\n", [
+                'fes.pdf | FES | 1 | 30 | 40',
+                'qes.pdf | QES | 1 | 50 | 60',
+                'pod.pdf | POD',
+            ]),
+        ]],
+    ], __DIR__);
+    $parityDb = new FixtureDb();
+    $parityDb->orders[46] = (object) [
+        'kBestellung' => 46, 'kWarenkorb' => 51, 'kKunde' => 2, 'kWaehrung' => 1,
+        'cStatus' => 1, 'cRegistriert' => 'Y', 'cMail' => 'member@example.test',
+        'fGesamtsumme' => '0.00', 'refunded' => false, 'dBezahltDatum' => '0000-00-00 00:00:00',
+    ];
+    $parityOrders = new Orders($parityDb);
+    $parityOrders->register(46, $paritySettings);
+
+    $sequence = 0;
+    $documents = [];
+    $requests = [];
+    $levels = [];
+    $sendCounts = [];
+    $deliveryInvites = 0;
+    $pdf = "%PDF-1.4\nBlockSign JTL evidence\n%%EOF\n";
+    $parityClient = new Client(static function (string $method, string $path, string $type, string $body) use (
+        &$sequence, &$documents, &$requests, &$levels, &$sendCounts, &$deliveryInvites, $pdf
+    ): array|string {
+        if ($method === 'POST' && ($path === '/api/v1/documents' || $path === '/api/upload-document')) {
+            $id = sprintf('10000000-0000-0000-0000-%012d', ++$sequence);
+            $documents[$id] = $path === '/api/upload-document' ? 'pod' : 'signature';
+            return [$path === '/api/upload-document' ? 'uuid' : 'document_id' => $id];
+        }
+        if ($method === 'POST' && $path === '/api/v1/signature-requests') {
+            $payload = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+            $request = sprintf('20000000-0000-0000-0000-%012d', ++$sequence);
+            $requests[$request] = $payload['document_id'];
+            $levels[] = $payload['signature_level'];
+            return ['request_id' => $request];
+        }
+        if ($method === 'POST' && preg_match('~/api/v1/signature-requests/([^/]+)/send$~D', $path, $match)) {
+            $sendCounts[$match[1]] = ($sendCounts[$match[1]] ?? 0) + 1;
+            return ['sent_at' => date(DATE_ATOM)];
+        }
+        if ($method === 'GET' && preg_match('~/api/v1/signature-requests/([^/]+)$~D', $path, $match)) {
+            return ['document_id' => $requests[$match[1]], 'request_id' => $match[1], 'completed' => true,
+                'signers' => [['email' => 'member@example.test', 'signed_at' => date(DATE_ATOM)]]];
+        }
+        if ($method === 'POST' && $path === '/api/invite-for-sign') {
+            ++$deliveryInvites;
+            $payload = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+            return ['uuid' => $payload['uuid'], 'email' => $payload['email'], 'success' => 'invitation email sent'];
+        }
+        if ($method === 'GET' && str_starts_with($path, '/api/documents/signed_status?')) {
+            return ['success' => 'Document is signed'];
+        }
+        if ($method === 'GET' && str_starts_with($path, '/api/download-document?')) {
+            return $pdf;
+        }
+        if ($method === 'GET' && preg_match('~/api/v1/signature-requests/([^/]+)/document$~D', $path)) {
+            return $pdf;
+        }
+        if ($method === 'GET' && preg_match('~/api/v1/signature-requests/([^/]+)/audit-trail$~D', $path, $match)) {
+            return ['request_id' => $match[1], 'signatures' => []];
+        }
+        throw new RuntimeException('Unexpected parity request: ' . $method . ' ' . $path);
+    });
+    $parityWorker = new Worker($parityOrders, $paritySettings);
+    $parityArchive = new EvidenceArchive($parityClient);
+    for ($attempt = 0; $attempt < 12 && $parityDb->jobs[46]['next'] !== 0; ++$attempt) {
+        $parityDb->jobs[46]['next'] = time();
+        $parityWorker->run(new SignatureWorkflow($parityClient), $parityArchive);
+    }
+
+    $parityState = $parityOrders->find(46);
+    requireState($parityDb->jobs[46]['next'] === 0 && $parityOrders->allowed($parityDb->orders[46], $parityState),
+        'the complete EES/FES/QES/POD workflow did not unlock the JTL-Shop order');
+    requireState($levels === ['aes', 'fes', 'qes'], 'the configured EES, FES and QES levels were not preserved');
+    requireState(count($sendCounts) === 3 && max($sendCounts) === 1 && $deliveryInvites === 1,
+        'the parity workflow sent a duplicate signature or delivery invitation');
+    requireState(count(glob($archive . '/jtl-46/*.pdf') ?: []) === 4
+        && count(glob($archive . '/jtl-46/*.audit.json') ?: []) === 3,
+        'the signed PDFs, delivery proof or audit trails were not archived completely');
+    requireState(!$parityDb->locked, 'the parity worker did not release its advisory lock');
+    echo "PASS JTL-Shop payments, assignments, EES/FES/QES/POD, evidence archive, duplicate-send protection, and revoked downloads\n";
 }
