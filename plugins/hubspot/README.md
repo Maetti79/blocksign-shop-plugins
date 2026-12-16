@@ -1,10 +1,10 @@
-# BlockSign eSign für HubSpot · 0.1.2
+# BlockSign eSign für HubSpot · 0.1.3
 
 [Projektübersicht auf Deutsch](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
 Die selbst gehostete Team-App liest PDF-Anhänge aus Notizen eines HubSpot-Deals. Mitarbeitende wählen EES, FES, QES oder Zustellnachweis, senden die BlockSign-Einladung und aktualisieren den Status in der App. Nach Abschluss stehen bestätigtes PDF und bei Signaturen der Audit-Trail bereit. Das bestätigte PDF kann als **private HubSpot-Datei** hochgeladen und über eine neue Notiz wieder demselben Deal zugeordnet werden.
 
-Die App prüft Deal-, Notiz- und Dateizuordnung vor dem Versand und erneut vor der Rückablage. Eine Ablage gilt erst als bestätigt, wenn Notiz, Deal, Dateiname und SHA-256-Inhalt übereinstimmen. Lokale, verschlüsselte Zustände verhindern Doppelversand; bei **Versand unklar** wird nur der bestehende BlockSign-Vorgang abgefragt.
+Die App prüft Deal-, Notiz- und Dateizuordnung vor dem Versand und erneut vor der Rückablage. Das Original-PDF kann vor dem Versand geprüft werden; der Versand ist an Datensatz, Dateiinhalt, Empfänger und Signaturposition gebunden. Dadurch erzeugen auch zwei getrennt geöffnete Seiten nur eine Einladung. Eine Ablage gilt erst als bestätigt, wenn Notiz, Deal, Dateiname und SHA-256-Inhalt übereinstimmen. Lokale, verschlüsselte Zustände verhindern Doppelversand; bei **Versand unklar** wird nur der bestehende BlockSign-Vorgang abgefragt.
 
 ## Einrichtung
 
@@ -32,7 +32,7 @@ npm --prefix plugins/hubspot start
 
 Aus Sicherheits- und Lastgründen akzeptiert ein Deal höchstens 100 verknüpfte Notizen und 100 Dateianhänge. PDF-Bytes werden über HubSpots authentifizierten File-Manager-Download geladen; der Service Key verlässt `api.hubapi.com` nicht. `429` und `503` werden bei sicheren Lesezugriffen einmal gemäß `Retry-After` wiederholt.
 
-Die Integration ist auf die stabile HubSpot-API-Version `2026-09` festgelegt. Nur der von HubSpot neu dokumentierte direkte Datei-Download verwendet den herstellerseitig vorgegebenen Pfad `/files/v3/files/{fileId}/download`. Herstellerdokumentation: [Deals API](https://developers.hubspot.com/docs/api-reference/latest/crm/objects/deals) · [Notes API](https://developers.hubspot.com/docs/api-reference/latest/crm/objects/notes) · [Files API](https://developers.hubspot.com/docs/api-reference/latest/files/files)
+Die Integration ist auf die stabile HubSpot-API-Version `2026-09` festgelegt. Nur der von HubSpot neu dokumentierte direkte Datei-Download verwendet den herstellerseitig vorgegebenen Pfad `/v3/files/{fileId}/download`. Herstellerdokumentation: [Deals API](https://developers.hubspot.com/docs/api-reference/latest/crm/objects/deals) · [Notes API](https://developers.hubspot.com/docs/api-reference/latest/crm/objects/notes) · [Files API](https://developers.hubspot.com/docs/api-reference/latest/files/guide)
 
 ## English quick guide
 

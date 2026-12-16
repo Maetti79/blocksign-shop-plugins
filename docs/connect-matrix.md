@@ -27,7 +27,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [epilot](../plugins/epilot/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-epilot.zip |
 | [erpnext](../plugins/erpnext/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-erpnext.zip |
 | [dolibarr](../plugins/dolibarr/README.md) | 0.1.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-dolibarr.zip |
-| [hubspot](../plugins/hubspot/README.md) | 0.1.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-hubspot.zip |
+| [hubspot](../plugins/hubspot/README.md) | 0.1.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-hubspot.zip |
 | [moco](../plugins/moco/README.md) | 0.1.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-moco.zip |
 | [magento-open-source](../plugins/magento-open-source/README.md) | 0.1.2 | PHP CLI | Shop / env.php + private PHP file | S | PHP + Magento adapter | blocksign-esign-magento-open-source.zip |
 | [jtl-shop](../plugins/jtl-shop/README.md) | 0.2.2 | PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-jtl-shop.zip |

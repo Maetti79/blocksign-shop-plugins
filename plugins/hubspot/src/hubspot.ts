@@ -181,7 +181,7 @@ export class HubSpot implements Records {
   }
 
   private async readPdf(fileId: string, limit: number): Promise<Buffer> {
-    const response = await this.request(`/files/v3/files/${id(fileId, "file ID")}/download`, {
+    const response = await this.request(`/v3/files/${id(fileId, "file ID")}/download`, {
       headers: { Accept: "application/pdf" },
     });
     if (!/^application\/pdf(?:;|$)/i.test(response.headers.get("content-type") ?? "")) {
