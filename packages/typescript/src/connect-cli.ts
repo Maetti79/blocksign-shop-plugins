@@ -11,7 +11,7 @@ const fields: Record<string, string> = {
   qonekto: "TENANT API_TOKEN", "lexware-office": "API_KEY", easyverein: "API_KEY",
   "business-central": "TENANT_ID CLIENT_ID CLIENT_SECRET COMPANY_ID", casavi: "API_KEY API_SECRET PROPERTY_ID",
   epilot: "ACCESS_TOKEN ENTITY_SCHEMA FILE_ATTRIBUTE", erpnext: "FRAPPE_BASE_URL FRAPPE_API_KEY FRAPPE_API_SECRET",
-  dolibarr: "BASE_URL API_KEY", moco: "BASE_URL API_KEY",
+  dolibarr: "BASE_URL API_KEY", weclapp: "API_URL API_TOKEN", moco: "BASE_URL API_KEY",
   openproject: "WORKSPACE_ID BASE_URL API_TOKEN", personio: "CLIENT_ID CLIENT_SECRET ARCHIVE_CATEGORY_ID",
   rentman: "API_TOKEN BLOCKSIGN_FIELD", smartrecruiters: "CLIENT_ID CLIENT_SECRET",
   hubspot: "ACCESS_TOKEN PORTAL_ID", salesforce: "LOGIN_URL CLIENT_ID CLIENT_SECRET",
