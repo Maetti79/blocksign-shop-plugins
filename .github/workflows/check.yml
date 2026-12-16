@@ -270,6 +270,13 @@ jobs:
         with:
           name: blocksign-esign-sharepoint
           path: build/blocksign-esign-sharepoint.zip
+      - run: packages/typescript/node_modules/.bin/tsc -p plugins/paperless-ngx/tsconfig.json
+      - run: scripts/build-record-app.sh paperless-ngx
+      - run: unzip -q build/blocksign-esign-paperless-ngx.zip -d build && node --test build/blocksign-paperless-ngx/tests/paperless-ngx.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blocksign-esign-paperless-ngx
+          path: build/blocksign-esign-paperless-ngx.zip
       - run: npm --prefix plugins/nextcloud ci
       - run: packages/typescript/node_modules/.bin/tsc -p plugins/nextcloud/tsconfig.json
       - run: npm --prefix plugins/nextcloud test

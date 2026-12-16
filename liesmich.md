@@ -75,6 +75,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Vermietung | Rentman | 0.2.2 | [Anleitung](plugins/rentman/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Ablage | Nextcloud | 0.2.3 | [Anleitung](plugins/nextcloud/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Ablage | Microsoft SharePoint | 0.1.0 | [Anleitung](plugins/sharepoint/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Dokumentenmanagement | Paperless-ngx | 0.1.0 | [Anleitung](plugins/paperless-ngx/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automatisierung | n8n | main (nicht versioniert) | [Anleitung](plugins/n8n/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
 | Automatisierung | Node-RED | 0.2.2 | [Anleitung](plugins/node-red/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Anleitung](plugins/openai-mcp/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
@@ -94,7 +95,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Hausverwaltung | [Hausverwaltungs-Integrationen](docs/de/others.md#hausverwaltungs-integrationen) |
 | Bau | [Bau- und Projektmanagement-Integrationen](docs/de/others.md#bau--und-projektmanagement-integrationen) |
 | Vermietung | [Vermietungs-Integrationen](docs/de/others.md#vermietungs-integrationen) |
-| Ablage | [Dokumentablage](docs/de/others.md#dokumentablage) |
+| Ablage und Dokumentenmanagement | [Dokumentablage](docs/de/others.md#dokumentablage) |
 | Automatisierung und MCP | [Automatisierung und MCP](docs/de/others.md#automatisierung-und-mcp) |
 | Anwendungsfälle | [Anwendungsfälle und Rechtsgrundlagen](docs/de/use-cases.md) |
 | Entwicklung | [SDKs, Tests und Entwicklung](docs/de/development.md) |

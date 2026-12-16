@@ -186,6 +186,24 @@ Die Nextcloud-App prüft vor dem Versand die WebDAV-ETag der ausgewählten Datei
 
 Die SharePoint-App prüft Site, Dokumentbibliothek, Parent-Ordner, ETag und Größe vor sowie nach dem Download. Der Graph-Bearer-Token wird nicht an vorausautorisierte Speicher-URLs gesendet. Bestätigte PDFs werden mit `conflictBehavior=fail` ausschließlich neu angelegt, erneut heruntergeladen und per SHA-256 geprüft. [Microsoft SharePoint einrichten](../../plugins/sharepoint/README.md)
 
+### Paperless-ngx-Dokumentenmanagement
+
+| Funktion | Paperless-ngx |
+| --- | --- |
+| Paket | [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Quelldokumente | Beschreibbare PDF-Dokumente, die ein eigener Paperless-API-Benutzer sehen darf |
+| EES, FES und QES | Ja |
+| Elektronischer Zustellnachweis | Ja |
+| Status, bestätigtes PDF und Signatur-Audit-Trail | Ja · Audit-Trail bleibt über BlockSign verfügbar |
+| Inhaltsgleiche Einladungen aus parallelen Seiten verhindern | Ja |
+| Bestätigtes PDF ablegen und prüfen | Ja · neue Version desselben Stammdokuments, asynchroner Task sowie Prüfung von Bezeichnung und SHA-256 |
+| Rechte- und Zuordnungsprüfung | Instanz, API v10, Token- und Objektrechte, Dokument-ID, MIME-Typ, Prüfsumme und Versions-/Stammdokumentzuordnung |
+| Plattformbeschränkungen | Versionsverarbeitung erfolgt asynchron; Empfänger-E-Mail wird manuell eingegeben, weil Dokumente kein Standard-Empfängerfeld haben |
+| Automatisierte Paket- und Funktionstests | Bestanden · simulierte Paperless-ngx-, Worker- und BlockSign-Dienste |
+| End-to-End-Abnahme mit freigeschalteter Instanz | Offen |
+
+Paperless-ngx-Benutzer prüfen die unveränderte Original-PDF, fordern eine Signatur oder einen Zustellnachweis an und legen das bestätigte Ergebnis ausdrücklich als neue, inhaltlich geprüfte Version ab, ohne ältere Versionen zu ersetzen. [Paperless-ngx einrichten](../../plugins/paperless-ngx/README.md)
+
 ## Automatisierung und MCP
 
 | Funktion | n8n | Node-RED | OpenAI MCP |
