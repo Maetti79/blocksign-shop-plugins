@@ -13,9 +13,9 @@ define('_COOKIE_KEY_', 'fixture');
 $files = sys_get_temp_dir() . '/blocksign-presta-test-' . bin2hex(random_bytes(8));
 putenv('BLOCKSIGN_ESIGN_FILES=' . $files);
 mkdir($files, 0700);
-file_put_contents($files . '/agreement.pdf', '%PDF agreement');
+file_put_contents($files . '/agreement.pdf', "%PDF-1.7\nagreement\n%%EOF\n");
 file_put_contents($files . '/download.pdf', '%PDF download');
-file_put_contents($files . '/mandate.pdf', '%PDF mandate');
+file_put_contents($files . '/mandate.pdf', "%PDF-1.7\nmandate\n%%EOF\n");
 register_shutdown_function(static function () use ($files): void {
     unlink($files . '/agreement.pdf');
     unlink($files . '/download.pdf');
@@ -370,7 +370,7 @@ $workflow = new SignatureWorkflow(new Client(static function (string $method, st
 ): array {
     if ($path === '/api/v1/documents') {
         check($method === 'POST' && $uploads < 2, 'duplicate upload');
-        check(str_contains($body, $uploads === 0 ? '%PDF agreement' : '%PDF mandate'), 'wrong file uploaded');
+        check(str_contains($body, $uploads === 0 ? "%PDF-1.7\nagreement\n%%EOF\n" : "%PDF-1.7\nmandate\n%%EOF\n"), 'wrong file uploaded');
         return ['document_id' => $documents[$uploads++]];
     }
     $index = $uploads - 1;
@@ -475,7 +475,7 @@ $module->hookActionValidateOrderAfter(['orders' => [$order], 'customer' => $cust
 check(Db::$row === [], 'unchecked product was still selected');
 echo "PASS PrestaShop product checkbox and upgrade\n";
 
-file_put_contents($files . '/custom-agreement.pdf', '%PDF custom agreement');
+file_put_contents($files . '/custom-agreement.pdf', "%PDF-1.7\ncustom agreement\n%%EOF\n");
 file_put_contents($files . '/custom-download.pdf', '%PDF custom download');
 $module->hookActionAfterUpdateProductFormHandler([
     'id' => 99,
@@ -510,7 +510,7 @@ $order->items[2]['product_quantity_refunded'] = '1';
 check(!BlocksignEsign::orderEligible($order, $state), 'refunded protected line remained eligible');
 echo "PASS PrestaShop mixed cart and shared-document deduplication\n";
 
-file_put_contents($files . '/category-terms.pdf', '%PDF category terms');
+file_put_contents($files . '/category-terms.pdf', "%PDF-1.7\ncategory terms\n%%EOF\n");
 $category_documents = '21 | category-terms.pdf | FES | 1 | 50 | 50';
 Db::$row = [];
 $order = new Order(42);
@@ -711,7 +711,7 @@ $followup = new SignatureWorkflow(new Client(static function (string $method, st
     $calls++;
     $request = "/api/v1/signature-requests/" . $requests[0];
     if ($path === '/api/v1/documents') {
-        check(str_contains($body, '%PDF custom agreement'), 'wrong document started after payment');
+        check(str_contains($body, "%PDF-1.7\ncustom agreement\n%%EOF\n"), 'wrong document started after payment');
     }
     return match ([$method, $path]) {
         ['POST', '/api/v1/documents'] => ['document_id' => $documents[0]],

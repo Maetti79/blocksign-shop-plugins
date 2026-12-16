@@ -11,7 +11,7 @@ define('BLOCKSIGN_ESIGN_API_KEY', 'fixture-only');
 define('BLOCKSIGN_ESIGN_FILES', sys_get_temp_dir() . '/blocksign-test-' . bin2hex(random_bytes(8)));
 define('PLUGIN_PATH', $argv[1] ?? __DIR__ . '/../plugins/woocommerce');
 mkdir(BLOCKSIGN_ESIGN_FILES, 0700);
-file_put_contents(BLOCKSIGN_ESIGN_FILES . '/agreement.pdf', '%PDF-mock agreement');
+file_put_contents(BLOCKSIGN_ESIGN_FILES . '/agreement.pdf', "%PDF-1.7\nagreement\n%%EOF\n");
 file_put_contents(BLOCKSIGN_ESIGN_FILES . '/download.pdf', '%PDF-mock download');
 
 register_shutdown_function(static function (): void {
@@ -408,7 +408,7 @@ $order = new WC_Order([
     'phase' => 'upload',
     'completed' => false,
     'signer_email' => $signer,
-    'agreement_hash' => hash('sha256', '%PDF-mock agreement'),
+    'agreement_hash' => hash('sha256', "%PDF-1.7\nagreement\n%%EOF\n"),
 ]);
 
 check(!download_allowed($order, $order->state), 'download unlocked before upload');
@@ -425,7 +425,7 @@ $order = new WC_Order([
     'phase' => 'upload',
     'completed' => false,
     'signer_email' => $signer,
-    'agreement_hash' => hash('sha256', '%PDF-mock agreement'),
+    'agreement_hash' => hash('sha256', "%PDF-1.7\nagreement\n%%EOF\n"),
 ]);
 $responses = [
     ['method' => 'POST', 'path' => $documents, 'code' => 202, 'body' => ['document_id' => $documentId]],
@@ -453,7 +453,7 @@ $order->state = [
     'phase' => 'upload',
     'completed' => false,
     'signer_email' => $signer,
-    'agreement_hash' => hash('sha256', '%PDF-mock agreement'),
+    'agreement_hash' => hash('sha256', "%PDF-1.7\nagreement\n%%EOF\n"),
 ];
 $order->total = 10;
 $queued = [];
@@ -597,7 +597,7 @@ $hooks['woocommerce_checkout_create_order']($order);
 check($order->state === [], 'unchecked product was still selected');
 echo "PASS WooCommerce product checkbox\n";
 
-file_put_contents(BLOCKSIGN_ESIGN_FILES . '/custom-agreement.pdf', '%PDF custom agreement');
+file_put_contents(BLOCKSIGN_ESIGN_FILES . '/custom-agreement.pdf', "%PDF-1.7\ncustom agreement\n%%EOF\n");
 file_put_contents(BLOCKSIGN_ESIGN_FILES . '/custom-download.pdf', '%PDF custom download');
 $configured_scope = ['mode' => 'product', 'category_id' => 0];
 $_POST['_blocksign_esign_agreement_file'] = 'custom-agreement.pdf';
@@ -613,7 +613,7 @@ echo "PASS WooCommerce product-specific PDFs\n";
 
 $libraryFile = 'blocksign-doc-123e4567-e89b-42d3-a456-426614174000.pdf';
 $libraryPath = BLOCKSIGN_ESIGN_FILES . '/' . $libraryFile;
-file_put_contents($libraryPath, '%PDF library agreement');
+file_put_contents($libraryPath, "%PDF-1.7\nlibrary agreement\n%%EOF\n");
 $libraryEntry = new WP_Post();
 $libraryEntry->post_type = \BlockSign\WooCommerce\DOCUMENT_TYPE;
 $placement = ['signature_level' => 'fes', 'page' => 2, 'x' => 24.5, 'y' => 64.5];
@@ -645,7 +645,7 @@ check(\BlockSign\ESign\OrderFiles::download($order->state, 8) === null, 'unprote
 check(\BlockSign\ESign\OrderFiles::download($order->state, 0) === null, 'multiple downloads require a product ID');
 echo "PASS WooCommerce mixed cart and shared-document deduplication\n";
 
-file_put_contents(BLOCKSIGN_ESIGN_FILES . '/category-terms.pdf', '%PDF category terms');
+file_put_contents(BLOCKSIGN_ESIGN_FILES . '/category-terms.pdf', "%PDF-1.7\ncategory terms\n%%EOF\n");
 $category_documents = '21 | category-terms.pdf | FES | 1 | 50 | 50';
 $order = new WC_Order([]);
 $hooks['woocommerce_checkout_create_order']($order);

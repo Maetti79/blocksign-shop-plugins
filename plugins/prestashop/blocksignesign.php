@@ -562,6 +562,8 @@ class BlocksignEsign extends Module
 
         $state += [
             'signer_email' => $customer->email,
+            'signer_firstname' => $customer->firstname ?? '',
+            'signer_lastname' => $customer->lastname ?? '',
             'customer_id' => (int) $customer->id,
         ];
         $identity = [(int) $cart->id, (int) $cart->id_customer, (int) $cart->id_currency, (int) $cart->id_shop,
@@ -733,6 +735,8 @@ class BlocksignEsign extends Module
                     $state += [
                         'timing' => $timing,
                         'signer_email' => $customer->email,
+                        'signer_firstname' => $customer->firstname ?? '',
+                        'signer_lastname' => $customer->lastname ?? '',
                         'customer_id' => (int) $customer->id,
                     ];
                 }

@@ -77,8 +77,17 @@ final class Client
         });
     }
 
+    public static function validatePdf(string $pdf): void
+    {
+        if (strlen($pdf) > 10 * 1024 * 1024 || !str_starts_with($pdf, '%PDF-')
+            || !preg_match('/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*\z/', substr($pdf, -1024))) {
+            throw new \InvalidArgumentException('A complete PDF up to 10 MiB is required.');
+        }
+    }
+
     public function upload(string $pdf, bool $deliveryProof = false): string
     {
+        self::validatePdf($pdf);
         $boundary = bin2hex(random_bytes(24));
         $body = "--$boundary\r\n"
             . "Content-Disposition: form-data; name=\"file\"; filename=\"agreement.pdf\"\r\n"
@@ -93,7 +102,12 @@ final class Client
 
     public function prepare(string $document, array $signer, array $placement): string
     {
-        $body = $signer + $placement + ['document_id' => self::uuid($document)];
+        $position = SignatureSettings::validate($placement);
+        if ($position['signature_level'] === SignatureSettings::DELIVERY_PROOF) {
+            throw new \InvalidArgumentException('Use inviteDelivery for proof of delivery.');
+        }
+        $body = ['document_id' => self::uuid($document)] + SignatureSettings::recipient($signer) + $position
+            + array_intersect_key($placement + $signer, array_flip(['width', 'height', 'legal_regime']));
         $result = ($this->request)('POST', '/api/v1/signature-requests', 'application/json', json_encode($body, JSON_THROW_ON_ERROR));
 
         return self::uuid($result['request_id'] ?? '');
@@ -114,9 +128,13 @@ final class Client
         return ($this->request)('GET', '/api/v1/documents/' . self::uuid($document), 'application/json', '');
     }
 
-    public function inviteDelivery(string $document, string $recipient): void
+    public function inviteDelivery(string $document, string $recipient, array $names = []): void
     {
-        $body = json_encode(['uuid' => self::uuid($document), 'email' => $recipient, 'type' => 'pod'], JSON_THROW_ON_ERROR);
+        $signer = SignatureSettings::recipient(['signer_email' => $recipient] + $names);
+        $body = json_encode(array_filter([
+            'uuid' => self::uuid($document), 'email' => $recipient, 'type' => 'pod',
+            'firstname' => $signer['signer_firstname'] ?? null, 'lastname' => $signer['signer_lastname'] ?? null,
+        ], static fn ($value) => $value !== null), JSON_THROW_ON_ERROR);
         $result = ($this->request)('POST', '/api/invite-for-sign', 'application/json', $body);
         if (($result['uuid'] ?? null) !== $document || strcasecmp($result['email'] ?? '', $recipient) !== 0
             || ($result['success'] ?? null) !== 'invitation email sent') {

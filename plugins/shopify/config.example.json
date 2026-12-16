@@ -1,5 +1,6 @@
 {
   "shop": "your-store.myshopify.com",
+  "includeCustomerName": false,
   "db": "/srv/blocksign/private/shopify.sqlite",
   "files": "/srv/blocksign/private/pdfs",
   "archive": "/srv/blocksign/private/archive",

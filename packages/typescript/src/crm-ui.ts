@@ -77,12 +77,14 @@ export function inviteForm(
   return form(actionPath, session, "start", `${source}
     ${preview ? '<p><button name="intent" value="preview" formnovalidate>Original-PDF prüfen</button></p>' : ""}
     <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" ${recipient ? `value="${escapeHtml(recipient)}" ` : ""}required></label>
+    <label>Vorname (optional)<input name="signer_firstname" maxlength="100"></label>
+    <label>Nachname (optional)<input name="signer_lastname" maxlength="100"></label>
     <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
     <fieldset><legend>Signaturposition auf dem PDF</legend>
     <label>Seite<input type="number" name="page" min="1" step="1" value="1" required></label>
     <label>X<input type="number" name="x" min="0" step="any" value="50" required></label>
     <label>Y<input type="number" name="y" min="0" step="any" value="50" required></label></fieldset>
-    <p>Die Position gilt bei elektronischen Signaturen.</p>${preview
+    <p>Die Position wird ab der linken oberen Ecke der Seite gemessen. Für PoD ist sie ohne Bedeutung.</p>${preview
       ? '<button name="intent" value="send">BlockSign-Einladung senden</button>' : button("BlockSign-Einladung senden")}`, fields);
 }
 

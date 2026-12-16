@@ -10,7 +10,16 @@ function uuid(value) {
 }
 
 function settings(value) {
-  const submittedLevel = value.level ?? "aes";
+  const names = {};
+  for (const key of ["signer_firstname", "signer_lastname"]) {
+    const part = value[key];
+    if (part == null) continue;
+    if (typeof part !== "string" || /[\u0000-\u001f\u007f]/u.test(part) || [...part.trim()].length > 100) {
+      throw new Error("Invalid BlockSign recipient name.");
+    }
+    if (part.trim()) names[key] = part.trim();
+  }
+  const submittedLevel = (value.level ?? "aes").toLowerCase();
   const level = submittedLevel === "ees" ? "aes" : submittedLevel;
   const email = typeof value.email === "string" ? value.email.trim() : "";
   const { page = 1, x = 50, y = 50, reference } = value;
@@ -24,7 +33,7 @@ function settings(value) {
     throw new Error("Signaturposition ungültig. Seite ab 1 und X/Y als Zahlen ab 0 angeben.");
   }
   return {
-    level, email, ...(level !== "pod" && { page, x, y }),
+    level, email, ...names, ...(level !== "pod" && { page, x, y }),
     ...(reference !== undefined && { reference }),
   };
 }
@@ -145,11 +154,17 @@ async function planStep() {
   if (phase === "prepare") {
     return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + requestPath, body: {
       document_id: documentId, signer_email: email, signature_level: level, page, x, y,
+      ...(state.signer_firstname && { signer_firstname: state.signer_firstname }),
+      ...(state.signer_lastname && { signer_lastname: state.signer_lastname }),
     } } }];
   }
   if (phase === "send") return [{ json: { state, method: "POST", url: ORIGIN + requestPath + "/" + requestId + "/send" } }];
   if (phase === "delivery_invite") {
-    return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + "/api/invite-for-sign", body: { uuid: documentId, email, type: "pod" } } }];
+    return [{ json: { state, method: "POST", hasBody: true, url: ORIGIN + "/api/invite-for-sign", body: {
+      uuid: documentId, email, type: "pod",
+      ...(state.signer_firstname && { firstname: state.signer_firstname }),
+      ...(state.signer_lastname && { lastname: state.signer_lastname }),
+    } } }];
   }
   return [{ json: { state, method: "GET", url: ORIGIN + statusPath(state) } }];
 }

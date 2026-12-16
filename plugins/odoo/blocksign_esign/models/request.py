@@ -51,6 +51,8 @@ class BlockSignRequest(models.Model):
     company_id = fields.Many2one("res.company", required=True, index=True)
     source_name = fields.Char(required=True)
     recipient = fields.Char(required=True)
+    signer_firstname = fields.Char(string="Recipient first name")
+    signer_lastname = fields.Char(string="Recipient last name")
     level = fields.Selection(LEVELS, required=True)
     page = fields.Integer(default=1, required=True)
     x = fields.Float(default=50, required=True, digits=(16, 5))
@@ -113,12 +115,13 @@ class BlockSignRequest(models.Model):
         elif phase == "prepare":
             values.update(signature_id=service.prepare(
                 self.document_id, self.recipient, self.level, self.page, self.x, self.y,
+                self.signer_firstname, self.signer_lastname,
             ), phase="send")
         elif phase == "send":
             service.send(signature)
             values["phase"] = "waiting"
         elif phase == "invite":
-            service.invite(self.document_id, self.recipient)
+            service.invite(self.document_id, self.recipient, self.signer_firstname, self.signer_lastname)
             values["phase"] = "waiting"
         elif phase in {"waiting", "verify_send"}:
             result = service.status(self.document_id, self.recipient, signature, verify_send=phase == "verify_send")

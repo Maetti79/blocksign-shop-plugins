@@ -125,7 +125,7 @@ namespace {
         rmdir($dir);
     });
     foreach (['agreement.pdf', 'early.pdf', 'late.pdf', 'download.pdf', 'mandate.pdf'] as $file) {
-        file_put_contents("$dir/$file", '%PDF ' . $file);
+        file_put_contents("$dir/$file", "%PDF-1.7\n$file\n%%EOF\n");
     }
     $config = new SystemConfigService([
         'enabled' => true,

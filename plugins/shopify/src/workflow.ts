@@ -47,6 +47,10 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
     await workspace(false);
     const { snapshot, blobs } = templates(config, api);
     const state = await snapshot(rule, { variant: rule.variant });
+    if (config.includeCustomerName) {
+      const signer = await api.customerName(customer, email);
+      for (const document of state.documents) document.signer = signer;
+    }
     const job: DraftJob = {
       ...state,
       id: randomUUID(), kind: "draft", phase: "confirming", customer, email,
@@ -126,6 +130,10 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       shipment ||= rule.mode === "shipment";
     }
 
+    if (config.includeCustomerName && !draft && documents.size) {
+      const signer = await api.customerName(customer, order.email);
+      for (const document of documents.values()) document.signer = signer;
+    }
     const job: OrderJob = {
       id, kind: "order", customer, email: order.email, phase: "waiting",
       amount: order.totalPriceSet.shopMoney.amount, currency: order.totalPriceSet.shopMoney.currencyCode,

@@ -68,6 +68,11 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   const api = {
     order: async (id) => orders.get(id) ?? null,
     customerEmail: async () => email,
+    customerName: async (id, recipient) => {
+      assert.equal(id, customer);
+      assert.equal(recipient, email);
+      return { signer_firstname: "Jörg", signer_lastname: "Ng" };
+    },
     draft: async (job) => {
       assert.equal(job.customer, customer);
       assert.equal(job.variant, onlyDraftVariant);
@@ -82,8 +87,15 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
       shipmentOrder.tags = add ? ["blocksign-ready"] : [];
     },
   };
-  const client = async (method, path) => {
+  const client = async (method, path, type, body) => {
     calls.push([method, path]);
+    if (path === "/api/v1/signature-requests") {
+      assert.deepEqual(JSON.parse(body), { document_id: documentId, signer_email: email,
+        signer_firstname: "Jörg", signer_lastname: "Ng", page: 1, x: 50, y: 50, signature_level: "aes" });
+    }
+    if (path === "/api/invite-for-sign") {
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", firstname: "Jörg", lastname: "Ng" });
+    }
     if (path === "/api/v1/documents" || path === "/api/upload-document") {
       return path === "/api/v1/documents" ? { document_id: documentId } : { uuid: documentId };
     }
@@ -101,7 +113,7 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   };
   const runtime = app({
     shop, workspaceStatus, appSecret: secret, appId: "local", blocksignKey: "local", db: join(root, "state.sqlite"), port: 3000,
-    files: root, archive, rules: [
+    files: root, archive, includeCustomerName: true, rules: [
       { variant: variantId, flow: "after_payment", mode: "download", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
       { variant: onlyDraftVariant, flow: "before_payment", slug: "private-access", mode: "membership", documents: [{ file: "agreement.pdf" }], download: "download.pdf" },
       { tag: "blocksign-versand", flow: "after_payment", mode: "shipment", documents: [{ file: "agreement.pdf", placement: { signature_level: "pod" } }] },
@@ -252,7 +264,7 @@ test("Shopify 2026-10 resumes an ambiguous signature send through status without
 
 test("TypeScript workflow supports electronic proof of delivery", async () => {
   const { advance, sha256 } = await import("../packages/typescript/src/blocksign.ts");
-  const file = Buffer.from("%PDF-fixture");
+  const file = Buffer.from("%PDF-fixture\n%%EOF\n");
   const document = { file: "notice.pdf", hash: sha256(file), placement: { signature_level: "pod", page: 1, x: 50, y: 50 }, phase: "upload", completed: false };
   const phases = [];
   const paths = [];
@@ -652,4 +664,29 @@ test("An existing API key uses the read-only workspace status check and never ca
     SHOPIFY_CLIENT_SECRET: secret, BLOCKSIGN_ESIGN_API_KEY: "test" });
   assert.equal((await config.workspaceStatus()).billing_state, "past_due");
   assert.deepEqual(calls, [["https://blocksign.io/api/v1/connect/status", "GET"]]);
+});
+
+test("Shopify imports names only on opt-in for the same customer and recipient address", async (t) => {
+  const config = { shop, appId: "test", appSecret: secret };
+  let queries = 0;
+  let profile = { id: customer, firstName: " Jörg ", lastName: "Ng", defaultEmailAddress: { emailAddress: email } };
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    if (url.endsWith("/access_token")) return Response.json({ access_token: "shop-only", expires_in: 3600 });
+    const { query, variables } = JSON.parse(init.body);
+    assert.equal(variables.id, customer);
+    assert.match(query, /firstName lastName/);
+    queries++;
+    if (!profile) return Response.json({ errors: [{ message: "Field access denied" }] });
+    return Response.json({ data: { customer: profile } });
+  });
+  assert.deepEqual(await shopify(config).customerName(customer, email), {});
+  assert.equal(queries, 0);
+  const api = shopify({ ...config, includeCustomerName: true });
+  assert.deepEqual(await api.customerName(customer, email), { signer_firstname: "Jörg", signer_lastname: "Ng" });
+  assert.deepEqual(await api.customerName(customer, "someone-else@example.org"), {});
+  profile = { ...profile, id: "gid://shopify/Customer/999" };
+  assert.deepEqual(await api.customerName(customer, email), {});
+  profile = null;
+  assert.deepEqual(await api.customerName(customer, email), {});
+  assert.equal(queries, 4);
 });

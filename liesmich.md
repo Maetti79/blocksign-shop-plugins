@@ -12,11 +12,13 @@ BlockSign-Integrationen verbinden Dokumente aus Shops und Geschäftsanwendungen 
 
 Die aktuellen CI-Pakete unterstützen [BlockSign Connect](docs/de/connect.md) oder einen vorhandenen API-Key. Starte im Node-ZIP `npm run connect` oder im PHP-Modul mit eingerichtetem privatem Profil `php blocksign.php connect`. Die [Übersicht](docs/connect-matrix.md) zeigt den Einrichtungsweg je Plattform. Veröffentlichte ZIPs können noch den bisherigen Stand enthalten. Das Basisabo beginnt bei **0 €**. Für genutzte Leistungen gelten die [aktuellen Preise](https://blocksign.io/pricing).
 
-Direkt installierte Plugins verwenden BlockSign Connect und BlockSign Billing für den gewählten Workspace. Das gilt auch für das selbst gehostete Shopify-Paket. Für Signaturen aus der separaten Shopify-App-Store-App ist Shopify App Pricing vorgesehen. Andere Vorgänge im selben Workspace behalten ihre bisherige Abrechnung.
+Direkte Integrationen nutzen BlockSign Billing im gewählten Workspace. Das gilt auch für das selbst gehostete Shopify-Paket. Nur verifizierte Aufträge der separaten Shopify-App-Store-Installation können über Shopify App Pricing abgerechnet werden. Alle übrigen Vorgänge im selben Workspace behalten ihre bisherige Abrechnung. Eine abgeschlossene Signatur oder eine bestätigte Zustellung zählt als eine Einheit. Upload und Einladung allein zählen nicht.
 
 ## API
 
-Alle Integrationen verwenden die [BlockSign-API](https://blocksign.io/api/docs). Die gemeinsame [PHP-Composer-Bibliothek](packages/php/README.md) und das [Node.js-/TypeScript-npm-Paket](packages/typescript/README.md) stellen Clients, Statuslogik und Nachweisdownloads bereit.
+[Wähle die PDF im Quellsystem](docs/de/connect.md#vom-original-pdf-zur-bestätigung) und lade sie über die Integration hoch. Für die Einladung genügt die E-Mail-Adresse. Den Namen kannst du ergänzen. Für EES, FES oder QES legst du Seite und X/Y fest. Für PoD ist keine Signaturposition nötig.
+
+Direkte Integrationen verwenden die [BlockSign-API](https://blocksign.io/api/docs). Die gemeinsame [PHP-Composer-Bibliothek](packages/php/README.md) und das [Node.js-/TypeScript-npm-Paket](packages/typescript/README.md) stellen Clients, Statuslogik und Nachweisdownloads bereit.
 
 ## MCP
 
@@ -31,7 +33,7 @@ Plattformspezifische Unterstützung und Einschränkungen stehen in den Detailmat
 | Signaturstufen | EES, FES und QES |
 | Zustellung | Elektronischer Zustellnachweis |
 | Ablauf | Einladung, Status und Abschlussprüfung |
-| Nachweise | Bestätigtes PDF und Audit-Trail |
+| Nachweise | Bestätigtes PDF, bei Signaturen zusätzlich der Audit-Trail |
 | Ablage | Sichere Rückablage, soweit von der Plattform unterstützt |
 | Zugriffsschutz | Rechte-, Mandanten- und Datensatzzuordnungsprüfung |
 | Zuverlässigkeit | Idempotenz und Schutz vor doppelten Einladungen |
@@ -60,7 +62,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | CRM | Salesforce | 0.1.0 | [Anleitung](plugins/salesforce/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | AMEISE über Qonekto | 0.2.2 | [Anleitung](plugins/qonekto/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | JTL-Wawi | 0.2.2 | [Anleitung](plugins/jtl-wawi/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-wawi.zip) |
-| ERP | Odoo 19 | 19.0.1.1.2 | [Anleitung](plugins/odoo/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
+| ERP | Odoo 19 | 19.0.1.2.0 | [Anleitung](plugins/odoo/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip) |
 | ERP | Lexware Office | 0.2.2 | [Anleitung](plugins/lexware-office/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | ERPNext / Frappe | 0.2.2 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.2 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
@@ -80,7 +82,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Dokumentenmanagement | Paperless-ngx | 0.1.0 | [Anleitung](plugins/paperless-ngx/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automatisierung | n8n | main (nicht versioniert) | [Anleitung](plugins/n8n/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
 | Automatisierung | Node-RED | 0.2.2 | [Anleitung](plugins/node-red/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
-| MCP | OpenAI MCP | 1.0.1 | [Anleitung](plugins/openai-mcp/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| MCP | OpenAI MCP | 1.0.2 | [Anleitung](plugins/openai-mcp/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
 
 ## Dokumentation nach Systemtyp
 

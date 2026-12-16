@@ -36,10 +36,16 @@ test("uploads, sends, confirms and downloads a signed PDF", async () => {
     if (path.endsWith("/audit-trail")) return { request_id: REQUEST, signatures: [{ email: "signer@example.org" }] };
     throw new Error(`Unexpected ${method} ${path}`);
   };
-  const uploaded = await workflow.upload(input(), store, request);
+  const contact = input({ level: "EES", signer_firstname: " Jörg ", signer_lastname: "Ng", billing_channel: "shopify_app_pricing" });
+  const uploaded = await workflow.upload(contact, store, request);
+  await assert.rejects(() => workflow.upload({ ...contact, signer_firstname: "Else" }, store, request), /different document or recipient/);
   assert.equal(uploaded.state.phase, "prepare");
   const invited = await workflow.invite(input(), store, request);
   assert.equal(invited.state.phase, "status");
+  assert.deepEqual(JSON.parse(calls.find(c => c.path === "/api/v1/signature-requests").body), {
+    document_id: DOCUMENT, signer_email: contact.email, signature_level: "aes", page: 1, x: 50, y: 50,
+    signer_firstname: "Jörg", signer_lastname: "Ng",
+  });
   const checked = await workflow.status(input(), store, request);
   assert.equal(checked.status, "completed");
   const evidence = await workflow.evidence(input(), store, request);
@@ -117,14 +123,17 @@ test("requires idempotency-bound context state for status and evidence", async (
 
 test("delivery proof uses legacy endpoints and validates the expected recipient", async () => {
   const store = memoryStore();
-  const request = async (method, path) => {
+  const request = async (method, path, type, body) => {
     if (path === "/api/upload-document") return { uuid: DOCUMENT };
-    if (path === "/api/invite-for-sign") return { uuid: DOCUMENT, email: "signer@example.org", success: "invitation email sent" };
+    if (path === "/api/invite-for-sign") {
+      assert.deepEqual(JSON.parse(body), { uuid: DOCUMENT, email: "signer@example.org", type: "pod", lastname: "Ng" });
+      return { uuid: DOCUMENT, email: "signer@example.org", success: "invitation email sent" };
+    }
     if (path.startsWith("/api/documents/signed_status?")) return { success: "Document is signed" };
     if (path.startsWith("/api/download-document?")) return PDF;
     throw new Error(`Unexpected ${method} ${path}`);
   };
-  const pod = input({ level: "pod" });
+  const pod = input({ level: "PoD", signer_lastname: "Ng" });
   assert.equal((await workflow.upload(pod, store, request)).state.phase, "delivery_invite");
   assert.equal((await workflow.invite(pod, store, request)).state.phase, "delivery_status");
   assert.equal((await workflow.status(pod, store, request)).status, "completed");

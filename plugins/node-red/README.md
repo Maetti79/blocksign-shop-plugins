@@ -29,6 +29,8 @@ Example input:
 msg.blocksign = {
   idempotencyKey: "contract-2026-000123",
   email: "recipient@example.org",
+  signer_firstname: "Alex",  // optional
+  signer_lastname: "Kim",    // optional
   level: "aes", // aes/ees, fes, qes or pod
   page: 1,
   x: 50,

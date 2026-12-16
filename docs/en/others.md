@@ -208,12 +208,12 @@ Paperless-ngx users review the unchanged original PDF, request a signature or pr
 
 | Feature | n8n | Node-RED | OpenAI MCP |
 | --- | --- | --- | --- |
-| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| ZIP package | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
 | Setup | [Import the sub-workflows](../../plugins/n8n/README.md) | [Install the node module](../../plugins/node-red/README.md) | [BlockSign MCP plugin](../../plugins/openai-mcp/README.md) |
-| BlockSign authentication | API key stored as an n8n credential | API key stored in a Node-RED configuration credential | OAuth |
+| BlockSign authentication | API key or Connect | API key or Connect | OAuth with PKCE |
 | Upload a PDF | Yes · file from a workflow | Yes · Buffer from a flow | Yes · PDF attachment |
 | Prepare and send a signature request | Yes · simple, advanced and qualified signatures | Yes · simple, advanced and qualified signatures | Yes · via MCP |
-| Electronic proof of delivery | Yes | Yes | Open · verification pending |
+| Electronic proof of delivery | Yes | Yes | Requires server support for `document_type=pod` |
 | Check status | Yes · signatures and delivery proofs | Yes · signatures and delivery proofs | Yes · signature status |
 | Retrieve the confirmed PDF | Yes · file in the workflow | Yes · Buffer in the flow | Yes · download link |
 | Retrieve a signature audit trail | Yes · JSON | Yes · JSON | Yes · via MCP |

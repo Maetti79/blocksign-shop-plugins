@@ -6,6 +6,8 @@ The native addon adds **Send with BlockSign** to quotations and sales orders. Ge
 
 The scheduled action processes the request, checks its status and attaches the confirmed PDF to the original quotation or sales order. Open **BlockSign** on the order to view requests, trigger the next status check or download evidence. The signature audit trail is stored on the BlockSign request as a JSON attachment. The addon leaves order confirmation, payment and fulfilment to Odoo's existing workflow.
 
+The wizard accepts optional first and last names for both signatures and proof of delivery. Upgrade the existing module to 19.0.1.2.0 before using these fields. The document source stays in Odoo. BlockSign processes a PDF copy through the company’s API key or Connect profile and bills the corresponding workspace.
+
 ## Installation
 
 1. Use Odoo 19 Community or Enterprise running on your own server or Odoo.sh. Unzip the package and put the `blocksign_esign` directory in an Odoo addons path. For Odoo.sh, commit the addon directory to your project's GitHub branch. [Odoo.sh setup](https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/create.html)
@@ -23,6 +25,8 @@ Odoo Online requires a separate integration path because it does not install cus
 Build and test from the GitHub checkout with `scripts/build-odoo.sh`. CI installs the extracted ZIP on Odoo 19 and PostgreSQL and simulates BlockSign responses. Live acceptance with an authorized BlockSign account is a separate step. [Support](mailto:dennis@blocksign.io)
 
 ## Deutsch
+
+Aktualisiere ein installiertes Modul auf 19.0.1.2.0, damit die Felder für den optionalen Vor- und Nachnamen verfügbar sind. Der Assistent übernimmt sie für Signaturen und Zustellnachweise. Das Original kommt aus Odoo. Die Abrechnung erfolgt über den Workspace der verbundenen Firma.
 
 [ERP-Übersicht](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/liesmich.md#erp-integrationen) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
 

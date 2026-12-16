@@ -16,6 +16,8 @@ const request = transport(key);
 
 For each approved PDF, initialize a job once with
 `{ file, hash: sha256(pdf), placement: position, phase: "upload", completed: false }`.
+Set optional names on `job.signer` using `{ signer_firstname: "Alex", signer_lastname: "Kim" }`. Page numbers start at 1. Non-negative X/Y coordinates are measured in PDF points from the page’s top left. Use `ees` (mapped to `aes`), `fes`, `qes` or `pod`. For PoD the SDK sends the names without a signature position. Pass the original PDF bytes, up to 10 MiB. The workspace handles billing.
+
 Bind the recipient and source ID to that job. Serialize calls and persist every transition synchronously and durably. Import `advance`, `sha256` and `evidence` from the package or its `/blocksign` subpath.
 
 ```js

@@ -39,6 +39,9 @@ function inputOf(msg, config) {
     ...supplied,
     idempotencyKey: supplied.idempotencyKey,
     email: supplied.email || config.email,
+    // A name configured for one fixed address must never follow an email override.
+    signer_firstname: supplied.signer_firstname ?? (!supplied.email || supplied.email === config.email ? config.signer_firstname : undefined),
+    signer_lastname: supplied.signer_lastname ?? (!supplied.email || supplied.email === config.email ? config.signer_lastname : undefined),
     level: supplied.level || config.level,
     page: supplied.page === undefined ? config.page : supplied.page,
     x: supplied.x === undefined ? config.x : supplied.x,

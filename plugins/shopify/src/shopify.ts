@@ -1,3 +1,4 @@
+import { signerName, type SignerName } from "../../../packages/typescript/src/blocksign.ts";
 import { resolveTemplate } from "./templates.ts";
 import { apiVersion, tagPrefix } from "./commerce.ts";
 import type { DraftJob, Order } from "./commerce.ts";
@@ -9,6 +10,7 @@ export interface Shopify {
   template(source: import("./templates.ts").Source, field: string): ReturnType<typeof resolveTemplate>;
   order(id: string): Promise<Order | null>;
   customerEmail(id: string): Promise<string | null>;
+  customerName(id: string, email: string): Promise<SignerName>;
   draft(job: DraftJob): Promise<{ id: string; invoiceUrl: string }>;
   draftOrder(id: string): Promise<string | null>;
   tagOrder(id: string, add: boolean): Promise<void>;
@@ -71,6 +73,21 @@ export function shopify(config: Config): Shopify & { verifyShop(): Promise<void>
       }`, { id });
 
       return result.order;
+    },
+    async customerName(id, email) {
+      if (!config.includeCustomerName) return {};
+      try {
+        const { customer } = await query<{ customer: {
+          id: string; firstName?: string; lastName?: string; defaultEmailAddress?: { emailAddress: string } | null;
+        } | null }>(`query BlockSignCustomerName($id: ID!) {
+          customer(id: $id) { id firstName lastName defaultEmailAddress { emailAddress } }
+        }`, { id });
+        if (customer?.id !== id || customer.defaultEmailAddress?.emailAddress?.toLowerCase() !== email.toLowerCase()) return {};
+        return signerName({ signer_firstname: customer.firstName, signer_lastname: customer.lastName });
+      } catch {
+        // Name access can be unavailable even with a verified recipient email.
+        return {};
+      }
     },
     async customerEmail(id) {
       const result = await query<{ customer: { defaultEmailAddress?: { emailAddress: string } | null } | null }>(`query BlockSignCustomer($id: ID!) {

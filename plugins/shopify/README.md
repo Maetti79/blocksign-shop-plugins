@@ -4,9 +4,20 @@
 
 Die App verbindet Shopify mit BlockSign. Bei regulären Bestellungen startet sie die Bestätigung nach Zahlung oder bei einem Bestellwert von 0 €. Für ausgewählte Varianten kann die App die Signatur vor der Zahlung einholen und anschließend einen Shopify-Rechnungslink erstellen.
 
-## Pflicht-PDF direkt aus Shopify
+## Empfänger und Abrechnung
 
-Direkt installierte Plugins verwenden BlockSign Connect und BlockSign Billing für den gewählten Workspace. Das gilt auch für das selbst gehostete Shopify-Paket. Für Signaturen aus der separaten Shopify-App-Store-App ist Shopify App Pricing vorgesehen. Andere Vorgänge im selben Workspace behalten ihre bisherige Abrechnung. Der Adapter versendet keine Shopify-Nutzungsereignisse. Installiere für denselben Shop nur eine der beiden Varianten, damit eine Bestellung nur einmal verarbeitet wird.
+Die Einladung verwendet die E-Mail-Adresse der Bestellung. Bei einer Bestätigung vor dem Kauf stammt sie aus dem Kundenkonto. Setze `includeCustomerName` in der privaten Konfiguration nur dann auf `true`, wenn der Zugriff auf Namen freigegeben ist. Die App fragt Vor- und Nachname nur dann ab und übernimmt sie bei übereinstimmender Kunden-ID und E-Mail-Adresse. Standardmäßig bleibt die Option aus.
+
+Eine abgeschlossene elektronische Signatur oder ein bestätigter Zustellnachweis (PoD) zählt als eine Nutzung. Upload, Einladung und bloßes Öffnen sind keine Abschlüsse. Ein PoD bleibt im Nachweis eine Zustellung.
+
+| Installation | Abrechnung pro Abschluss |
+| --- | --- |
+| Dieses selbst gehostete Paket mit API-Key oder Connect | Eine Einheit `signature` über BlockSign Billing im verbundenen Workspace |
+| Separate, verifizierte App-Store-Installation | Ein Shopify-Ereignis `digital-signatur` mit Menge 1, ohne zusätzliche Belastung über BlockSign oder Stripe |
+
+Der Adapter versendet keine Shopify-Nutzungsereignisse. Installiere für denselben Shop nur eine Variante, damit eine Bestellung nur einmal verarbeitet wird.
+
+## Pflicht-PDF direkt aus Shopify
 
 1. Lade eine neutrale, leere Vorlage in Shopify unter **Inhalt → Dateien** hoch. Shopify-Dateien können öffentlich abgerufen werden. Verwende ausschließlich Vorlagen für den öffentlichen Zugriff. Persönliche Vertragsdaten, vertrauliche PDFs und unterschriebene Fassungen gehören in private Ablagen. [Shopify-Hinweise zu Dateien](https://help.shopify.com/de/manual/shopify-admin/productivity-tools/file-uploads)
 2. Erstelle unter **Einstellungen → Metafelder und Metaobjekte → Produkte** die Definition **BlockSign Pflicht-PDF** mit `custom.blocksign_pdf` und dem Typ **Datei · eine Datei** (`file_reference`). Erlaube generische Dateien. Für abweichende Vorlagen an Varianten erstelle dieselbe Definition auch für **Varianten**.
@@ -91,4 +102,4 @@ Prüfe Bestellung, Zahlungsstatus und Rückerstattung sowie den Zugriff aus dem 
 
 ## BlockSign Connect
 
-Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. Keep Shopify authorization and the shop configuration. This self-hosted package checks the connected workspace with BlockSign Billing. The separate App Store installation uses the Shopify plan. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)
+Use Node.js 24 and run `npm run connect` in the unpacked ZIP root. Use `npm run blocksign -- test` and `npm start` with the same profile. Keep Shopify authorization and the shop configuration. This self-hosted package checks the connected workspace with BlockSign Billing. The separate App Store installation uses the Shopify plan. Each completed signature or confirmed proof of delivery counts as one unit. Set `includeCustomerName` to true only with approved access to customer names. The default is false. If the grant lacks `signatures:write`, signature preparation stays blocked. Keep a working API key until the required permission is granted. [Setup guide](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/connect.md) · [Deutsch](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/docs/de/connect.md)

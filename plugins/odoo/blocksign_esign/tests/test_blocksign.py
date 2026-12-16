@@ -65,7 +65,7 @@ class TestBlockSign(TransactionCase):
         self.assertIs(result, True, result)
 
     def test_signature_runs_through_odoo_scheduler_and_restricts_access(self):
-        wizard = self._wizard()
+        wizard = self._wizard(signer_firstname="Jörg", signer_lastname="Ng")
         request = self._queue(wizard)
         self.assertEqual(len(request), 1)
         self.assertEqual(self._queue(wizard), request)
@@ -100,6 +100,7 @@ class TestBlockSign(TransactionCase):
             if path == "/api/v1/signature-requests":
                 self.assertEqual(options["json"], {
                     "document_id": DOCUMENT, "signer_email": EMAIL, "signature_level": "fes", "page": 2, "x": 40.1, "y": 45.0,
+                    "signer_firstname": "Jörg", "signer_lastname": "Ng",
                 })
                 return Response({"request_id": SIGNATURE})
             if path == signature_url + "/send":
@@ -137,7 +138,7 @@ class TestBlockSign(TransactionCase):
     def test_generated_quotation_pdf_and_delivery(self):
         # Render the real PDF without serving stylesheet requests in a test transaction.
         self.env["ir.config_parameter"].set_param("report.url", "http://127.0.0.1:1")
-        wizard = self._wizard(level="pod", source="report", attachment_id=False).with_context(force_report_rendering=True)
+        wizard = self._wizard(level="pod", source="report", attachment_id=False, signer_lastname="Ng").with_context(force_report_rendering=True)
         request = self._queue(wizard)
         complete = False
 
@@ -147,7 +148,7 @@ class TestBlockSign(TransactionCase):
                 self.assertTrue(options["files"]["file"][1].startswith(b"%PDF-"))
                 return Response({"uuid": DOCUMENT})
             if path == "/api/invite-for-sign":
-                self.assertEqual(options["json"], {"uuid": DOCUMENT, "email": EMAIL, "type": "pod"})
+                self.assertEqual(options["json"], {"uuid": DOCUMENT, "email": EMAIL, "type": "pod", "lastname": "Ng"})
                 return Response({"uuid": DOCUMENT, "email": EMAIL, "success": "invitation email sent"})
             if path == f"/api/documents/signed_status?uuid={DOCUMENT}&email=buyer%40example.org":
                 return Response({"success": "Document is signed"}) if complete else Response({}, status=404)

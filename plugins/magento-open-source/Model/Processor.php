@@ -25,7 +25,10 @@ final class Processor
         $document = $this->documents->get($invoiceId);
         $level = strtolower($level) === 'ees' ? 'aes' : strtolower($level);
         $placement = SignatureSettings::validate(['signature_level' => $level, 'page' => $page, 'x' => $x, 'y' => $y]);
-        $state = ['signer_email' => $document['email'], 'phase' => 'upload', 'completed' => false,
+        $state = ['signer_email' => $document['email'],
+            'signer_firstname' => $document['signer_firstname'] ?? '',
+            'signer_lastname' => $document['signer_lastname'] ?? '',
+            'phase' => 'upload', 'completed' => false,
             'agreement_hash' => hash('sha256', $document['pdf']), 'placement' => $placement];
         $row = $this->requests->claim(['invoice_id' => $document['invoice_id'], 'order_id' => $document['order_id'],
             'recipient_email' => $document['email'], 'pdf_hash' => $state['agreement_hash'], 'level' => $level,

@@ -5,7 +5,7 @@ from odoo import fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
-from ..client import SOURCE_LIMIT, ServiceError, verify_pdf
+from ..client import SOURCE_LIMIT, ServiceError, recipient_names, verify_pdf
 from ..connect import Connect, ConnectError, SCOPES
 from .request import LEVELS
 
@@ -115,6 +115,8 @@ class BlockSignSendWizard(models.TransientModel):
     source = fields.Selection([("report", "Generate quotation or order PDF"), ("attachment", "Select an existing PDF")], required=True, default="report")
     attachment_id = fields.Many2one("ir.attachment", string="Source PDF")
     recipient = fields.Char(required=True)
+    signer_firstname = fields.Char(string="Recipient first name")
+    signer_lastname = fields.Char(string="Recipient last name")
     level = fields.Selection(LEVELS, required=True, default="aes")
     page = fields.Integer(default=1, required=True)
     x = fields.Float(default=50, digits=(16, 5), required=True)
@@ -158,8 +160,13 @@ class BlockSignSendWizard(models.TransientModel):
             raise UserError(self.env._("Enter a valid recipient email address."))
         if self.level != "pod" and (self.page < 1 or any(not isfinite(n) or n < 0 for n in (self.x, self.y))):
             raise UserError(self.env._("Enter a page of at least 1 and non-negative X and Y coordinates."))
+        try:
+            names = recipient_names(self.signer_firstname, self.signer_lastname)
+        except ServiceError:
+            raise UserError(self.env._("Enter each name in one line with up to 100 characters.")) from None
         name, pdf = self._source_document()
         requests.create({
+            **names,
             "order_id": self.order_id.id, "company_id": self.company_id.id, "source_name": name, "source_pdf": base64.b64encode(pdf),
             "recipient": email, "level": self.level, "page": self.page if self.level != "pod" else 1,
             "x": self.x if self.level != "pod" else 0, "y": self.y if self.level != "pod" else 0,

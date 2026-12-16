@@ -66,7 +66,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, pr
       throw new PropstackError("invalid");
     }
     const job = await workflow.start(nonce, user, scope, input.email, input.placement,
-      () => crm.source(scope, fileId, filePage, revision));
+      () => crm.source(scope, fileId, filePage, revision), input.signer);
     await workflow.advance(job.id, user, scope);
   }
 

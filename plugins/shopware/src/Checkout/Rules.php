@@ -148,6 +148,8 @@ final class Rules
             'channel' => $channel,
             'customer' => $customer->getId(),
             'signer_email' => $customer->getEmail(),
+            'signer_firstname' => method_exists($customer, 'getFirstName') ? $customer->getFirstName() : '',
+            'signer_lastname' => method_exists($customer, 'getLastName') ? $customer->getLastName() : '',
             'currency' => $context->getCurrencyId(),
             'amount' => $total,
             'products' => $protected,

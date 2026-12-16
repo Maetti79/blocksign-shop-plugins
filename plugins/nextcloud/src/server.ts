@@ -62,7 +62,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, ne
     if (!starting.has(id)) {
       starting.set(id, (async () => {
         if (store.get(id, view.user, scope)) return;
-        const job = await workflow.start(id, view.user, scope, input.email, input.placement, () => cloud.source(path, revision));
+        const job = await workflow.start(id, view.user, scope, input.email, input.placement, () => cloud.source(path, revision), input.signer);
         await workflow.advance(job.id, view.user, scope);
       })().finally(() => starting.delete(id)));
     }

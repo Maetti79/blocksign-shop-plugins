@@ -550,6 +550,8 @@ function snapshot(WC_Order $order, bool $preview = false): void
         'cart' => $cart,
         'timing' => $timing,
         'signer_email' => $order->get_billing_email(),
+        'signer_firstname' => method_exists($order, 'get_billing_first_name') ? $order->get_billing_first_name() : '',
+        'signer_lastname' => method_exists($order, 'get_billing_last_name') ? $order->get_billing_last_name() : '',
     ];
     if ($shipping) {
         $state['hold_shipping'] = true;

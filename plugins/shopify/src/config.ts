@@ -21,6 +21,7 @@ export interface Rule {
 }
 export interface Config {
   shop: string;
+  includeCustomerName?: boolean;
   appSecret: string;
   appId: string;
   blocksignKey: ReturnType<typeof credentialFor>;
@@ -62,6 +63,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const blocksignKey = credentialFor("shopify", env);
   if (!appId || !appSecret || !blocksignKey || (typeof blocksignKey === "string" && !/^[!-~]{1,512}$/.test(blocksignKey))
     || !local.shop || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(local.shop)
+    || (local.includeCustomerName !== undefined && typeof local.includeCustomerName !== "boolean")
     || !local.db || !isAbsolute(local.db) || !Array.isArray(local.rules)) {
     throw new Error("Configure the Shopify store, app credentials, private database and BlockSign connection.");
   }
@@ -133,7 +135,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
   const client = connect("shopify", typeof blocksignKey === "string" ? keyOnly : fileStore(env.BLOCKSIGN_CONNECT_FILE!));
   const workspaceStatus = () => typeof blocksignKey === "string" ? client.testKey(blocksignKey) : client.status();
-  return { shop: local.shop, mail, appSecret, appId, blocksignKey, workspaceStatus, files, archive, rules,
+  return { shop: local.shop, includeCustomerName: local.includeCustomerName === true, mail, appSecret, appId, blocksignKey, workspaceStatus, files, archive, rules,
     db: resolve(directory(dirname(local.db)), local.db), port };
 }
 

@@ -25,7 +25,7 @@ final class Bootstrap extends Bootstrapper
             try {
                 $settings = Settings::load(\PFAD_ROOT);
                 if ($settings) {
-                    (new Orders($this->getDB()))->register($id, $settings);
+                    (new Orders($this->getDB()))->register($id, $settings, Frontend::getCustomer());
                 }
             } catch (Throwable $error) {
                 error_log('BlockSign JTL-Shop could not register a protected order.');

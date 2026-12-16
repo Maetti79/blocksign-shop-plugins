@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dev-6aaae2c88d188191ac6a987c03afde39",
-  "version": "1.0.1",
-  "description": "Electronic signature workflows with BlockSign.",
+  "version": "1.0.2",
+  "description": "Request signatures and proof of delivery for PDF files with BlockSign.",
   "author": {
     "name": "BlockSign GmbH"
   },
@@ -10,8 +10,8 @@
     "com.openai": {
       "interface": {
         "displayName": "BlockSign",
-        "shortDescription": "Electronic signature workflows",
-        "longDescription": "Upload documents, prepare and send signature requests, and check signature status and audit information with BlockSign. MCP access requires a subscription purchased at blocksign.io, including signatures and QES or FES onboarding.",
+        "shortDescription": "Signatures and delivery proofs",
+        "longDescription": "Upload a PDF and invite a recipient by email for a simple, advanced or qualified signature. Specify the page and position, or request proof of delivery on servers that support it. Check status and retrieve the confirmed PDF. A BlockSign subscription is required.",
         "developerName": "BlockSign GmbH",
         "category": "Business & Operations",
         "capabilities": [],
@@ -24,7 +24,7 @@
       },
       "review": {
         "commerce": true,
-        "commerce_description": "MCP access requires a subscription purchased at https://blocksign.io/. The subscription includes signatures and QES or FES onboarding.",
+        "commerce_description": "MCP access requires a BlockSign subscription at https://blocksign.io/. Workspace billing counts each completed signature or confirmed delivery as one unit.",
         "test_cases": {
           "positive": [
             {
@@ -35,9 +35,9 @@
             },
             {
               "description": "Prepare an unsigned draft. Setup: Supply an uploaded test document_id and a dedicated signer email.",
-              "prompt": "Prepare this test document for an AES signature on page 1 at x=50, y=100, width=210, height=50 for the supplied test signer. Do not send an invitation.",
+              "prompt": "Prepare the uploaded test PDF for a simple signature on page 1 at x=50, y=100, width=210, height=50 for Alex Kim at the supplied test email. Do not send an invitation.",
               "tools_triggered": "prepare_signature_request",
-              "expected_behavior": "Use the supplied document_id and test signer email, signature_level aes, page 1, x 50, y 100, width 210 and height 50. Return the actual request_id; do not send."
+              "expected_behavior": "Use the supplied document_id and test email with signer_firstname Alex, signer_lastname Kim, signature_level aes, page 1, x 50, y 100, width 210 and height 50. Return the actual request_id without sending."
             },
             {
               "description": "Read request status. Setup: Supply a request_id accessible to the test account.",
@@ -75,12 +75,12 @@
         },
         "prompts": [
           "Upload this PDF without sending it for signature.",
-          "Check the status of this signature request.",
-          "Show the audit trail for this signature request."
+          "Prepare proof of delivery for this uploaded PDF if available. Ask me for the recipient and wait for confirmation before sending.",
+          "Check the status of my request."
         ]
       },
       "publication": {
-        "release_notes": "Initial BlockSign MCP plugin release with OAuth login.",
+        "release_notes": "Updated PDF invitation examples, optional recipient names and proof of delivery guidance.",
         "countries": [
           "AT",
           "BE",

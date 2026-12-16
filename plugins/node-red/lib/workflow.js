@@ -24,8 +24,23 @@ function email(value) {
   return value.toLowerCase();
 }
 
+function signerName(value = {}) {
+  const names = {};
+  for (const key of ["signer_firstname", "signer_lastname"]) {
+    const part = value[key];
+    if (part == null) continue;
+    if (typeof part !== "string" || /[\u0000-\u001f\u007f]/u.test(part) || [...part.trim()].length > 100) {
+      throw new Error("Invalid BlockSign recipient name.");
+    }
+    if (part.trim()) names[key] = part.trim();
+  }
+  return names;
+}
+
 function placement(input = {}) {
-  const level = input.level === "ees" ? "aes" : (input.level || "aes");
+  const submitted = (input.level ?? "aes").toLowerCase();
+  const level = submitted === "ees" ? "aes" : submitted;
+  if (level === "pod") return { signature_level: "pod", page: 1, x: 50, y: 50 };
   const result = {
     signature_level: level,
     page: input.page === undefined ? 1 : Number(input.page),
@@ -67,8 +82,9 @@ async function loadState(key, store) {
   return state;
 }
 
-function sameJob(state, pdfHash, recipient, signaturePlacement) {
+function sameJob(state, pdfHash, recipient, signaturePlacement, signer) {
   return state.pdfHash === pdfHash && state.email === recipient
+    && JSON.stringify(signerName(state.signer)) === JSON.stringify(signer)
     && JSON.stringify(state.placement) === JSON.stringify(signaturePlacement);
 }
 
@@ -79,12 +95,13 @@ function definitiveRejection(error) {
 async function upload(input, store, request) {
   const key = validateIdempotencyKey(input.idempotencyKey);
   const recipient = email(input.email);
+  const signer = signerName(input);
   const signaturePlacement = placement(input);
   validatePdf(input.pdf);
   const pdfHash = fingerprint(input.pdf);
   const stored = await store.load(key);
   if (stored) {
-    if (!sameJob(stored, pdfHash, recipient, signaturePlacement)) {
+    if (!sameJob(stored, pdfHash, recipient, signaturePlacement, signer)) {
       throw new Error("The idempotency key already belongs to a different document or recipient.");
     }
     if (stored.phase !== "upload") return result(stored);
@@ -94,6 +111,7 @@ async function upload(input, store, request) {
     keyFingerprint: fingerprint(key),
     pdfHash,
     email: recipient,
+    signer,
     placement: signaturePlacement,
     phase: "upload",
     completed: false,
@@ -134,7 +152,8 @@ async function invite(input, store, request) {
     await store.save(key, state);
     try {
       const prepared = object(await request("POST", "/api/v1/signature-requests", "application/json", JSON.stringify({
-        document_id: uuid(state.documentId), signer_email: email(state.email), ...state.placement,
+        document_id: uuid(state.documentId), signer_email: email(state.email), ...signerName(state.signer),
+        ...placement({ ...state.placement, level: state.placement.signature_level }),
       })), "BlockSign prepare response");
       state.requestId = uuid(prepared.request_id);
       state.phase = "send";
@@ -179,6 +198,7 @@ async function invite(input, store, request) {
     try {
       const invited = object(await request("POST", "/api/invite-for-sign", "application/json", JSON.stringify({
         uuid: uuid(state.documentId), email: email(state.email), type: "pod",
+        firstname: state.signer?.signer_firstname, lastname: state.signer?.signer_lastname,
       })), "BlockSign delivery response");
       if (invited.uuid !== state.documentId || String(invited.email).toLowerCase() !== state.email
           || invited.success !== "invitation email sent") throw new Error("BlockSign did not confirm the expected recipient.");

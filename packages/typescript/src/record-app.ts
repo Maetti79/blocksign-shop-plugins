@@ -226,7 +226,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
                 return;
               }
               if (config.preview && fields.get("intent") !== "send") throw new Error("Missing send confirmation");
-              const { email, placement } = setting(fields);
+              const { email, placement, signer } = setting(fields);
               const preview = previews.get(nonce);
               const loadSource = async () => {
                 const source = await records.source(id, selection, filePage);
@@ -241,7 +241,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
                 email.toLowerCase(), placement,
               ]))) : nonce;
               const start = async () => {
-                const job = await workflow.start(jobId, user, scope, email, placement, original ? async () => original : loadSource);
+                const job = await workflow.start(jobId, user, scope, email, placement, original ? async () => original : loadSource, signer);
                 await workflow.advance(job.id, user, scope);
               };
               if (!config.stableInvitationKey) await start();

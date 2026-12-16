@@ -97,10 +97,11 @@ final class RequiredSignatures
             if ($document['completed']) {
                 continue;
             }
+            unset($document['signer_email'], $document['signer_firstname'], $document['signer_lastname']);
             $retry = $workflow->advance(
-                $document + ['signer_email' => $order['signer_email']],
+                SignatureSettings::recipient($order) + $document,
                 static function (array $next) use (&$order, $persist, $index): void {
-                    unset($next['signer_email']);
+                    unset($next['signer_email'], $next['signer_firstname'], $next['signer_lastname']);
                     $order['documents'][$index] = $next;
                     $persist($order);
                 },
