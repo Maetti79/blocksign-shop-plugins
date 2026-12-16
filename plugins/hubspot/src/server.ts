@@ -10,6 +10,7 @@ export function createApp(config: HubSpotConfig & { origin: string; proxySecret:
   return createRecordApp({
     origin: config.origin, proxySecret: config.proxySecret, name: "HubSpot", path: "/hubspot",
     recordLabel: "Deal", idLabel: "HubSpot-Deal-ID", verifySendOnRetry: true,
+    preview: true, stableInvitationKey: true,
   }, store, blocksign, new HubSpot(config, send));
 }
 

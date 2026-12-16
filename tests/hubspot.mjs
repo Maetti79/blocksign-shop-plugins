@@ -57,11 +57,11 @@ function hubspotFixture({ invalidDownload = false } = {}) {
     if (url.pathname === "/files/2026-09/files/700") {
       return jsonResponse({ id: "700", name: uploaded.name.replace(/\.pdf$/i, ""), extension: "pdf", size: uploaded.size, access: "PRIVATE", archived: false });
     }
-    if (url.pathname === "/files/v3/files/500/download") {
+    if (url.pathname === "/v3/files/500/download") {
       sourceReads++;
       return new Response(invalidDownload ? "not a PDF" : pdf, { headers: { "Content-Type": invalidDownload ? "text/plain" : "application/pdf" } });
     }
-    if (url.pathname === "/files/v3/files/700/download") {
+    if (url.pathname === "/v3/files/700/download") {
       sourceReads++;
       return new Response(confirmed, { headers: { "Content-Type": "application/pdf" } });
     }
@@ -135,29 +135,49 @@ test("HubSpot bounds the attachments inspected for one deal", async () => {
   await assert.rejects(new HubSpot(config, send).files("123", 1), /Too many HubSpot file attachments/);
 });
 
-test("HubSpot sends a PDF attached to a deal note and verifies the private write-back", async (t) => {
+for (const level of ["aes", "fes", "qes", "pod"]) {
+  test(level + " · HubSpot invitation, evidence and verified private write-back", async (t) => {
+    const crm = hubspotFixture();
+    const app = await fixture(t, { createApp, root, config, send: crm.send, level });
+    const page = await (await app.get(root + "?record=123")).text();
+    assert.match(page, /&lt;Enterprise contract&gt;/);
+    assert.match(page, /Proposal\.pdf/);
+    assert.doesNotMatch(page, /notes\.txt/);
+    assert.match(page, /value="customer@example\.org"/);
+    const session = field(page, "session");
+    assert.equal((await app.start(session, "999:500")).headers.get("location").endsWith("error=1"), true);
+    const preview = await app.post(session, "start", { file: "400:500", intent: "preview" });
+    assert.deepEqual(Buffer.from(await preview.arrayBuffer()), pdf);
+    assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
+    const send = () => app.post(session, "start", {
+      file: "400:500", intent: "send", email: "customer@example.org", level, page: 2, x: 40, y: 55,
+    });
+    await Promise.all([send(), send()]);
+    assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
+    const pending = await (await app.get(root + "?record=123")).text();
+    const pendingSession = field(pending, "session");
+    const job = field(pending, "job");
+    app.finish();
+    await app.post(pendingSession, "refresh", { job });
+    assert.deepEqual(Buffer.from(await (await app.post(pendingSession, "pdf", { job })).arrayBuffer()), confirmed);
+    assert.equal((await app.post(pendingSession, "audit", { job })).status, level === "pod" ? 303 : 200);
+    const archived = await app.post(pendingSession, "archive", { job });
+    assert.equal(archived.headers.get("location").includes("error"), false);
+    assert.match(await (await app.get(root + "?record=123")).text(), /PDF in HubSpot abgelegt/);
+    assert.equal(crm.counts().writes, 1);
+  });
+}
+
+test("Separate HubSpot pages create one content-bound invitation", async (t) => {
   const crm = hubspotFixture();
-  const app = await fixture(t, { createApp, root, config, send: crm.send, level: "pod" });
-  const page = await (await app.get(root + "?record=123")).text();
-  assert.match(page, /&lt;Enterprise contract&gt;/);
-  assert.match(page, /Proposal\.pdf/);
-  assert.doesNotMatch(page, /notes\.txt/);
-  assert.match(page, /value="customer@example\.org"/);
-  const session = field(page, "session");
-  assert.equal((await app.start(session, "999:500")).headers.get("location").endsWith("error=1"), true);
-  assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
-  await Promise.all([app.start(session, "400:500"), app.start(session, "400:500")]);
+  const app = await fixture(t, { createApp, root, config, send: crm.send, level: "qes" });
+  const first = await (await app.get(root + "?record=123")).text();
+  const second = await (await app.get(root + "?record=123")).text();
+  const send = (session) => app.post(session, "start", {
+    file: "400:500", intent: "send", email: "customer@example.org", level: "qes", page: 2, x: 40, y: 55,
+  });
+  await Promise.all([send(field(first, "session")), send(field(second, "session"))]);
   assert.deepEqual(app.counts(), { uploads: 1, sent: 1 });
-  const pending = await (await app.get(root + "?record=123")).text();
-  const pendingSession = field(pending, "session");
-  const job = field(pending, "job");
-  app.finish();
-  await app.post(pendingSession, "refresh", { job });
-  assert.match(await (await app.get(root + "?record=123")).text(), /Zustellung bestätigt/);
-  const archived = await app.post(pendingSession, "archive", { job });
-  assert.equal(archived.headers.get("location").includes("error"), false);
-  assert.match(await (await app.get(root + "?record=123")).text(), /PDF in HubSpot abgelegt/);
-  assert.equal(crm.counts().writes, 1);
 });
 
 test("HubSpot rejects ambiguous records, unassigned files and non-PDF downloads", async (t) => {
@@ -168,7 +188,7 @@ test("HubSpot rejects ambiguous records, unassigned files and non-PDF downloads"
   }
   const page = await (await app.get(root + "?record=123")).text();
   const session = field(page, "session");
-  assert.equal((await app.start(session, "400:500")).headers.get("location").endsWith("error=1"), true);
+  assert.equal((await app.post(session, "start", { file: "400:500", intent: "preview" })).headers.get("location").endsWith("error=1"), true);
   assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
   assert.equal(crm.counts().sourceReads, 1);
 });
@@ -183,12 +203,15 @@ test("HubSpot status refresh does not repeat an invitation after a lost send res
   const app = await fixture(t, { createApp: loseResponse, root, config, send: crm.send, level: "qes" });
   const page = await (await app.get(root + "?record=123")).text();
   const session = field(page, "session");
-  await app.start(session, "400:500");
+  const send = () => app.post(session, "start", {
+    file: "400:500", intent: "send", email: "customer@example.org", level: "qes", page: 2, x: 40, y: 55,
+  });
+  await send();
   const pending = await (await app.get(root + "?record=123")).text();
   assert.match(pending, /Versand unklar/);
   const pendingSession = field(pending, "session");
   const job = field(pending, "job");
-  await app.start(session, "400:500");
+  await send();
   await app.post(pendingSession, "refresh", { job });
   app.finish();
   await app.post(pendingSession, "refresh", { job });

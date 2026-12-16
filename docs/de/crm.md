@@ -15,7 +15,7 @@
 | Status pro Vorgang aktualisieren | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell | Ja · manuell |
 | Bestätigtes PDF herunterladen | Ja | Ja | Ja | Ja | Ja | Ja | Ja |
 | Audit-Trail zu Signaturen als JSON herunterladen | Ja | Ja | Ja | Ja | Ja | Ja · verbleibt in BlockSign | Ja |
-| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Ja | Ja | Ja | Ja | Ja · inhaltsgebunden | Ja |
+| Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja | Ja | Ja | Ja | Ja · inhaltsgebunden | Ja · inhaltsgebunden | Ja |
 | Bestätigtes PDF in der Akte ablegen | Ja · Aktivität mit PDF im Maklerbuch | Ja · Rückablage per Konfiguration aktivierbar | Ja · private Datei am Datensatz | Ja · Datei im selben Deal | Ja · private Datei an neuer Notiz im selben Deal | Ja · neue Salesforce-Datei an derselben Opportunity | Ja · intern mit optionaler Vertragszuordnung |
 | Unklar bestätigte Ablage prüfen | Ja · manuell im Maklerbuch | Ja · Datei in der Akte aus der App prüfen | Ja · Dateiinhalt in der Akte aus der App prüfen | Ja · Dateiinhalt am Deal aus der App prüfen | Ja · Notiz-/Deal-Zuordnung, Dateiname und Inhalts-Hash | Ja · Opportunity-Zuordnung, eindeutiger Titel und Inhalts-Hash | Ja · Sichtbarkeit, Zuordnung und Dateiinhalt |
 | Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs | Bestanden · simulierte APIs |
