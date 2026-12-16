@@ -63,6 +63,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | ERP | ERPNext / Frappe | 0.2.2 | [Anleitung](plugins/erpnext/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.2 | [Anleitung](plugins/dolibarr/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dynamics 365 Business Central | 0.2.2 | [Anleitung](plugins/business-central/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | weclapp | 0.1.0 | [Anleitung](plugins/weclapp/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Dienstleistungen | MOCO | 0.1.2 | [Anleitung](plugins/moco/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.3 | [Anleitung](plugins/personio/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Personalvermittlung | SmartRecruiters | 0.2.2 | [Anleitung](plugins/smartrecruiters/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |

@@ -63,6 +63,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | ERP | ERPNext / Frappe | 0.2.2 | [Guide](plugins/erpnext/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dolibarr ERP & CRM | 0.1.2 | [Guide](plugins/dolibarr/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | ERP | Dynamics 365 Business Central | 0.2.2 | [Guide](plugins/business-central/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| ERP | weclapp | 0.1.0 | [Guide](plugins/weclapp/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Professional services | MOCO | 0.1.2 | [Guide](plugins/moco/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | HR | Personio | 0.2.3 | [Guide](plugins/personio/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Recruitment | SmartRecruiters | 0.2.2 | [Guide](plugins/smartrecruiters/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
