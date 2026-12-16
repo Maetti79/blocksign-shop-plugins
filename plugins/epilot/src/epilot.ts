@@ -10,7 +10,7 @@ const fileOrigin = "https://file.sls.epilot.io";
 export type EpilotConfig = { accessToken: string; entitySchema: string; fileAttribute: string };
 
 type Entity = { id: string; org: string; title: string; updated: string; refs: string[] };
-type FileEntity = { id: string; org: string; name: string; size: number; updated: string };
+type FileEntity = { id: string; org: string; name: string; size: number; updated: string; etag?: string };
 
 function text(value: unknown, maximum: number): string {
   return typeof value === "string" && value.trim() && value.length <= maximum ? value.trim() : "";
@@ -25,6 +25,7 @@ function uuid(value: unknown, label = "identifier"): string {
 }
 
 function relationIds(value: unknown): string[] {
+  if (value === undefined || value === null) return [];
   const entries = object(value).$relation;
   if (!Array.isArray(entries) || entries.length > 500) throw new Error("Invalid epilot file relations");
   const result = entries.map((entry) => uuid(object(entry).entity_id, "file relation"));
@@ -109,8 +110,9 @@ export class Epilot implements Records {
     }
     const name = text(row.filename, 255);
     const updated = text(row._updated_at, 64);
-    if (!name || !updated) throw new Error("Invalid epilot file metadata");
-    return { id, org: expectedOrg, name, size, updated };
+    const etag = row.etag === undefined ? undefined : text(row.etag, 256);
+    if (!name || !updated || row.etag !== undefined && !etag) throw new Error("Invalid epilot file metadata");
+    return { id, org: expectedOrg, name, size, updated, ...(etag ? { etag } : {}) };
   }
 
   async title(id: string | number) {
@@ -150,7 +152,8 @@ export class Epilot implements Records {
     const current = await this.entity(record.id);
     const after = await this.file(fileId, current.org);
     if (!current.refs.includes(fileId) || current.org !== record.org || current.updated !== record.updated
-        || after.name !== before.name || after.size !== before.size || after.updated !== before.updated) {
+        || after.name !== before.name || after.size !== before.size || after.updated !== before.updated
+        || after.etag !== before.etag) {
       throw new Error("epilot source document changed");
     }
     return { file: { id: fileId, name: before.name }, pdf: content };
