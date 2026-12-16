@@ -85,7 +85,7 @@ Das Vereinsteam prüft die von easyVerein erzeugte Antrags-PDF, fordert eine Sig
 | Status, bestätigtes PDF und Signatur-Audit-Trail | Ja |
 | Wiederholte Einladung nach unklarer Versandantwort verhindern | Ja |
 | Bestätigtes PDF am ursprünglichen Vorgang ablegen und prüfen | Ja · neue private Dateirelation und SHA-256-Prüfung |
-| Rechte und Datensatzzuordnung prüfen | Ja · begrenzter Access Token, Schema, Vorgang, Organisation, Relation und private Dateisichtbarkeit |
+| Rechte und Datensatzzuordnung prüfen | Ja · begrenzter Access Token, Schema, Vorgang, Organisation, Relation, private Dateisichtbarkeit und Datei-ETag |
 | Plattformbeschränkungen | Empfänger wird wegen anpassbarer epilot-Schemas manuell eingetragen; Live-Abnahme der Rollen- und Attributrechte offen |
 | Automatisierte Paket- und Funktionstests | Bestanden · simulierte APIs und S3 |
 | End-to-End-Abnahme mit freigeschaltetem Konto | Offen |

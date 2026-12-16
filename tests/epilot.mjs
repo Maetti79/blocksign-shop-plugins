@@ -21,18 +21,19 @@ function choice(html) {
 async function setup(t, level = "qes", appFactory = createApp) {
   const state = {
     calls: [], writes: [], source: pdf, temp: undefined, refs: [sourceId], archived: new Map(),
-    deny: false, wrongOrg: false, changed: false, changeAfterDownload: false, unsafe: false, lostRelation: false,
+    deny: false, wrongOrg: false, changed: false, changeAfterDownload: false, changeEtagAfterDownload: false,
+    omitFiles: false, unsafe: false, lostRelation: false, etag: "source-etag-v1",
   };
   const entity = () => ({
     _id: entityId, _org: "utility-42", _schema: "contract", _title: "Stromliefervertrag V-42",
     _updated_at: state.changed ? "2026-12-15T02:30:00Z" : "2026-12-15T02:00:00Z",
-    _files: { $relation: state.refs.map((entity_id) => ({ entity_id })) },
+    ...(state.omitFiles ? {} : { _files: { $relation: state.refs.map((entity_id) => ({ entity_id })) } }),
   });
   const file = (id) => {
     if (id === sourceId) return {
       _id: sourceId, _org: state.wrongOrg ? "other-org" : "utility-42", _schema: "file", filename: "Liefervertrag.pdf",
       mime_type: "application/pdf", access_control: state.unsafe ? "public-read" : "private", size_bytes: state.source.length,
-      _updated_at: "2026-12-15T02:00:00Z",
+      _updated_at: "2026-12-15T02:00:00Z", etag: state.etag,
     };
     const saved = state.archived.get(id);
     if (!saved) return undefined;
@@ -72,6 +73,7 @@ async function setup(t, level = "qes", appFactory = createApp) {
       const content = id === sourceId ? state.source : state.archived.get(id)?.content;
       assert.ok(content);
       if (id === sourceId && state.changeAfterDownload) state.changed = true;
+      if (id === sourceId && state.changeEtagAfterDownload) state.etag = "source-etag-v2";
       return new Response(content, { headers: { "Content-Type": "application/pdf", "Content-Length": String(content.length) } });
     }
     if (url.hostname === "file.sls.epilot.io" && url.pathname === "/v2/files/upload") {
@@ -135,6 +137,23 @@ test("epilot scoped token, entity assignment and private source preview", async 
   assert.deepEqual(Buffer.from(await preview.arrayBuffer()), pdf);
   app.state.source = confirmed;
   assert.match((await app.start(session, fileId)).headers.get("location"), /error=1/);
+  assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
+});
+
+test("epilot accepts an entity without a populated file relation", async (t) => {
+  const app = await setup(t);
+  app.state.omitFiles = true;
+  const response = await app.get(record);
+  assert.equal(response.status, 200);
+  assert.doesNotMatch(await response.text(), /<option value=/);
+});
+
+test("epilot rejects a source whose content ETag changes after download", async (t) => {
+  const app = await setup(t);
+  const html = await app.open();
+  app.state.changeEtagAfterDownload = true;
+  const response = await app.post(field(html, "session"), "start", { file: choice(html), intent: "preview" });
+  assert.match(response.headers.get("location"), /error=1/);
   assert.deepEqual(app.counts(), { uploads: 0, sent: 0 });
 });
 
