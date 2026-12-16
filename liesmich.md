@@ -12,6 +12,8 @@ BlockSign-Integrationen verbinden Dokumente aus Shops und Geschäftsanwendungen 
 
 Die aktuellen CI-Pakete unterstützen [BlockSign Connect](docs/de/connect.md) oder einen vorhandenen API-Key. Starte im Node-ZIP `npm run connect` oder im PHP-Modul mit eingerichtetem privatem Profil `php blocksign.php connect`. Die [Übersicht](docs/connect-matrix.md) zeigt den Einrichtungsweg je Plattform. Veröffentlichte ZIPs können noch den bisherigen Stand enthalten. Das Basisabo beginnt bei **0 €**. Für genutzte Leistungen gelten die [aktuellen Preise](https://blocksign.io/pricing).
 
+Direkt installierte Plugins verwenden BlockSign Connect und BlockSign Billing für den gewählten Workspace. Das gilt auch für das selbst gehostete Shopify-Paket. Für Signaturen aus der separaten Shopify-App-Store-App ist Shopify App Pricing vorgesehen. Andere Vorgänge im selben Workspace behalten ihre bisherige Abrechnung.
+
 ## API
 
 Alle Integrationen verwenden die [BlockSign-API](https://blocksign.io/api/docs). Die gemeinsame [PHP-Composer-Bibliothek](packages/php/README.md) und das [Node.js-/TypeScript-npm-Paket](packages/typescript/README.md) stellen Clients, Statuslogik und Nachweisdownloads bereit.
@@ -47,7 +49,7 @@ Die Versionen beziehen sich auf diesen Quellstand. Für die geführte Einrichtun
 | Shop | PrestaShop | 0.16.2 | [Anleitung](plugins/prestashop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-prestashop.zip) |
 | Shop | PrestaShop Checkout | 0.1.0 | [Anleitung](plugins/prestashop-checkout/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-checkout-prestashop.zip) |
 | Shop | Shopware | main (nicht versioniert) | [Anleitung](plugins/shopware/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopware.zip) |
-| Shop | Shopify | 0.2.2 | [Anleitung](plugins/shopify/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
+| Shop | Shopify | 0.3.0 | [Anleitung](plugins/shopify/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-shopify.zip) |
 | Shop | JTL-Shop | 0.2.2 | [Anleitung](plugins/jtl-shop/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-jtl-shop.zip) |
 | Shop | Magento Open Source / Adobe Commerce | 0.1.2 | [Anleitung](plugins/magento-open-source/README.md) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | CRM | onOffice enterprise | 0.2.2 | [Anleitung](plugins/onoffice/README.md) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-onoffice.zip) |

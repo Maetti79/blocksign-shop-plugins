@@ -53,7 +53,7 @@ export async function guideBilling(id: string, initial: ConnectStatus, flow: Flo
       (info.integration_id != null && id !== info.integration_id)) throw new ConnectError("connection_mismatch");
   const authorized = () => signingScopes.every(s => s === "offline_access" || info.scopes.includes(s));
   if (!authorized()) return {info};
-  if (id === "shopify") return {info, action:"use_shop_admin"};
+  // This wizard only runs in direct installations. Store billing belongs to the hosted Shopify app.
   if (info.billing_manage_url !== billing || (!flow.sameBrowser && !await (flow.available ?? billingAvailable)())) {
     return {info, action:"billing_page_unavailable"};
   }

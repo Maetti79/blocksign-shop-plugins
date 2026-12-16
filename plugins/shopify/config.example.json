@@ -5,6 +5,15 @@
   "archive": "/srv/blocksign/private/archive",
   "rules": [
     {
+      "tag": "blocksign-signatur",
+      "flow": "after_payment",
+      "mode": "signature",
+      "copies": [],
+      "documents": [
+        {"metafield": "custom.blocksign_pdf", "placement": {"signature_level": "aes", "page": 1, "x": 50, "y": 60}}
+      ]
+    },
+    {
       "product": "1234567890",
       "flow": "after_payment",
       "mode": "download",

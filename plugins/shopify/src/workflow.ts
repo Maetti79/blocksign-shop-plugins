@@ -3,11 +3,15 @@ import { lstatSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { advance, evidence } from "../../../packages/typescript/src/blocksign.ts";
 import type { Transport } from "../../../packages/typescript/src/blocksign.ts";
+import { signingScopes } from "../../../packages/typescript/src/connect.ts";
 import { allows } from "../../../packages/typescript/src/gate.ts";
-import { asset, snapshot } from "./config.ts";
+import { asset } from "./config.ts";
+import { templates } from "./templates.ts";
+import { queued, sendCopies, sendmail } from "./copies.ts";
+import type { Deliver } from "./copies.ts";
 import type { Config, Rule } from "./config.ts";
 import { chooseRule, matches, paid, tagPrefix } from "./commerce.ts";
-import type { DraftJob, Job, Order, OrderJob } from "./commerce.ts";
+import type { DraftJob, Job, JobDocument, Order, OrderJob } from "./commerce.ts";
 import type { Queue } from "./queue.ts";
 import type { Shopify } from "./shopify.ts";
 
@@ -20,7 +24,19 @@ export function downloadable(order: Order, job: OrderJob): boolean {
     && allows("fulfillment", job.documents.map((document) => ({ timing: "after_payment", completed: document.completed })));
 }
 
-export function service(config: Config, db: Queue, api: Shopify, blocksign: Transport) {
+export function service(config: Config, db: Queue, api: Shopify, blocksign: Transport, deliver: Deliver = sendmail) {
+  // Check before changing any upload/send phase. A billing outage can then resume safely.
+  async function workspace(write: boolean, delivery = false) {
+    const status = await config.workspaceStatus();
+    const id = status.organization?.id;
+    if (!status.connected || !id || !Number.isSafeInteger(id) ||
+        (status.integration_id != null && status.integration_id !== "shopify")) throw new Error("Invalid workspace.");
+    db.bind(config.shop, id);
+    if (write && (status.billing_state !== "ready" || !status.can_send || status.next_action !== "none"
+      || !signingScopes.every((scope) => scope === "offline_access" || (delivery && scope === "signatures:write")
+        || status.scopes.includes(scope)))) throw new Error("Workspace billing or signing permission required.");
+  }
+
   async function startDraft(customer: string, rule: Rule): Promise<DraftJob> {
     if (rule.flow !== "before_payment" || !rule.slug || !rule.variant) throw new Error("Invalid BlockSign purchase.");
     const previous = db.findDraft(customer, rule.slug);
@@ -28,13 +44,15 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
     if (previous?.kind === "draft") db.removeExpiredDraft(previous.id);
     const email = await api.customerEmail(customer);
     if (!validEmail(email)) throw new Error("A verified Shopify customer email is required.");
-    const state = snapshot(rule, config.files);
+    await workspace(false);
+    const { snapshot, blobs } = templates(config, api);
+    const state = await snapshot(rule, { variant: rule.variant });
     const job: DraftJob = {
       ...state,
       id: randomUUID(), kind: "draft", phase: "confirming", customer, email,
       slug: rule.slug, variant: rule.variant, mode: rule.mode, expires: Date.now() + week,
     };
-    if (!db.insert(job)) {
+    if (!db.insert(job, Date.now(), blobs)) {
       const existing = db.findDraft(customer, rule.slug);
       if (existing?.kind === "draft") return existing;
       throw new Error("Could not create a BlockSign confirmation.");
@@ -53,6 +71,7 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
 
   async function reconcile(id: string): Promise<void> {
     const order = await api.order(id);
+    if (order && order.id !== id) throw new Error("Unexpected Shopify order.");
     const existing = db.load(id);
     if (existing?.kind === "order") {
       if (!order || !matches(order, existing) || order.cancelledAt || Number(order.totalRefundedSet.shopMoney.amount) !== 0) {
@@ -83,14 +102,25 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       || !allows("payment", draft.documents.map((document) => ({ timing: "before_payment", completed: document.completed }))))) {
       return;
     }
-    const documents = new Map();
+    await workspace(false);
+    const { snapshot, blobs } = templates(config, api);
+    const documents = new Map<string, JobDocument>();
     const downloads = new Map();
     let shipment = false;
-    for (const rule of rules) {
+    for (const [index, rule] of rules.entries()) {
       if (!rule) continue;
-      const state = rule.flow === "before_payment" ? draft! : snapshot(rule, config.files);
+      const line = lines[index];
+      const state = rule.flow === "before_payment" ? draft! : await snapshot(rule, {
+        variant: line.variant?.id, product: line.product?.id,
+      });
       for (const document of state.documents) {
-        documents.set(JSON.stringify([document.file, document.hash, document.placement]), document);
+        const key = JSON.stringify([document.shopifyFileId ?? document.file, document.hash, document.placement]);
+        const previous = documents.get(key);
+        if (!previous) documents.set(key, document);
+        else if (document.copies) {
+          previous.copies = { ...previous.copies, ...document.copies };
+          previous.merchant ??= document.merchant;
+        }
       }
       if (state.download) downloads.set(state.download.hash, state.download);
       shipment ||= rule.mode === "shipment";
@@ -103,7 +133,7 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       documents: [...documents.values()], downloads: [...downloads.values()],
       shipment, expires: paid(order) ? Date.now() + week : 0, draft: draft?.id,
     };
-    db.insert(job, paid(order) ? Date.now() : 0);
+    db.insert(job, paid(order) ? Date.now() : 0, blobs);
     if (draft) db.save({ ...draft, order: id }, 0);
   }
 
@@ -149,21 +179,43 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       }
     }
     if (job.kind === "draft" && job.phase === "invoice") {
+      if (queued(job)) await workspace(false);
       const linked = job.draftId ? await api.draftOrder(job.draftId) : null;
       if (linked) {
+        // The linked order inherits the remaining copies and rechecks cancellation/payment.
         job.order = linked;
         db.event(linked);
+        db.save(job, 0);
+        return;
       }
-      db.save(job, linked ? 0 : Date.now() + 5 * minute);
+      if (queued(job) && Date.now() <= job.expires) {
+        const current = await api.customerEmail(job.customer);
+        if (current?.toLowerCase() !== job.email.toLowerCase()) {
+          db.save(job, 0);
+          return;
+        }
+        await sendCopies(job, config, blocksign, persist, deliver);
+      }
+      db.save(job, Date.now() + (queued(job) && Date.now() <= job.expires ? 1000 : 5 * minute));
       return;
     }
     if (Date.now() > job.expires || pending?.phase.endsWith("_pending_review") || job.phase === "invoice_pending_review") {
       db.save(job, 0);
       return;
     }
+    if (pending || queued(job) || config.archive) {
+      await workspace(!!pending && ["upload", "prepare", "delivery_invite"].includes(pending.phase),
+        pending?.placement.signature_level === "pod");
+    }
     if (pending) {
+      if (job.kind === "draft" && (await api.customerEmail(job.customer))?.toLowerCase() !== job.email.toLowerCase()) {
+        db.save(job, 0);
+        return;
+      }
       const retry = await advance(
-        pending, job.email, persist, async () => asset(config.files, pending.file, 10 * 1024 * 1024), blocksign,
+        pending, job.email, persist, async () => pending.shopifyFileId
+          ? db.template(job.id, pending.hash)
+          : asset(config.files, pending.file, 10 * 1024 * 1024), blocksign,
         { verifySendOnRetry: true },
       );
       if (retry || !pending.completed) {
@@ -188,7 +240,7 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
       job.invoice = draft.invoiceUrl;
       job.draftId = draft.id;
       job.phase = "invoice";
-      db.save(job, Date.now() + 5 * minute);
+      db.save(job, Date.now() + (queued(job) ? 1000 : 5 * minute));
       return;
     }
     job.phase = "ready";
@@ -201,9 +253,17 @@ export function service(config: Config, db: Queue, api: Shopify, blocksign: Tran
         persist();
       }
     }
+    if (queued(job)) {
+      const current = await api.order(job.id);
+      if (!current || !downloadable(current, job)) {
+        db.save(job, 0);
+        return;
+      }
+      await sendCopies(job, config, blocksign, persist, deliver);
+    }
     await archive(job, persist);
     const moreEvidence = config.archive && job.documents.some((document) => !(job.archived ?? []).includes(document.documentId ?? ""));
-    db.save(job, moreEvidence ? Date.now() + 1000 : 0);
+    db.save(job, moreEvidence || queued(job) ? Date.now() + 1000 : 0);
   }
 
   async function tick(): Promise<void> {

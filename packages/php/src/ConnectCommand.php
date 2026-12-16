@@ -50,10 +50,6 @@ final class ConnectCommand
             $write(['usage' => 'blocksign connect|setup|login|status|test|doctor|billing|logout|update --integration ID --config FILE [--json] [--non-interactive] [--no-qr] [--no-wait]']);
             return 0;
         }
-        if ($cmd === 'billing' && ($integration ?? $option('--integration')) === 'shopify') {
-            $write(['error' => 'use_shop_admin']);
-            return 2;
-        }
         if ($cmd === 'update') {
             $write(['url' => 'https://github.com/Maetti79/blocksign-shop-plugins/releases']);
             return 0;
@@ -153,7 +149,6 @@ final class ConnectCommand
         return match ($action) {
             'reauthorize' => 'Zugriff in BlockSign prüfen und die Installation erneut autorisieren.',
             'contact_workspace_admin' => 'Die Administration der Organisation muss die Freigabe prüfen.',
-            'use_shop_admin' => 'Abrechnung in der Shopify-Administration prüfen.',
             'billing_page_unavailable' => 'Abrechnung derzeit nicht erreichbar. Später setup erneut starten.',
             'check_status_after_billing' => 'Nach der Bestätigung im Browser setup mit demselben Profil erneut starten.',
             'connection_mismatch' => 'Installation oder Organisation stimmt nicht überein. Das zugehörige Profil prüfen.',

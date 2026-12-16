@@ -1,3 +1,4 @@
+import { resolveTemplate } from "./templates.ts";
 import { apiVersion, tagPrefix } from "./commerce.ts";
 import type { DraftJob, Order } from "./commerce.ts";
 import type { Config } from "./config.ts";
@@ -5,6 +6,7 @@ import type { Config } from "./config.ts";
 type GraphQLPayload<T> = { data?: T; errors?: unknown[] };
 type Mutation = { userErrors: unknown[] };
 export interface Shopify {
+  template(source: import("./templates.ts").Source, field: string): ReturnType<typeof resolveTemplate>;
   order(id: string): Promise<Order | null>;
   customerEmail(id: string): Promise<string | null>;
   draft(job: DraftJob): Promise<{ id: string; invoiceUrl: string }>;
@@ -48,6 +50,7 @@ export function shopify(config: Config): Shopify & { verifyShop(): Promise<void>
   }
 
   return {
+    template: (source, field) => resolveTemplate(query, source, field),
     async verifyShop() {
       const result = await query<{ shop: { myshopifyDomain: string } }>(
         "query BlockSignShop { shop { myshopifyDomain } }", {});

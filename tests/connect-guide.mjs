@@ -53,10 +53,17 @@ test("setup and past_due both refresh only the existing installation", async()=>
     assert.deepEqual(calls,{shown:1,reads:1,elapsed:5000});
   }
 });
-test("blocked, wrong URL, unavailable, Shopify and administrator paths do not wait",async()=>{
+test("self-hosted Shopify checks BlockSign workspace billing for the authorized installation", async () => {
+  const shop = { ...ready, integration_id: "shopify" };
+  const { calls, flow } = mock(shop);
+  const result = await guideBilling("shopify", { ...setup, integration_id: "shopify" }, flow);
+  assert.equal(result.info, shop);
+  assert.deepEqual(calls, {shown:1,reads:1,elapsed:5000});
+});
+test("blocked, wrong URL, unavailable and administrator paths do not wait",async()=>{
   for (const [id,info,action] of [
     ["qonekto",{...setup,billing_manage_url:"https://elsewhere.invalid"},"billing_page_unavailable"],
-    ["qonekto",setup,"billing_page_unavailable"],["shopify",setup,"use_shop_admin"],
+    ["qonekto",setup,"billing_page_unavailable"],
     ["qonekto",{...setup,next_action:"contact_workspace_admin"},undefined],
     ["qonekto",{...setup,billing_state:"blocked"},undefined],
     ["qonekto",{...setup,next_action:"reauthorize"},undefined],["qonekto",ready,undefined],

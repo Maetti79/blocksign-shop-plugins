@@ -39,7 +39,8 @@ function simulate(array $initial, array $response, string $id = 'woocommerce', b
 foreach ([$setup, $debt] as $first) {
     verifyGuide(simulate($first, $ready) === [$ready, null, 5, 1, 1]);
 }
-verifyGuide(simulate(['integration_id'=>'shopify'] + $setup, $ready, 'shopify') === [['integration_id'=>'shopify'] + $setup, 'use_shop_admin', 0, 0, 0]);
+$shop = ['integration_id'=>'shopify'] + $ready;
+verifyGuide(simulate(['integration_id'=>'shopify'] + $setup, $shop, 'shopify') === [$shop, null, 5, 1, 1]);
 verifyGuide(simulate($debt, $ready, 'woocommerce', false) === [$debt, 'billing_page_unavailable', 0, 0, 0]);
 verifyGuide(simulate($setup, $ready, 'woocommerce', true, false) === [$setup, 'check_status_after_billing', 0, 0, 1]);
 verifyGuide(simulate($debt, $debt) === [$debt, 'check_status_after_billing', 295, 59, 1]);
