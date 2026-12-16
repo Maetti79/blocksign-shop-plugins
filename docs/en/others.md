@@ -186,6 +186,24 @@ The Nextcloud app verifies the selected file's WebDAV ETag before sending it. A 
 
 The SharePoint app verifies the site, document library, parent folder, ETag and size before and after download. It never sends the Graph bearer token to pre-authorized storage URLs. Confirmed PDFs are only created with `conflictBehavior=fail`, downloaded again and verified by SHA-256. [Set up Microsoft SharePoint](../../plugins/sharepoint/README.md)
 
+### Paperless-ngx document management
+
+| Feature | Paperless-ngx |
+| --- | --- |
+| Package | [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Source documents | Writable PDF documents visible to one dedicated Paperless API user |
+| Simple, advanced and qualified electronic signatures | Yes |
+| Electronic proof of delivery | Yes |
+| Status, confirmed PDF and signature audit trail | Yes · audit trail remains available from BlockSign |
+| Prevent content-identical invitations from parallel pages | Yes |
+| File and verify the confirmed PDF | Yes · new version of the same root document, asynchronous task plus label and SHA-256 verification |
+| Rights and assignment checks | Instance, API v10, token and object permissions, document ID, MIME type, checksum and version/root assignment |
+| Platform constraints | Version processing is asynchronous; signer email is entered manually because documents have no standard recipient field |
+| Automated package and functional tests | Passed · simulated Paperless-ngx, worker and BlockSign services |
+| End-to-end acceptance with an authorized instance | Open |
+
+Paperless-ngx users review the unchanged original PDF, request a signature or proof of delivery and explicitly file the confirmed result as a new, content-verified version without replacing older versions. [Set up Paperless-ngx](../../plugins/paperless-ngx/README.md)
+
 ## Automation and MCP
 
 | Feature | n8n | Node-RED | OpenAI MCP |

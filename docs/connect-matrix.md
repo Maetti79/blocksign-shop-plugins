@@ -8,7 +8,7 @@ Each direct integration supports device authorization alongside the existing API
 
 ## Single-scan setup · 15 December 2026
 
-The production manifest lists all 35 entries, including Magento Open Source, Microsoft SharePoint, Salesforce and weclapp. The public Connect page accepts a code before sign-in. Registration, workspace selection, approval and the Stripe test webhook require separate end-to-end verification.
+The production manifest lists all 36 entries, including Magento Open Source, Microsoft SharePoint, Paperless-ngx, Salesforce and weclapp. The public Connect page accepts a code before sign-in. Registration, workspace selection, approval and the Stripe test webhook require separate end-to-end verification.
 
 `connect` and `setup` run the same wizard. Use `php blocksign.php connect` in PHP modules with a private `BLOCKSIGN_CONNECT_FILE`, or supply `--config`. Standalone CLIs require `--integration ID`. Run `npm run dependencies` first in Nextcloud. Odoo displays the trusted link in company administration. WooCommerce and PrestaShop also offer a protected local QR.
 
@@ -41,6 +41,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [onoffice](../plugins/onoffice/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + settings | blocksign-esign-onoffice.zip |
 | [openai-mcp](../plugins/openai-mcp/README.md) | 1.0.1 | OAuth PKCE | MCP client / native OAuth | S | Package + manifest | blocksign-mcp-openai.zip |
 | [openproject](../plugins/openproject/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-openproject.zip |
+| [paperless-ngx](../plugins/paperless-ngx/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-paperless-ngx.zip |
 | [personio](../plugins/personio/README.md) | 0.2.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-personio.zip |
 | [pipedrive](../plugins/pipedrive/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-pipedrive.zip |
 | [prestashop](../plugins/prestashop/README.md) | 0.16.2 | Admin + PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-prestashop.zip |

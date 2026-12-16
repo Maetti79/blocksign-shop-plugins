@@ -26,6 +26,10 @@ try {
       assert.ok(setup.missingSettings.includes("SHAREPOINT_TENANT_ID"));
       assert.ok(setup.missingSettings.includes("SHAREPOINT_ARCHIVE_FOLDER_ID"));
     }
+    if (id === "paperless-ngx") {
+      assert.ok(setup.missingSettings.includes("PAPERLESS_NGX_API_URL"));
+      assert.ok(setup.missingSettings.includes("PAPERLESS_NGX_API_TOKEN"));
+    }
     if (id === "salesforce") {
       assert.ok(setup.missingSettings.includes("SALESFORCE_LOGIN_URL"));
       assert.ok(setup.missingSettings.includes("SALESFORCE_CLIENT_SECRET"));

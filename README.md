@@ -75,6 +75,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | Rental | Rentman | 0.2.2 | [Guide](plugins/rentman/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Storage | Nextcloud | 0.2.3 | [Guide](plugins/nextcloud/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Storage | Microsoft SharePoint | 0.1.0 | [Guide](plugins/sharepoint/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
+| Document management | Paperless-ngx | 0.1.0 | [Guide](plugins/paperless-ngx/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | Automation | n8n | main (unversioned) | [Guide](plugins/n8n/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) |
 | Automation | Node-RED | 0.2.2 | [Guide](plugins/node-red/README.md) | [Tested CI ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) |
 | MCP | OpenAI MCP | 1.0.1 | [Guide](plugins/openai-mcp/README.md) | [Release ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
@@ -94,7 +95,7 @@ Versions refer to this source tree. For guided setup use the [current CI package
 | Property management | [Property management integrations](docs/en/others.md#property-management-integrations) |
 | Construction | [Construction and project management integrations](docs/en/others.md#construction-and-project-management-integrations) |
 | Rental | [Rental integrations](docs/en/others.md#rental-integrations) |
-| Storage | [Document storage integrations](docs/en/others.md#document-storage) |
+| Storage and document management | [Document storage integrations](docs/en/others.md#document-storage) |
 | Automation and MCP | [Automation and MCP integrations](docs/en/others.md#automation-and-mcp) |
 | Use cases | [Use cases and legal basis](docs/en/use-cases.md) |
 | Development | [SDKs, tests and development](docs/en/development.md) |
