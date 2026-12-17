@@ -21,6 +21,18 @@ class ServiceError(Exception):
         super().__init__("BlockSign API request or response failed")
 
 
+def recipient_names(firstname=None, lastname=None, *, delivery=False):
+    result = {}
+    for key, part in (("firstname", firstname), ("lastname", lastname)):
+        if part is None or part is False:
+            continue
+        if not isinstance(part, str) or re.search(r"[\x00-\x1f\x7f]", part) or len(part.strip()) > 100:
+            raise ServiceError()
+        if part.strip():
+            result[key if delivery else "signer_" + key] = part.strip()
+    return result
+
+
 def verify_pdf(data, maximum):
     if (not isinstance(data, bytes) or len(data) > maximum or not data.startswith(b"%PDF-")
             or not re.search(rb"%%EOF[\x00\x09\x0a\x0c\x0d\x20]*\Z", data[-1024:])):
@@ -75,10 +87,12 @@ class BlockSign:
         result = self._call("POST", path, file=verify_pdf(pdf, SOURCE_LIMIT))
         return identifier(result.get("uuid" if delivery else "document_id"))
 
-    def prepare(self, document, email, level, page, x, y):
+    def prepare(self, document, email, level, page, x, y, firstname=None, lastname=None):
+        if level not in ("aes", "fes", "qes"):
+            raise ServiceError()
         result = self._call("POST", "/api/v1/signature-requests", payload={
             "document_id": identifier(document), "signer_email": email, "signature_level": level,
-            "page": page, "x": x, "y": y,
+            "page": page, "x": x, "y": y, **recipient_names(firstname, lastname),
         })
         return identifier(result.get("request_id"))
 
@@ -87,9 +101,12 @@ class BlockSign:
         if not (result.get("sent_at") or result.get("completed") is True or result.get("sent_now") == 1):
             raise ServiceError()
 
-    def invite(self, document, email):
+    def invite(self, document, email, firstname=None, lastname=None, *, level="aes"):
+        if level not in ("aes", "fes", "qes"):
+            raise ServiceError()
         result = self._call("POST", "/api/invite-for-sign", payload={
-            "uuid": identifier(document), "email": email, "type": "pod",
+            "uuid": identifier(document), "email": email, "type": "pod", "signature_level": level,
+            **recipient_names(firstname, lastname, delivery=True),
         })
         if (result.get("uuid") != document or str(result.get("email", "")).casefold() != email.casefold()
                 or result.get("success") != "invitation email sent"):

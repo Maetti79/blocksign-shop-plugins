@@ -140,7 +140,7 @@ test("Nextcloud app sends one invitation, keeps operators separate and safely fi
     if (path === "/api/upload-document") return { uuid: documentId };
     if (path === "/api/invite-for-sign") {
       deliveryInvites++;
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", signature_level: "aes" });
       return { uuid: documentId, email, success: "invitation email sent" };
     }
     if (path.startsWith("/api/documents/signed_status?")) return { success: "Document is signed" };

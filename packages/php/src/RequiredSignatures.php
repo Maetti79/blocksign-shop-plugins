@@ -21,17 +21,20 @@ final class RequiredSignatures
             $fields = array_map('trim', explode('|', $line));
             $file = $fields[0];
             $name = strtolower($file);
-            $level = strtolower($fields[1] ?? '');
-            $fieldCount = count($fields);
-            if (($fieldCount !== 5 && !($level === SignatureSettings::DELIVERY_PROOF && $fieldCount === 2))
+            $second = strtolower($fields[1] ?? '');
+            $delivery = $second === 'pod';
+            $explicitSignature = $second === 'signature';
+            $index = $explicitSignature || $delivery ? 2 : 1;
+            $level = $fields[$index] ?? ($delivery ? 'aes' : '');
+            if (($delivery ? !in_array(count($fields), [2, 3], true) : count($fields) !== $index + 4)
                 || !preg_match('/^[a-z0-9][a-z0-9._-]{0,119}\.pdf$/iD', $file) || isset($names[$name])) {
                 throw new InvalidArgumentException('Use a unique PDF basename and valid signature settings or POD per line. agreement.pdf and download.pdf are reserved.');
             }
             $placement = SignatureSettings::validate([
-                'signature_level' => $level === 'ees' ? 'aes' : $level,
-                'page' => $fields[2] ?? null,
-                'x' => $fields[3] ?? null,
-                'y' => $fields[4] ?? null,
+                'document_type' => $delivery ? 'pod' : 'signature', 'signature_level' => $level,
+                'page' => $fields[$index + 1] ?? null,
+                'x' => $fields[$index + 2] ?? null,
+                'y' => $fields[$index + 3] ?? null,
             ]);
             $documents[$file] = $placement;
             $names[$name] = true;
@@ -97,10 +100,11 @@ final class RequiredSignatures
             if ($document['completed']) {
                 continue;
             }
+            unset($document['signer_email'], $document['signer_firstname'], $document['signer_lastname']);
             $retry = $workflow->advance(
-                $document + ['signer_email' => $order['signer_email']],
+                SignatureSettings::recipient($order) + $document,
                 static function (array $next) use (&$order, $persist, $index): void {
-                    unset($next['signer_email']);
+                    unset($next['signer_email'], $next['signer_firstname'], $next['signer_lastname']);
                     $order['documents'][$index] = $next;
                     $persist($order);
                 },

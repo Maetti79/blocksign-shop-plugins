@@ -1,4 +1,4 @@
-import type { Config, Rule } from "./config.ts";
+import type { Config, Recipient, Rule } from "./config.ts";
 import type { Document } from "../../../packages/typescript/src/blocksign.ts";
 
 export interface OrderLine {
@@ -22,11 +22,16 @@ export interface Order {
 }
 interface Money { shopMoney: { amount: string; currencyCode: string } }
 
+export type JobDocument = Document & {
+  shopifyFileId?: string;
+  copies?: Partial<Record<Recipient, "queued" | "pending_review" | "accepted">>;
+  merchant?: string;
+};
 export interface ConfirmationJob {
   id: string;
   customer: string;
   email: string;
-  documents: Document[];
+  documents: JobDocument[];
   expires: number;
   archived?: string[];
 }
@@ -43,7 +48,7 @@ export interface DraftJob extends ConfirmationJob {
 }
 export interface OrderJob extends ConfirmationJob {
   kind: "order";
-  phase: "waiting" | "ready" | "excluded";
+  phase: "waiting" | "ready" | "excluded" | "needs_draft";
   amount: string;
   currency: string;
   lines: { id: string; quantity: number; variant: string | null }[];
@@ -65,7 +70,8 @@ export function paid(order: Order): boolean {
 }
 
 export function matches(order: Order, job: OrderJob): boolean {
-  return !order.lineItems.pageInfo.hasNextPage && order.customer?.id === job.customer
+  return order.id === job.id && order.email?.toLowerCase() === job.email.toLowerCase()
+    && !order.lineItems.pageInfo.hasNextPage && order.customer?.id === job.customer
     && order.totalPriceSet.shopMoney.amount === job.amount && order.totalPriceSet.shopMoney.currencyCode === job.currency
     && order.lineItems.nodes.length === job.lines.length
     && job.lines.every((item) => order.lineItems.nodes.some((line) =>

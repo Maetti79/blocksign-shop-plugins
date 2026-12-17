@@ -3,7 +3,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sha256, transport, type Transport } from "../../../packages/typescript/src/blocksign.ts";
+import { isDelivery, sha256, transport, type Transport } from "../../../packages/typescript/src/blocksign.ts";
 import { Store, type Job } from "../../../packages/typescript/src/crm-store.ts";
 import { escapeHtml, formData, headers, html, inviteForm, jobCard, sendEvidence } from "../../../packages/typescript/src/crm-ui.ts";
 import { CrmWorkflow, setting } from "../../../packages/typescript/src/crm-workflow.ts";
@@ -43,7 +43,7 @@ function caseUrl(scope: Scope, filePage: number, jobPage: number, error?: keyof 
 }
 
 function archiveTitle(job: Job): string {
-  const kind = job.document.placement.signature_level === "pod" ? "Zustellnachweis" : "Signatur";
+  const kind = isDelivery(job.document.placement) ? "Zustellnachweis" : "Signatur";
   return `BlockSign ${kind} ${job.id}.pdf`;
 }
 
@@ -66,7 +66,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, pr
       throw new PropstackError("invalid");
     }
     const job = await workflow.start(nonce, user, scope, input.email, input.placement,
-      () => crm.source(scope, fileId, filePage, revision));
+      () => crm.source(scope, fileId, filePage, revision), input.signer);
     await workflow.advance(job.id, user, scope);
   }
 
@@ -105,17 +105,7 @@ export function createApp(config: Config, store: Store, blocksign: Transport, pr
       <section><h2>Dokument senden</h2>
       ${recipient && files.length ? "<p>Die E-Mail-Adresse stammt aus dem Kontakt. Bitte vor dem Versand prüfen.</p>" : ""}
       ${newJob}${fileButtons}</section>
-      <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}${jobButtons}
-      ${files.length ? `<script nonce="${nonce}">
-        const level = document.querySelector('select[name="level"]');
-        const position = level.form.querySelector('fieldset');
-        function updatePosition() {
-          position.hidden = position.disabled = level.value === "pod";
-        }
-        level.addEventListener("change", updatePosition);
-        window.addEventListener("pageshow", updatePosition);
-        updatePosition();
-      </script>` : ""}`);
+      <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}${jobButtons}`);
   }
 
   async function archive(job: Job, save: () => void, scope: Scope, checkOnly: boolean): Promise<void> {

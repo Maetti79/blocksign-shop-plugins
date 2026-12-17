@@ -6,7 +6,8 @@
         <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
         <column xsi:type="varchar" name="recipient_email" length="254" nullable="false" comment="Bound recipient"/>
         <column xsi:type="varchar" name="pdf_hash" length="64" nullable="false" comment="Invoice SHA-256"/>
-        <column xsi:type="varchar" name="level" length="3" nullable="false" comment="EES FES QES or POD"/>
+        <column xsi:type="varchar" name="document_type" length="9" nullable="false" default="signature" comment="Signature or proof of delivery"/>
+        <column xsi:type="varchar" name="level" length="3" nullable="false" comment="EES FES or QES"/>
         <column xsi:type="varchar" name="status" length="24" nullable="false" default="pending" comment="Processing status"/>
         <column xsi:type="mediumtext" name="state_json" nullable="false" comment="BlockSign state"/>
         <column xsi:type="int" name="version" unsigned="true" nullable="false" default="1" comment="Optimistic version"/>
@@ -18,7 +19,7 @@
         <constraint xsi:type="foreign" referenceId="BLOCKSIGN_ESIGN_INVOICE" table="blocksign_esign_request" column="invoice_id" referenceTable="sales_invoice" referenceColumn="entity_id" onDelete="CASCADE"/>
         <constraint xsi:type="foreign" referenceId="BLOCKSIGN_ESIGN_ORDER" table="blocksign_esign_request" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
         <constraint xsi:type="unique" referenceId="BLOCKSIGN_ESIGN_UNIQUE_REQUEST">
-            <column name="invoice_id"/><column name="recipient_email"/><column name="pdf_hash"/><column name="level"/>
+            <column name="invoice_id"/><column name="recipient_email"/><column name="pdf_hash"/><column name="document_type"/><column name="level"/>
         </constraint>
         <index referenceId="BLOCKSIGN_ESIGN_STATUS" indexType="btree"><column name="status"/><column name="updated_at"/></index>
     </table>

@@ -11,6 +11,18 @@ import { shopify } from "./shopify.ts";
 import type { Shopify } from "./shopify.ts";
 import { downloadable, service } from "./workflow.ts";
 import { paid } from "./commerce.ts";
+import { placement } from "../../../packages/typescript/src/blocksign.ts";
+import type { Rule } from "./config.ts";
+
+function documentSummary(rule: Rule): string {
+  const choices = rule.documents.map(({ placement: input }) => placement(input));
+  const items = choices.map((spec) => "<li>" + (spec.document_type === "pod" ? "Zustellnachweis" : "Unterschrift")
+    + " · " + (spec.signature_level === "aes" ? "EES" : spec.signature_level.toUpperCase()) + "</li>");
+  const notice = choices.some((spec) => spec.signature_level !== "aes")
+    ? "Für FES oder QES kann eine separate Identifizierung erforderlich sein. Ein gültiger, ausreichender Nachweis wird wiederverwendet. Prüfe vor der Identifizierung die Kosten und wer sie übernimmt."
+    : "Für EES fallen keine Identifizierungskosten an.";
+  return "<ul>" + items.join("") + "</ul><p>" + notice + "</p><p>Nach allen Bestätigungen erhältst du den Shopify-Zahlungslink für eine Einheit.</p>";
+}
 
 function escape(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -78,12 +90,12 @@ export function app(config: Config, api: Shopify = shopify(config), blocksign: T
       const purchase = url.pathname.match(/^\/proxy\/purchase\/([a-z0-9-]+)$/);
       if (purchase) {
         const slug = purchase[1];
-        const rule = config.rules.find((entry) => entry.slug === slug && entry.flow === "before_payment");
-        if (!rule) return text(res, 404, "Nicht gefunden.");
         if (req.method === "POST") {
           const form = new URLSearchParams((await body(req, 2048)).toString("utf8"));
           if (!csrfValid(form.get("token") ?? "", config.appSecret, user.customer, slug)) return text(res, 403, "Anfrage abgelaufen.");
-          await workflow.startDraft(user.customer, rule);
+          const selection = await workflow.purchaseRule(slug);
+          if (!selection) return text(res, 404, "Nicht gefunden.");
+          await workflow.startDraft(user.customer, selection.rule, selection.pdf);
           res.writeHead(303, { Location: user.prefix + "/purchase/" + slug }).end();
           return;
         }
@@ -98,7 +110,10 @@ export function app(config: Config, api: Shopify = shopify(config), blocksign: T
         if (job?.kind === "draft" && job.expires > Date.now()) {
           return page(res, "BlockSign-Bestätigung ausstehend", "<p>Prüfe deine E-Mails auf die Einladung und lade die Seite nach der Bestätigung neu.</p>");
         }
-        return page(res, "Vor der Zahlung bestätigen", '<form method="post" action="' + escape(user.prefix + "/purchase/" + slug)
+        const selection = await workflow.purchaseRule(slug);
+        if (!selection) return text(res, 404, "Nicht gefunden.");
+        return page(res, "Vor der Zahlung bestätigen", documentSummary(selection.rule)
+          + '<form method="post" action="' + escape(user.prefix + "/purchase/" + slug)
           + '"><input type="hidden" name="token" value="' + csrf(config.appSecret, user.customer, slug)
           + '"><button type="submit">BlockSign-Bestätigung anfordern</button></form>');
       }
@@ -130,6 +145,9 @@ export function app(config: Config, api: Shopify = shopify(config), blocksign: T
         return;
       }
       const downloads = ready ? job.downloads.map((file, index) => '<li>' + link(user.prefix + "/order/" + detail[1] + "?download=" + index, file.file) + '</li>').join("") : "";
+      if (job.phase === "needs_draft") {
+        return page(res, "Bestellung in Prüfung", "<p>Die erforderliche Bestätigung vor Bezahlung konnte nicht zugeordnet werden. Bitte kontaktiere den Shop. Bestelle nicht erneut.</p>");
+      }
       return page(res, "BlockSign-Status", ready
         ? '<p>Die Bestätigung liegt vor.</p>' + (downloads ? '<ul>' + downloads + '</ul>' : '')
         : paid(order) && job.phase !== "excluded"

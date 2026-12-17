@@ -290,6 +290,7 @@ class BlocksignEsign extends Module
                     'category_id' => Tools::getValue('blocksign_category', 0),
                 ]);
                 $placement = SignatureSettings::validate([
+                    'document_type' => Tools::getValue('blocksign_document_type') ?: null,
                     'signature_level' => Tools::getValue('blocksign_level'),
                     'page' => Tools::getValue('blocksign_page'),
                     'x' => Tools::getValue('blocksign_x'),
@@ -375,6 +376,7 @@ class BlocksignEsign extends Module
             self::DOCUMENTS => (string) Configuration::get(self::DOCUMENTS),
             self::CATEGORY_DOCUMENTS => (string) Configuration::get(self::CATEGORY_DOCUMENTS),
             self::TIMING_RULES => (string) Configuration::get(self::TIMING_RULES),
+            'blocksign_document_type' => $settings['document_type'] ?? 'signature',
             'blocksign_level' => $settings['signature_level'],
             'blocksign_page' => $settings['page'],
             'blocksign_x' => $settings['x'],
@@ -418,13 +420,21 @@ class BlocksignEsign extends Module
                 'desc' => 'Use a virtual product with no native download or attachment. In single-product scope, enter 0 to disable new requests.',
             ], [
                 'type' => 'select',
+                'name' => 'blocksign_document_type',
+                'label' => 'Document type',
+                'desc' => 'Only signatures use the page and X/Y position.',
+                'options' => ['query' => [
+                    ['id' => 'signature', 'name' => 'Signature'],
+                    ['id' => 'pod', 'name' => 'Proof of delivery'],
+                ], 'id' => 'id', 'name' => 'name'],
+            ], [
+                'type' => 'select',
                 'name' => 'blocksign_level',
-                'label' => 'Signature level or proof of delivery',
+                'label' => 'Signature level',
                 'options' => ['query' => [
                     ['id' => 'aes', 'name' => 'EES'],
                     ['id' => 'fes', 'name' => 'FES'],
                     ['id' => 'qes', 'name' => 'QES'],
-                    ['id' => 'pod', 'name' => 'Proof of delivery'],
                 ], 'id' => 'id', 'name' => 'name'],
             ], [
                 'type' => 'text', 'name' => 'blocksign_page', 'label' => 'PDF page (starting at 1)',
@@ -562,6 +572,8 @@ class BlocksignEsign extends Module
 
         $state += [
             'signer_email' => $customer->email,
+            'signer_firstname' => $customer->firstname ?? '',
+            'signer_lastname' => $customer->lastname ?? '',
             'customer_id' => (int) $customer->id,
         ];
         $identity = [(int) $cart->id, (int) $cart->id_customer, (int) $cart->id_currency, (int) $cart->id_shop,
@@ -733,6 +745,8 @@ class BlocksignEsign extends Module
                     $state += [
                         'timing' => $timing,
                         'signer_email' => $customer->email,
+                        'signer_firstname' => $customer->firstname ?? '',
+                        'signer_lastname' => $customer->lastname ?? '',
                         'customer_id' => (int) $customer->id,
                     ];
                 }

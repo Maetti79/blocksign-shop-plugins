@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#hausverwaltungs-integrationen) · [English overview](../../README.md#property-management-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Node.js-App verbindet BlockSign mit der casavi Manager API. Mitarbeitende wählen ein Ticket aus einem fest konfigurierten Objekt, prüfen eine PDF-Anlage, fordern EES, FES, QES oder einen elektronischen Zustellnachweis an und legen die bestätigte Fassung anschließend als casavi-Dokument ausschließlich für den aktuellen Ticketkontakt ab. Typische Fälle sind Übergaben, Vollmachten, Verwalterzustimmungen, Abnahmeprotokolle und zustellpflichtige Mitteilungen.
+Die selbst gehostete Node.js-App verbindet BlockSign mit der casavi Manager API. Mitarbeitende wählen ein Ticket aus einem fest konfigurierten Objekt, prüfen eine PDF-Anlage, fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES an und legen die bestätigte Fassung anschließend als casavi-Dokument ausschließlich für den aktuellen Ticketkontakt ab. Typische Fälle sind Übergaben, Vollmachten, Verwalterzustimmungen, Abnahmeprotokolle und zustellpflichtige Mitteilungen.
 
 ## Voraussetzungen
 

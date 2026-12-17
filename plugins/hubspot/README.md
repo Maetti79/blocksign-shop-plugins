@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Team-App liest PDF-Anhänge aus Notizen eines HubSpot-Deals. Mitarbeitende wählen EES, FES, QES oder Zustellnachweis, senden die BlockSign-Einladung und aktualisieren den Status in der App. Nach Abschluss stehen bestätigtes PDF und bei Signaturen der Audit-Trail bereit. Das bestätigte PDF kann als **private HubSpot-Datei** hochgeladen und über eine neue Notiz wieder demselben Deal zugeordnet werden.
+Die selbst gehostete Team-App liest PDF-Anhänge aus Notizen eines HubSpot-Deals. Mitarbeitende wählen den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES), senden die BlockSign-Einladung und aktualisieren den Status in der App. Nach Abschluss stehen bestätigtes PDF und bei Signaturen der Audit-Trail bereit. Das bestätigte PDF kann als **private HubSpot-Datei** hochgeladen und über eine neue Notiz wieder demselben Deal zugeordnet werden.
 
 Die App prüft Deal-, Notiz- und Dateizuordnung vor dem Versand und erneut vor der Rückablage. Das Original-PDF kann vor dem Versand geprüft werden; der Versand ist an Datensatz, Dateiinhalt, Empfänger und Signaturposition gebunden. Dadurch erzeugen auch zwei getrennt geöffnete Seiten nur eine Einladung. Eine Ablage gilt erst als bestätigt, wenn Notiz, Deal, Dateiname und SHA-256-Inhalt übereinstimmen. Lokale, verschlüsselte Zustände verhindern Doppelversand; bei **Versand unklar** wird nur der bestehende BlockSign-Vorgang abgefragt.
 

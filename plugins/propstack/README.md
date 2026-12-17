@@ -1,6 +1,6 @@
 # BlockSign eSign für Propstack · 0.3.2
 
-Über die selbst gehostete Web-App versenden Mitarbeitende vorhandene PDFs aus **Kontakten, Immobilien oder Projekten**. BlockSign holt eine einfache, fortgeschrittene oder qualifizierte elektronische Signatur (EES, FES, QES) oder einen elektronischen Zustellnachweis ein. Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen und Objektunterlagen. Bestätigte PDFs lassen sich privat am ursprünglichen Datensatz ablegen. [Propstack-Dokument-API](https://docs.propstack.de/reference/dokumente) · [Zuletzt veröffentlichte Version auf GitHub](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip)
+Über die selbst gehostete Web-App versenden Mitarbeitende vorhandene PDFs aus **Kontakten, Immobilien oder Projekten**. BlockSign holt eine Signatur oder einen Zustellnachweis mit der gewählten Stufe EES, FES oder QES ein. Typische Dokumente sind Makleraufträge, Besichtigungsbestätigungen und Objektunterlagen. Bestätigte PDFs lassen sich privat am ursprünglichen Datensatz ablegen. [Propstack-Dokument-API](https://docs.propstack.de/reference/dokumente) · [Zuletzt veröffentlichte Version auf GitHub](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-propstack.zip)
 
 ## Start aus dem ZIP
 

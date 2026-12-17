@@ -36,6 +36,8 @@ final class InvoiceDocumentProvider implements DocumentProviderInterface
             throw new RuntimeException('Magento did not generate a complete invoice PDF up to 10 MiB.');
         }
         return ['invoice_id' => $invoiceId, 'order_id' => (int) $order->getEntityId(),
+            'signer_firstname' => (string) $order->getCustomerFirstname(),
+            'signer_lastname' => (string) $order->getCustomerLastname(),
             'order_increment' => (string) $order->getIncrementId(), 'email' => $email, 'pdf' => $pdf];
     }
 }

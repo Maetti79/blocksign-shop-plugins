@@ -2,7 +2,7 @@
 
 [Deutsche Projektübersicht](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Build and test artifact](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-The self-hosted Node.js app connects BlockSign to the official Paperless-ngx REST API version 10. Teams select a writable PDF, review its unchanged original, request EES, FES, QES or electronic proof of delivery, and explicitly file the confirmed PDF as a new version of the same Paperless document. It never replaces or deletes an existing version.
+The self-hosted Node.js app connects BlockSign to the official Paperless-ngx REST API version 10. Teams select a writable PDF, review its unchanged original, request a signature or proof of delivery at EES, FES or QES level, and explicitly file the confirmed PDF as a new version of the same Paperless document. It never replaces or deletes an existing version.
 
 ## Requirements and installation
 

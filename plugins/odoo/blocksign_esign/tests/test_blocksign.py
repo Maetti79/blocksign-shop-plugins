@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+from runpy import run_path
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
@@ -65,7 +67,7 @@ class TestBlockSign(TransactionCase):
         self.assertIs(result, True, result)
 
     def test_signature_runs_through_odoo_scheduler_and_restricts_access(self):
-        wizard = self._wizard()
+        wizard = self._wizard(signer_firstname="Jörg", signer_lastname="Ng")
         request = self._queue(wizard)
         self.assertEqual(len(request), 1)
         self.assertEqual(self._queue(wizard), request)
@@ -100,6 +102,7 @@ class TestBlockSign(TransactionCase):
             if path == "/api/v1/signature-requests":
                 self.assertEqual(options["json"], {
                     "document_id": DOCUMENT, "signer_email": EMAIL, "signature_level": "fes", "page": 2, "x": 40.1, "y": 45.0,
+                    "signer_firstname": "Jörg", "signer_lastname": "Ng",
                 })
                 return Response({"request_id": SIGNATURE})
             if path == signature_url + "/send":
@@ -134,10 +137,26 @@ class TestBlockSign(TransactionCase):
         self.assertEqual(request.audit_attachment_id.res_id, request.id)
         self.assertIn("/web/content/", request.with_user(self.agent).action_download_audit()["url"])
 
+    def test_upgrade_preserves_delivery_and_signature_progress(self):
+        migration = Path(__file__).resolve().parents[1] / "migrations" / "19.0.1.3.0" / "pre-migrate.py"
+        migrate = run_path(str(migration))["migrate"]
+        cr = self.env.cr
+        # Shadow both tables for this test only, without modifying Odoo's records.
+        cr.execute("CREATE TEMP TABLE blocksign_request (id int, level varchar, phase varchar, document_id varchar) ON COMMIT DROP")
+        cr.execute("CREATE TEMP TABLE blocksign_send_wizard (id int, level varchar) ON COMMIT DROP")
+        cr.execute("INSERT INTO blocksign_request VALUES (1, 'pod', 'waiting', %s), (2, 'qes', 'send', %s)", (DOCUMENT, SIGNATURE))
+        cr.execute("INSERT INTO blocksign_send_wizard VALUES (3, 'pod')")
+        for _ in range(2):
+            migrate(cr, "19.0.1.2.0")
+        cr.execute("SELECT id, document_type, level, phase, document_id FROM blocksign_request ORDER BY id")
+        self.assertEqual(cr.fetchall(), [(1, "pod", "aes", "waiting", DOCUMENT), (2, "signature", "qes", "send", SIGNATURE)])
+        cr.execute("SELECT id, document_type, level FROM blocksign_send_wizard")
+        self.assertEqual(cr.fetchone(), (3, "pod", "aes"))
+
     def test_generated_quotation_pdf_and_delivery(self):
         # Render the real PDF without serving stylesheet requests in a test transaction.
         self.env["ir.config_parameter"].set_param("report.url", "http://127.0.0.1:1")
-        wizard = self._wizard(level="pod", source="report", attachment_id=False).with_context(force_report_rendering=True)
+        wizard = self._wizard(document_type="pod", level="qes", source="report", attachment_id=False, signer_lastname="Ng").with_context(force_report_rendering=True)
         request = self._queue(wizard)
         complete = False
 
@@ -147,7 +166,7 @@ class TestBlockSign(TransactionCase):
                 self.assertTrue(options["files"]["file"][1].startswith(b"%PDF-"))
                 return Response({"uuid": DOCUMENT})
             if path == "/api/invite-for-sign":
-                self.assertEqual(options["json"], {"uuid": DOCUMENT, "email": EMAIL, "type": "pod"})
+                self.assertEqual(options["json"], {"uuid": DOCUMENT, "email": EMAIL, "type": "pod", "signature_level": "qes", "lastname": "Ng"})
                 return Response({"uuid": DOCUMENT, "email": EMAIL, "success": "invitation email sent"})
             if path == f"/api/documents/signed_status?uuid={DOCUMENT}&email=buyer%40example.org":
                 return Response({"success": "Document is signed"}) if complete else Response({}, status=404)
@@ -196,7 +215,7 @@ class TestBlockSign(TransactionCase):
         self.assertFalse(request.pdf_attachment_id)
 
     def test_lost_delivery_invitation_stays_in_review_without_a_second_invitation(self):
-        request = self._queue(self._wizard(level="pod"))
+        request = self._queue(self._wizard(document_type="pod", level="aes"))
         calls = {"invite": 0}
 
         def upstream(method, url, **options):

@@ -1,6 +1,6 @@
 # BlockSign eSign für SmartRecruiters
 
-Die selbst gehostete Web-App verarbeitet PDF-Anhänge im Kontext einer konkreten SmartRecruiters-Bewerbung. Recruiter prüfen das Original, fordern EES, FES, QES oder einen elektronischen Zustellnachweis über BlockSign an und legen das bestätigte PDF anschließend als neuen `GENERIC_FILE`-Anhang bei derselben Bewerbung ab.
+Die selbst gehostete Web-App verarbeitet PDF-Anhänge im Kontext einer konkreten SmartRecruiters-Bewerbung. Recruiter prüfen das Original, fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES über BlockSign an und legen das bestätigte PDF anschließend als neuen `GENERIC_FILE`-Anhang bei derselben Bewerbung ab.
 
 ## Voraussetzungen und Einrichtung
 
@@ -21,7 +21,7 @@ Die selbst gehostete Web-App verarbeitet PDF-Anhänge im Kontext einer konkreten
 
 1. Die Kandidaten- und Job-ID mit `~` verbinden und öffnen, zum Beispiel `/smartrecruiters?record=candidate_123~job-456`. Die App ruft zuerst genau `/candidates/{id}/jobs/{jobId}` ab. Ein unbekannter, nicht zugeordneter oder nicht berechtigter Kontext wird von SmartRecruiters mit 403/404 abgewiesen. [Bewerbung abrufen](https://developers.smartrecruiters.com/reference/candidatesgetapplication-1)
 2. Die App listet nur Anhänge aus `/candidates/{id}/jobs/{jobId}/attachments`. Angeboten werden PDFs bis 10 MiB. Der Download erfolgt über den aktuellen, nicht veralteten Endpunkt `/candidates/attachments/{attachmentId}`; SmartRecruiters weist bei fehlender Berechtigung und bei erkannter Malware mit 403 ab. Vor und nach dem Download werden Name, Typ und – sofern geliefert – Größe erneut geprüft. [Anhänge der Bewerbung](https://developers.smartrecruiters.com/reference/candidatesattachmentslistforjob-1), [Anhang herunterladen](https://developers.smartrecruiters.com/reference/candidatesattachmentsgetforjob-1)
-3. Original prüfen, Empfängeradresse kontrollieren, EES/FES/QES oder Zustellnachweis wählen und senden. Der lokale Vorgang ist an Recruiter, Kandidat und Job gebunden. Ein stabiler Idempotenzschlüssel und die Statusabfrage verhindern einen zweiten Versand nach einer unklaren BlockSign-Antwort.
+3. Original prüfen, Empfängeradresse kontrollieren, Dokumenttyp (Signatur oder Zustellnachweis) und Stufe (EES, FES oder QES) wählen und senden. Der lokale Vorgang ist an Recruiter, Kandidat und Job gebunden. Ein stabiler Idempotenzschlüssel und die Statusabfrage verhindern einen zweiten Versand nach einer unklaren BlockSign-Antwort.
 4. Status aktualisieren und bestätigtes PDF beziehungsweise Audit-Trail herunterladen. **In SmartRecruiters ablegen** erzeugt einen neuen `GENERIC_FILE`-Anhang im selben Kandidaten-/Job-Kontext. Die App begrenzt die Rückablage auf 2 MiB, entsprechend dem von SmartRecruiters für Bewerbungsanhänge dokumentierten Grenzwert. [Anhang hinzufügen](https://developers.smartrecruiters.com/reference/candidatesattachmentsaddforjob-1), [Dateigrenze](https://developers.smartrecruiters.com/docs/post-an-application)
 5. Ist die Upload-Antwort verloren gegangen, wird nicht erneut hochgeladen. **Ablage prüfen** sucht im selben Bewerbungskontext nach genau einem gleichnamigen PDF und vergleicht den SHA-256-Inhalt.
 

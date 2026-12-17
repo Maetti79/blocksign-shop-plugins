@@ -94,6 +94,17 @@ function preorder_configured(): bool
         || in_array('before_order', $rules['category'] ?? [], true);
 }
 
+function document_type_field(string $name, array $settings): void
+{
+    printf('<tr><th scope="row"><label for="%1$s">Document type</label></th><td><select id="%1$s" name="%1$s">',
+        esc_attr($name));
+    foreach (['signature' => 'Signature', 'pod' => 'Proof of delivery'] as $type => $label) {
+        printf('<option value="%s"%s>%s</option>', esc_attr($type),
+            selected($settings['document_type'] ?? 'signature', $type, false), esc_html($label));
+    }
+    echo '</select><p class="description">Only signatures use the page and X/Y position.</p></td></tr>';
+}
+
 function signature_settings(): array
 {
     return SignatureSettings::validate(get_option('blocksign_esign_signature', SignatureSettings::DEFAULTS));
@@ -248,8 +259,9 @@ add_action('admin_menu', static function (): void {
         printf('<tr><th scope="row"><label for="blocksign-timing-rules">Signature timing by product or category</label></th><td><textarea id="blocksign-timing-rules" class="large-text code" name="blocksign_esign_timing_rules" rows="5" aria-describedby="blocksign-timing-rules-help">%s</textarea><p class="description" id="blocksign-timing-rules-help">Example: product | 42 | before_order</p></td></tr>',
             esc_textarea(get_option('blocksign_esign_timing_rules', '')));
         $settings = signature_settings();
-        echo '<tr><th scope="row"><label for="blocksign-signature-level">Signature level or proof of delivery</label></th><td><select id="blocksign-signature-level" name="blocksign_esign_signature[signature_level]">';
-        foreach (['aes' => 'EES', 'fes' => 'FES', 'qes' => 'QES', 'pod' => 'Proof of delivery'] as $value => $label) {
+        document_type_field('blocksign_esign_signature[document_type]', $settings);
+        echo '<tr><th scope="row"><label for="blocksign-signature-level">Signature level</label></th><td><select id="blocksign-signature-level" name="blocksign_esign_signature[signature_level]">';
+        foreach (['aes' => 'EES', 'fes' => 'FES', 'qes' => 'QES'] as $value => $label) {
             printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($settings['signature_level'], $value, false), esc_html($label));
         }
         echo '</select></td></tr>';
@@ -550,6 +562,8 @@ function snapshot(WC_Order $order, bool $preview = false): void
         'cart' => $cart,
         'timing' => $timing,
         'signer_email' => $order->get_billing_email(),
+        'signer_firstname' => method_exists($order, 'get_billing_first_name') ? $order->get_billing_first_name() : '',
+        'signer_lastname' => method_exists($order, 'get_billing_last_name') ? $order->get_billing_last_name() : '',
     ];
     if ($shipping) {
         $state['hold_shipping'] = true;

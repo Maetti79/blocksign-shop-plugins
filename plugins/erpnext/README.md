@@ -9,7 +9,7 @@ Diese selbst gehostete Node.js-App verbindet eine ERPNext-/Frappe-Instanz mit Bl
 1. Öffnen Sie `/erpnext` über den geschützten Teamzugang und suchen Sie nach Dokumentnummer oder Kunde.
 2. Öffnen Sie ein Angebot oder einen Verkaufsauftrag. Die App übernimmt eine vorhandene `contact_email`, die vor dem Versand geprüft werden muss.
 3. Laden Sie mit **Original-PDF prüfen** die aktuelle ERPNext-Druckfassung. Die Einladung kann nur aus demselben kurzlebigen Formular erfolgen. Ändert sich Dokument oder PDF zwischen Prüfung und Versand, bricht die App ab.
-4. Wählen Sie EES, FES, QES oder Zustellnachweis. Für Signaturen geben Sie Seite und X/Y-Position an. Erst **BlockSign-Einladung senden** löst den Versand aus.
+4. Wählen Sie den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES). Für Signaturen geben Sie Seite und X/Y-Position an. Erst **BlockSign-Einladung senden** löst den Versand aus.
 5. Aktualisieren Sie den Status. Nach Bestätigung stehen PDF und bei Signaturen der Audit-Trail bereit. **In ERPNext ablegen** lädt das bestätigte PDF als privaten Anhang am Angebot oder Verkaufsauftrag hoch.
 
 Die Integration ändert keinen ERPNext-Status und erzeugt keine Folgebelege. Versendbar sind eingereichte Dokumente (`docstatus = 1`), sofern ihr Status nicht abgeschlossen, geschlossen, storniert, verloren, abgelaufen oder vollständig bestellt ist. Vorhandene BlockSign-Vorgänge bleiben auch nach einer späteren Statusänderung am Datensatz sichtbar.

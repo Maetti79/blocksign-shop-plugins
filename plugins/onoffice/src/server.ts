@@ -156,8 +156,8 @@ export function createApp(config: Config, store: Store, blocksign: Transport, cr
       if (action === "start") {
         const fileId = positiveId(fields.get("file"));
         if (!fileId) throw new Error("Missing file");
-        const { email, placement } = setting(fields);
-        const job = await workflow.start(session.nonce, user, scope, email, placement, () => crm.download(scope, fileId));
+        const { email, placement, signer } = setting(fields);
+        const job = await workflow.start(session.nonce, user, scope, email, placement, () => crm.download(scope, fileId), signer);
         try {
           await workflow.advance(job.id, user, scope);
         } catch {

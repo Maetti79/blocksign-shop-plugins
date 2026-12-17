@@ -1,16 +1,34 @@
 import { createHash, randomBytes } from "node:crypto";
 
-export type Level = "aes" | "fes" | "qes" | "pod";
-export interface Placement {
-  signature_level: Level;
-  page: number;
-  x: number;
-  y: number;
+export type DocumentType = "signature" | "pod";
+export type Level = "aes" | "fes" | "qes";
+export type Placement =
+  | { document_type: "signature"; signature_level: Level; page: number; x: number; y: number }
+  | { document_type: "pod"; signature_level: Level };
+
+export interface SignerName {
+  signer_firstname?: string;
+  signer_lastname?: string;
 }
+
+export function signerName(input: SignerName = {}): SignerName {
+  const name: SignerName = {};
+  for (const key of ["signer_firstname", "signer_lastname"] as const) {
+    const value = input[key];
+    if (value == null) continue;
+    if (typeof value !== "string" || /[\u0000-\u001f\u007f]/u.test(value) || [...value.trim()].length > 100) {
+      throw new Error("Invalid recipient name.");
+    }
+    if (value.trim()) name[key] = value.trim();
+  }
+  return name;
+}
+
 export interface Document {
+  signer?: SignerName;
   file: string;
   hash: string;
-  placement: Placement;
+  placement: PlacementInput;
   phase: "upload" | "upload_pending_review" | "prepare" | "prepare_pending_review" | "send" | "verify_send" | "status" | "delivery_invite" | "delivery_invite_pending_review" | "delivery_status";
   completed: boolean;
   documentId?: string;
@@ -28,14 +46,45 @@ export function sha256(body: Uint8Array): string {
   return createHash("sha256").update(body).digest("hex");
 }
 
-export function placement(value: Partial<Placement> = {}): Placement {
-  const settings = { signature_level: "aes" as Level, page: 1, x: 50, y: 50, ...value };
-  if (!["aes", "fes", "qes", "pod"].includes(settings.signature_level)
-      || !Number.isSafeInteger(settings.page) || settings.page < 1
-      || ![settings.x, settings.y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0)) {
-    throw new Error("Invalid BlockSign document placement.");
+export interface PlacementInput {
+  document_type?: DocumentType | "PoD" | "POD" | "Signature";
+  // Older packages wrote "pod" into the level. It is an input alias only.
+  signature_level?: Level | "ees" | Uppercase<Level | "ees"> | "pod" | "POD" | "PoD";
+  page?: number;
+  x?: number;
+  y?: number;
+}
+
+export function placement(value: PlacementInput = {}): Placement {
+  const { signature_level = "aes", page = 1, x = 50, y = 50 } = value;
+  const raw = signature_level.toLowerCase();
+  const kind = value.document_type === undefined ? (raw === "pod" ? "pod" : "signature") : value.document_type.toLowerCase();
+  const level = raw === "ees" || (raw === "pod" && kind === "pod") ? "aes" : raw;
+  if (level !== "aes" && level !== "fes" && level !== "qes") throw new Error("Invalid BlockSign signature level.");
+  if (kind === "pod") return { document_type: "pod", signature_level: level };
+  if (kind !== "signature" || !Number.isSafeInteger(page) || page < 1
+      || ![x, y].every((coordinate) => Number.isFinite(coordinate) && coordinate >= 0)) {
+    throw new Error("Invalid BlockSign document type or placement.");
   }
-  return settings;
+  return { document_type: "signature", signature_level: level, page, x, y };
+}
+
+export function isDelivery(value: PlacementInput): boolean {
+  return placement(value).document_type === "pod";
+}
+
+// Preserve pre-upgrade invitation keys for existing signatures and legacy delivery proofs.
+export function placementIdentity(value: PlacementInput) {
+  const spec = placement(value);
+  if (spec.document_type === "pod") {
+    return spec.signature_level === "aes" ? { signature_level: "pod", page: 1, x: 50, y: 50 } : spec;
+  }
+  return { signature_level: spec.signature_level, page: spec.page, x: spec.x, y: spec.y };
+}
+
+function completePdf(pdf: unknown): pdf is Buffer {
+  return Buffer.isBuffer(pdf) && pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))
+    && /%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/.test(pdf.subarray(-1024).toString("latin1"));
 }
 
 function uuid(value: unknown): string {
@@ -97,16 +146,26 @@ export async function advance(
   options: AdvanceOptions = {},
 ): Promise<boolean> {
   if (document.completed || document.phase.endsWith("_pending_review")) return false;
-  const delivery = document.placement.signature_level === "pod";
+  const position = placement(document.placement);
+  const delivery = position.document_type === "pod";
+  const name = signerName(document.signer);
+  document.placement = position;
+  if (document.signer) document.signer = name;
+  if (typeof email !== "string" || email.length > 254 || /[\x00-\x1f\x7f]/.test(email)
+      || !/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(email)) {
+    throw new Error("Invalid BlockSign recipient.");
+  }
   const stage = (phase: Document["phase"]): void => {
     document.phase = phase;
     persist();
   };
   // A stored "send" from an earlier version may already have reached BlockSign.
-  if (options.verifySendOnRetry && document.phase === "send") stage("verify_send");
+  if (options.verifySendOnRetry !== false && document.phase === "send") stage("verify_send");
   if (document.phase === "upload") {
     const pdf = await read();
-    if (pdf.length > 10 * 1024 * 1024 || sha256(pdf) !== document.hash) throw new Error("Agreement content has changed.");
+    if (!completePdf(pdf) || pdf.length > 10 * 1024 * 1024 || sha256(pdf) !== document.hash) {
+      throw new Error("Agreement content has changed or is not a complete PDF.");
+    }
     const boundary = randomBytes(24).toString("hex");
     const body = Buffer.concat([
       Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="agreement.pdf"\r\nContent-Type: application/pdf\r\n\r\n`),
@@ -119,18 +178,23 @@ export async function advance(
   }
 
   if (document.phase === "prepare" || document.phase === "delivery_invite") {
-    const sendingDelivery = document.phase === "delivery_invite";
+    if ((document.phase === "delivery_invite") !== delivery) throw new Error("BlockSign document type mismatch.");
+    const sendingDelivery = delivery;
     const fileId = uuid(document.documentId);
     stage(sendingDelivery ? "delivery_invite_pending_review" : "prepare_pending_review");
     try {
       if (sendingDelivery) {
-        const invitation = json(await request("POST", "/api/invite-for-sign", "application/json", JSON.stringify({ uuid: fileId, email, type: "pod" })));
+        const invitation = json(await request("POST", "/api/invite-for-sign", "application/json", JSON.stringify({
+          uuid: fileId, email, type: "pod", signature_level: position.signature_level,
+          firstname: name.signer_firstname, lastname: name.signer_lastname,
+        })));
         if (invitation.uuid !== fileId || String(invitation.email).toLowerCase() !== email.toLowerCase()
             || invitation.success !== "invitation email sent") throw new Error("BlockSign did not confirm the expected recipient.");
         stage("delivery_status");
       } else {
         const prepared = json(await request("POST", "/api/v1/signature-requests", "application/json", JSON.stringify({
-          document_id: fileId, signer_email: email, ...document.placement,
+          document_id: fileId, signer_email: email, ...name, signature_level: position.signature_level,
+          page: position.page, x: position.x, y: position.y,
         })));
         document.requestId = uuid(prepared.request_id);
         stage("send");
@@ -144,7 +208,7 @@ export async function advance(
 
   if (document.phase === "send") {
     // Persist before the POST. On a lost response, reconcile via GET using the known request ID.
-    if (options.verifySendOnRetry) stage("verify_send");
+    if (options.verifySendOnRetry !== false) stage("verify_send");
     const sent = json(await request("POST", `/api/v1/signature-requests/${uuid(document.requestId)}/send`, "application/json"));
     if (!sent.sent_at && sent.completed !== true) return true;
     stage("status");
@@ -187,14 +251,13 @@ export async function evidence(
   document: Document, request: Transport, kind?: "pdf" | "audit",
 ): Promise<{ name: string; content: Buffer }[]> {
   if (!document.completed) throw new Error("Unconfirmed BlockSign document.");
-  const delivery = document.placement.signature_level === "pod";
+  const delivery = isDelivery(document.placement);
   const id = uuid(delivery ? document.documentId : document.requestId);
   const files: { name: string; content: Buffer }[] = [];
   if (kind !== "audit") {
     const path = delivery ? "/api/download-document?uuid=" + id : `/api/v1/signature-requests/${id}/document`;
     const pdf = await request("GET", path, "application/pdf");
-    if (!Buffer.isBuffer(pdf) || !pdf.subarray(0, 5).equals(Buffer.from("%PDF-"))
-        || !/%%EOF[\x00\x09\x0a\x0c\x0d\x20]*$/.test(pdf.subarray(-1024).toString("latin1"))) {
+    if (!completePdf(pdf)) {
       throw new Error("BlockSign did not return a complete PDF.");
     }
     files.push({ name: id + (delivery ? ".delivery.pdf" : ".pdf"), content: pdf });

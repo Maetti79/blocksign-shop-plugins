@@ -19,6 +19,9 @@
       name: { value: "" },
       account: { value: "", type: "blocksign-config", required: true },
       email: { value: "" },
+      signer_firstname: { value: "" },
+      signer_lastname: { value: "" },
+      document_type: { value: "signature" },
       level: { value: "aes" },
       page: { value: 1, validate: RED.validators.number() },
       x: { value: 50, validate: RED.validators.number() },
@@ -28,6 +31,16 @@
     outputs: 1,
     icon: "font-awesome/fa-pencil-square-o",
     align: "right",
+    oneditprepare: function () {
+      const type = $("#node-input-document_type");
+      if (this.level === "pod") {
+        type.val("pod");
+        $("#node-input-level").val("aes");
+      }
+      type.on("change", function () {
+        $("#node-input-page,#node-input-x,#node-input-y").closest(".form-row").toggle(type.val() !== "pod");
+      }).trigger("change");
+    },
     label: function () { return this.name || this.paletteLabel; }
   };
   [
@@ -52,7 +65,10 @@
   <div class="form-row"><label for="node-input-name">Name</label><input id="node-input-name" type="text"></div>
   <div class="form-row"><label for="node-input-account">Account</label><input id="node-input-account" type="text"></div>
   <div class="form-row"><label for="node-input-email">Recipient</label><input id="node-input-email" type="email" placeholder="msg.blocksign.email"></div>
-  <div class="form-row"><label for="node-input-level">Level</label><select id="node-input-level"><option value="aes">EES</option><option value="fes">FES</option><option value="qes">QES</option><option value="pod">Delivery proof</option></select></div>
+  <div class="form-row"><label for="node-input-signer_firstname">First name</label><input id="node-input-signer_firstname" maxlength="100" placeholder="msg.blocksign.signer_firstname (optional)"></div>
+  <div class="form-row"><label for="node-input-signer_lastname">Last name</label><input id="node-input-signer_lastname" maxlength="100" placeholder="msg.blocksign.signer_lastname (optional)"></div>
+  <div class="form-row"><label for="node-input-document_type">Type</label><select id="node-input-document_type"><option value="signature">Signature</option><option value="pod">Proof of delivery</option></select></div>
+  <div class="form-row"><label for="node-input-level">Level</label><select id="node-input-level"><option value="aes">EES</option><option value="fes">FES</option><option value="qes">QES</option></select></div>
   <div class="form-row"><label for="node-input-page">Page</label><input id="node-input-page" type="number" min="1"></div>
   <div class="form-row"><label for="node-input-x">X</label><input id="node-input-x" type="number" min="0"></div>
   <div class="form-row"><label for="node-input-y">Y</label><input id="node-input-y" type="number" min="0"></div>

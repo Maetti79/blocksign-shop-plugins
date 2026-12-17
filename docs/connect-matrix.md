@@ -37,9 +37,9 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [n8n](../plugins/n8n/README.md) | main | ZIP · npm run connect | Dedicated instance / private Node file | S | Adapter + classic flows | blocksign-esign-n8n.zip |
 | [nextcloud](../plugins/nextcloud/README.md) | 0.2.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-nextcloud.zip |
 | [node-red](../plugins/node-red/README.md) | 0.2.2 | ZIP · npm run connect | Config node / private Node file | S | Node + adapter | blocksign-esign-node-red.zip |
-| [odoo](../plugins/odoo/README.md) | 19.0.1.1.2 | Company administration | DB + company / private POSIX file | S | Python | blocksign-esign-odoo.zip |
+| [odoo](../plugins/odoo/README.md) | 19.0.1.3.0 | Company administration | DB + company / private POSIX file | S | Python | blocksign-esign-odoo.zip |
 | [onoffice](../plugins/onoffice/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + settings | blocksign-esign-onoffice.zip |
-| [openai-mcp](../plugins/openai-mcp/README.md) | 1.0.1 | OAuth PKCE | MCP client / native OAuth | S | Package + manifest | blocksign-mcp-openai.zip |
+| [openai-mcp](../plugins/openai-mcp/README.md) | 1.0.2 | OAuth PKCE | MCP client / native OAuth | S | Package + manifest | blocksign-mcp-openai.zip |
 | [openproject](../plugins/openproject/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-openproject.zip |
 | [paperless-ngx](../plugins/paperless-ngx/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-paperless-ngx.zip |
 | [personio](../plugins/personio/README.md) | 0.2.3 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-personio.zip |
@@ -50,7 +50,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [qonekto](../plugins/qonekto/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-qonekto.zip |
 | [rentman](../plugins/rentman/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-rentman.zip |
 | [salesforce](../plugins/salesforce/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-salesforce.zip |
-| [shopify](../plugins/shopify/README.md) | 0.2.2 | ZIP · npm run connect | One store per process / private Node file | S | Node + provider | blocksign-esign-shopify.zip |
+| [shopify](../plugins/shopify/README.md) | 0.4.0 | ZIP · npm run connect | One store per process / private Node file | S | Node + provider | blocksign-esign-shopify.zip |
 | [sharepoint](../plugins/sharepoint/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-sharepoint.zip |
 | [shopware](../plugins/shopware/README.md) | main | PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-shopware.zip |
 | [smartrecruiters](../plugins/smartrecruiters/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-smartrecruiters.zip |

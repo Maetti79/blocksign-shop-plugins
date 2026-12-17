@@ -4,6 +4,17 @@
 
 Use one service account, private configuration directory and connection per installation and organization. The login page is https://blocksign.io/connect. Approve only a code shown on a server you control. Sign in, choose the organization and confirm access in your browser. The service never needs your BlockSign password or card data. Keep existing API keys while evaluating Connect. A configured key takes precedence. Disconnecting an installation does not cancel the company's billing agreement.
 
+## From the source PDF to a confirmation
+
+1. Select the original PDF in the shop, CRM, ERP or document store. A generated invoice or a workflow’s binary PDF also works. The integration uploads a copy from this source. An existing BlockSign ID is for resuming a request.
+2. Connect the workspace using BlockSign Connect or an API key. The OpenAI MCP client uses its own OAuth login. PrestaShop Checkout uses the parent module’s connection.
+3. Enter the recipient’s email. First and last name are optional, up to 100 characters each. Select Signature (`signature`) or Proof of Delivery (`pod`). Both support EES (`aes`), FES (`fes`) and QES (`qes`). Only signatures use a page (starting at 1) and X/Y coordinates in PDF points from the top left of that page.
+4. Save the document and request IDs. After an uncertain send, check the existing request or review it in BlockSign before starting another. An invitation alone does not confirm signing or delivery.
+
+BlockSign checks the recipient’s enrollment before signing or acknowledging receipt. If the level requires enrollment, BlockSign reuses a valid enrollment or guides the recipient through it once and resumes the same request. The integration does not send another invitation. Legacy `level=pod` settings represent PoD with EES. To use FES or QES for delivery, first ensure the eSign server supports the selected level for PoD.
+
+BlockSign bills the selected workspace for direct integrations, API and MCP activity, including this repository’s self-hosted Shopify package. Only a verified Shopify App Store request can use Shopify App Pricing. One completed signature or confirmed delivery (PoD) counts as one `signature` unit. For App Store activity, report that unit exclusively as a Shopify `digital-signatur` event with quantity 1. Upload, invitation and opening alone do not count. A delivery receipt remains a delivery receipt throughout status checks and downloads. A failed Shopify event must stay on the Shopify channel. The shop’s checkout payment is separate.
+
 ## Server applications · Node.js 24
 
 Unpack the complete archive. Run `npm run connect` in its top directory. For Nextcloud first run `npm run dependencies`. Use a private deployment directory and the same OS user for setup and runtime. Set `BLOCKSIGN_CONNECT_FILE` to an absolute path outside the web root for a second installation. The default path is `~/.config/blocksign/<integration>/connection.json`. Set existing service environment variables before setup. Follow the platform README for any provider-specific steps. The wizard asks for missing settings and writes a private adjacent file with suffix `.app.json`. Review the proxy configuration and check `signatureReady=true` before using `npm start`. Look for `provider=verified` where a provider check is available. If the result is `settings only`, follow the platform’s manual verification steps.
@@ -18,7 +29,7 @@ Run `npm run connect` or `php blocksign.php connect`. The previous commands `npm
 
 1. Scan the locally generated QR or open https://blocksign.io/connect and enter the short code (4–24 characters). When eSign supplies a matching `verification_uri_complete`, the QR includes the public code in the URL fragment. If the encoded code exceeds 32 characters or the link is missing or invalid, enter the displayed code manually. Use `--no-qr` for text only. In Node ZIPs pass flags after `--`.
 2. Sign in or register in the browser. Choose or create the workspace. Compare the code, integration and requested permissions before confirming. Reject a mismatch. Keep the terminal private. Never save or share a QR, code or terminal recording.
-3. For a matching link continue any necessary billing in the same browser. Only the payment provider collects card details. On older servers, when resuming or using `billing`, the CLI checks the fixed billing page before offering a separate link. If unavailable, it reports `billing_page_unavailable`. Contact the workspace owner if required. Shopify uses the shop administrator’s billing path.
+3. For a matching link continue any necessary billing in the same browser. Only the payment provider collects card details. On older servers, when resuming or using `billing`, the CLI checks the fixed billing page before offering a separate link. If unavailable, it reports `billing_page_unavailable`. Contact the workspace owner if required.
 
 Interactive setup checks the connection status at most once every five seconds, respecting longer server delays, for up to five minutes during billing. Press Ctrl+C to stop or use `--no-wait` to check later. Rerun `connect` with the same profile to resume. JSON and non-interactive checks never wait for a billing change. A successful browser redirect does not establish readiness. Check the actual grant, the organization, billing and the provider result.
 

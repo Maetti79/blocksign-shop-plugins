@@ -4,6 +4,17 @@
 
 Verwende das ZIP aus einem erfolgreichen CI-Lauf mit Connect. Ein älteres Release kann noch ausschließlich API-Keys unterstützen. Melde dich auf der von BlockSign angezeigten Seite an, wähle deine Organisation und bestätige den angezeigten Code. Falls erforderlich, schließe die Abrechnung dort ab. Das Plugin braucht weder dein BlockSign-Passwort noch Kartendaten. Bestätige nur Codes, die du selbst angefordert hast.
 
+## Vom Original-PDF zur Bestätigung
+
+1. Wähle die PDF im Shop, CRM, ERP oder Dokumentensystem aus. Auch eine dort erzeugte Rechnung oder die PDF-Datei eines Workflows ist geeignet. Die Integration lädt eine Kopie hoch. Eine vorhandene BlockSign-ID dient zum Fortsetzen eines Vorgangs.
+2. Verbinde den Workspace mit BlockSign Connect oder einem API-Key. Der OpenAI-MCP-Client nutzt seine eigene OAuth-Anmeldung. PrestaShop Checkout übernimmt die Verbindung des Hauptmoduls.
+3. Gib die E-Mail-Adresse an. Vor- und Nachname sind optional und dürfen jeweils bis zu 100 Zeichen enthalten. Wähle Signatur (`signature`) oder Zustellnachweis (`pod`). Beide unterstützen EES (`aes`), FES (`fes`) und QES (`qes`). Nur für eine Signatur gibst du die Seite ab 1 und X/Y in PDF-Punkten ab der linken oberen Ecke der Seite an.
+4. Speichere die Dokument- und Vorgangs-ID. Prüfe bei unklarem Versand den vorhandenen Status in BlockSign, bevor du einen weiteren Vorgang startest. Eine Einladung allein bestätigt weder Unterschrift noch Zustellung.
+
+Vor der Unterschrift oder Empfangsbestätigung prüft BlockSign das Enrollment des Empfängers für die gewählte Stufe. Ist es erforderlich und fehlt es, führt BlockSign einmalig durch das Enrollment und setzt denselben Vorgang fort. Ein gültiges passendes Enrollment wird wiederverwendet. Eine weitere Einladung entfällt. Alte Angaben wie `level=pod` entsprechen PoD mit EES. Prüfe vor dem Einsatz von PoD mit FES oder QES, ob der eSign-Server die gewählte Stufe für PoD unterstützt.
+
+BlockSign Billing rechnet direkte Integrationen, API und MCP über den gewählten Workspace ab. Das gilt auch für das selbst gehostete Shopify-Paket. Nur ein verifizierter Auftrag aus der Shopify-App-Store-Installation kann Shopify App Pricing nutzen. Eine abgeschlossene Signatur oder bestätigte Zustellung (PoD) zählt als eine Einheit `signature`. Bei einem App-Store-Auftrag wird diese Einheit ausschließlich als Shopify-Ereignis `digital-signatur` mit Menge 1 gemeldet. Upload, Einladung und bloßes Öffnen zählen nicht. Im Status und im Nachweis bleibt die Zustellung als PoD gekennzeichnet. Bei einem Fehler bleibt das Ereignis dem Shopify-Kanal zugeordnet. Die Zahlung für die Bestellung im Shop ist davon unabhängig.
+
 ## Server-Apps mit Node.js 24
 
 Entpacke das ZIP vollständig. Wechsle in das Verzeichnis mit `blocksign.mjs`. Nur bei Nextcloud ist vorher `npm run dependencies` erforderlich. Nutze für alle Schritte dasselbe Dienstkonto und pro Mandant eine eigene Konfiguration.
@@ -36,7 +47,7 @@ Setze denselben absoluten Pfad für Webprozess und Worker. Das übergeordnete Ve
 
 1. Der Kurzcode hat 4 bis 24 Zeichen. Scanne den lokal erzeugten QR-Code. Liefert eSign eine zum Kurzcode passende `verification_uri_complete`, übernimmt der Browser den öffentlichen Code aus dem URL-Fragment. Fehlt der Link, passt er nicht zum Code oder ist der kodierte Wert länger als 32 Zeichen, öffne https://blocksign.io/connect und gib den angezeigten Kurzcode ein. Auf schmalen Terminals bleibt der Textweg verfügbar. Für reine Textausgabe nutze `npm run connect -- --no-qr` oder `php blocksign.php connect --no-qr`.
 2. Melde dich im Browser an oder registriere dich. Wähle den Workspace oder lege ihn an. Vergleiche Kurzcode, Integration und Rechte vor der Bestätigung. Bei Abweichungen brich ab. Gib Code, QR und Terminalmitschnitte nicht weiter.
-3. Schließe bei Bedarf die Abrechnung im selben Browser ab. Kartendaten gibst du ausschließlich beim Zahlungsanbieter ein. Bei älteren Servern, beim Fortsetzen oder mit `billing` kann die CLI einen geprüften Link zur Abrechnung anzeigen. Falls die Seite nicht erreichbar ist, meldet sie `billing_page_unavailable`. Shopify verwendet den für den Shop vorgesehenen Weg.
+3. Schließe bei Bedarf die Abrechnung im selben Browser ab. Kartendaten gibst du ausschließlich beim Zahlungsanbieter ein. Bei älteren Servern, beim Fortsetzen oder mit `billing` kann die CLI einen geprüften Link zur Abrechnung anzeigen. Falls die Seite nicht erreichbar ist, meldet sie `billing_page_unavailable`.
 
 Während der Abrechnung prüft der Assistent bis zu fünf Minuten lang höchstens alle fünf Sekunden den Verbindungsstatus. Längere Wartezeiten des Servers haben Vorrang. Mit Strg+C kannst du abbrechen. `--no-wait`, `--json` und `--non-interactive` überspringen das Warten auf die Abrechnung. Starte `connect` mit demselben Profil erneut, um fortzufahren. Ein Browser-Rücksprung allein reicht für die Versandfreigabe nicht aus.
 

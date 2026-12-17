@@ -73,7 +73,7 @@ namespace {
     $files = sys_get_temp_dir() . '/blocksign-jtl-' . bin2hex(random_bytes(8));
     mkdir($files, 0700);
     foreach (['agreement.pdf', 'category.pdf', 'download.pdf', 'ees.pdf', 'fes.pdf', 'qes.pdf', 'pod.pdf'] as $name) {
-        file_put_contents($files . '/' . $name, '%PDF fixture');
+        file_put_contents($files . '/' . $name, "%PDF-1.7\nfixture\n%%EOF\n");
     }
     register_shutdown_function(static function () use ($files): void {
         foreach (glob($files . '/*.pdf') as $file) {

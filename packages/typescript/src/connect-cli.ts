@@ -58,7 +58,6 @@ function instructions(action: string, billing?: string, missing = false) {
   switch (action) {
     case "reauthorize": return "Zugriff in BlockSign prüfen und die Installation erneut autorisieren.";
     case "contact_workspace_admin": return "Die Administration der Organisation muss die Freigabe prüfen.";
-    case "use_shop_admin": return "Abrechnung in der Shopify-Administration prüfen.";
     case "billing_page_unavailable": return "Abrechnung derzeit nicht erreichbar. Später setup erneut starten.";
     case "check_status_after_billing": return "Nach der Bestätigung im Browser setup mit demselben Profil erneut starten.";
     case "connection_mismatch": return "Installation oder Organisation stimmt nicht überein. Das zugehörige Profil prüfen.";
@@ -102,7 +101,6 @@ export async function cli(args: string[], packagedId?: string, probe?: (env: Nod
     }
     const id = packagedId || value("--integration");
     if (!id || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(id)) throw new ConnectError("integration_required");
-    if (cmd === "billing" && id === "shopify") throw new ConnectError("use_shop_admin");
     if (cmd === "update") return report({url:"https://github.com/Maetti79/blocksign-shop-plugins/releases", action:"Check the matching package and back up your private configuration before updating."});
     if (!["login","setup","status","test","doctor","logout","billing"].includes(cmd)) throw new ConnectError("unknown_command");
     const file = resolve(value("--config") || process.env.BLOCKSIGN_CONNECT_FILE || join(homedir(), ".config", "blocksign", id, "connection.json"));

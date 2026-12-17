@@ -24,6 +24,8 @@ $ready = Gate::allows('payment', [['timing' => 'before_payment', 'completed' => 
 
 The built-in HTTPS transport needs ext-curl. Alternatively inject a closure with `new Client($request)`. It receives method, path, content type and body, returns a decoded array or PDF bytes and throws RuntimeException with the HTTP status code on failure.
 
+Use `signer_firstname` and `signer_lastname` for optional names in the signer array or workflow state. Page numbers start at 1 and X/Y are non-negative PDF points from the page’s top left. Set `document_type` to `signature` or `pod`. For either type use `signature_level` with `ees` (mapped to `aes`), `fes` or `qes`. For delivery, `upload($pdf, true)` and `inviteDelivery($documentId, $email, $signer, 'qes')` omit the signature position. Pass the original PDF bytes, up to 10 MiB. The workspace handles billing.
+
 For an approved document, call `upload($pdf)`, then `prepare($documentId, ['signer_email' => $email], SignatureSettings::DEFAULTS)` and `send($requestId)`. These operations can trigger email and charges. Save each ID and mark the send attempt durably before calling send. If the result is uncertain, check status before any retry. Verify request, document, completion and expected signer before retrieving `signedPdf` and `auditTrail`. Keep credentials and evidence private. [API](https://blocksign.io/api/docs)
 
 ## BlockSign Connect

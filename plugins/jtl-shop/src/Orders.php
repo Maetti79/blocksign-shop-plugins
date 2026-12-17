@@ -41,7 +41,7 @@ final class Orders
         return array_map(static fn (stdClass $row): array => [(int) $row->kArtikel, (string) $row->nAnzahl], $rows);
     }
 
-    public function register(int $id, Settings $settings): void
+    public function register(int $id, Settings $settings, ?object $customer = null): void
     {
         if ($this->find($id)) {
             return;
@@ -77,6 +77,11 @@ final class Orders
             'signer_email' => $order->cMail,
             'lines' => $lines,
         ];
+        if ($customer && (int) ($customer->kKunde ?? 0) === (int) $order->kKunde
+            && strcasecmp($customer->cMail ?? '', $order->cMail) === 0) {
+            $state['signer_firstname'] = $customer->cVorname ?? '';
+            $state['signer_lastname'] = $customer->cNachname ?? '';
+        }
         $this->db->getAffectedRows(
             'INSERT IGNORE INTO ' . self::TABLE . ' (kBestellung, kKunde, state, next_attempt)
              VALUES (:id, :customer, :state, :next)',

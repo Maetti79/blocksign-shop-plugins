@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace BlockSign\WooCommerce;
 
+use BlockSign\ESign\Client;
 use BlockSign\ESign\SignatureSettings;
 use BlockSign\ESign\SignatureWorkflow;
 use InvalidArgumentException;
@@ -45,8 +46,12 @@ function signature_test_form(): void
     printf('<fieldset%s><table class="form-table"><tbody>', $configured ? '' : ' disabled');
     echo '<tr><th scope="row"><label for="blocksign-test-pdf">Test PDF</label></th><td><input id="blocksign-test-pdf" name="test_pdf" type="file" accept=".pdf,application/pdf" aria-describedby="blocksign-test-file-help" required><p class="description" id="blocksign-test-file-help">Up to 10 MiB. WordPress forwards the PDF to BlockSign without adding it to the Media Library or changing your order templates.</p></td></tr>';
     echo '<tr><th scope="row"><label for="blocksign-test-email">Recipient email</label></th><td><input id="blocksign-test-email" name="test_email" class="regular-text" type="email" autocomplete="email" maxlength="254" required></td></tr>';
+    foreach (['firstname' => 'First name', 'lastname' => 'Last name'] as $field => $label) {
+        printf('<tr><th scope="row"><label for="blocksign-test-%1$s">%2$s (optional)</label></th><td><input id="blocksign-test-%1$s" name="test_%1$s" maxlength="100"></td></tr>',
+            esc_attr($field), esc_html($label));
+    }
     echo '<tr><th scope="row"><label for="blocksign-test-level">Signature level</label></th><td><select id="blocksign-test-level" name="test_level">';
-    $level = $defaults['signature_level'] === SignatureSettings::DELIVERY_PROOF ? 'aes' : $defaults['signature_level'];
+    $level = $defaults['signature_level'];
     foreach ($levels as $value => $label) {
         printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($level, $value, false), esc_html($label));
     }
@@ -170,7 +175,7 @@ function handle_signature_test(): void
 function start_signature_test(string $key, int $user, string $test): void
 {
     if (api_key() === '') {
-        throw new InvalidArgumentException('Save a BlockSign API key before starting the test.');
+        throw new InvalidArgumentException('Use BlockSign Connect or save an API key before starting the test.');
     }
     $email = trim(admin_post_field('test_email'));
     if (strlen($email) > 254 || !is_email($email)) {
@@ -180,15 +185,20 @@ function start_signature_test(string $key, int $user, string $test): void
         'signature_level' => admin_post_field('test_level'), 'page' => admin_post_field('test_page'),
         'x' => admin_post_field('test_x'), 'y' => admin_post_field('test_y'),
     ]);
-    if ($placement['signature_level'] === SignatureSettings::DELIVERY_PROOF) {
+    if (SignatureSettings::isDelivery($placement)) {
         throw new InvalidArgumentException('Choose EES, FES or QES to test a signature position.');
     }
+    $recipient = SignatureSettings::recipient([
+        'signer_email' => $email, 'signer_firstname' => admin_post_field('test_firstname'),
+        'signer_lastname' => admin_post_field('test_lastname'),
+    ]);
     $pdf = read_uploaded_pdf($_FILES['test_pdf'] ?? null);
+    Client::validatePdf($pdf);
     if (!set_transient(SIGNATURE_TEST_ACTION . '_used_' . $user . '_' . $test, true, SIGNATURE_TEST_TTL)) {
         throw new RuntimeException('Unable to reserve the test request.');
     }
-    $state = [
-        'test' => $test, 'phase' => 'upload', 'signer_email' => $email, 'placement' => $placement,
+    $state = $recipient + [
+        'test' => $test, 'phase' => 'upload', 'placement' => $placement,
         'agreement_hash' => hash('sha256', $pdf), 'completed' => false,
     ];
     advance_signature_test($key, $state, $pdf);

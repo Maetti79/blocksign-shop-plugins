@@ -1,23 +1,29 @@
-import { advance, evidence, placement, sha256, type AdvanceOptions, type Level, type Placement, type Transport } from "./blocksign.ts";
+import { advance, evidence, isDelivery, placement, sha256, signerName, type SignerName, type AdvanceOptions, type Level, type Placement, type Transport } from "./blocksign.ts";
 import type { FileEntry, Job, RecordScope, Store } from "./crm-store.ts";
 
 export const levelLabels: Record<Level, string> = {
-  aes: "Einfache Signatur (EES)", fes: "Fortgeschrittene Signatur (FES)", qes: "Qualifizierte Signatur (QES)", pod: "Zustellnachweis",
+  aes: "Einfache Signatur (EES)", fes: "Fortgeschrittene Signatur (FES)", qes: "Qualifizierte Signatur (QES)",
 };
 
-export function setting(fields: URLSearchParams): { email: string; placement: Placement } {
+export function setting(fields: URLSearchParams): { email: string; placement: Placement; signer: SignerName } {
   const email = fields.get("email")?.trim() ?? "";
-  const level = fields.get("level");
+  const selected = fields.get("level")?.toLowerCase();
+  const kind = fields.get("document_type")?.toLowerCase() ?? (selected === "pod" ? "pod" : "signature");
+  const level = selected === "ees" || (selected === "pod" && kind === "pod") ? "aes" : selected;
   if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(email)
-      || !level || !Object.hasOwn(levelLabels, level)) throw new Error("Invalid recipient or request");
+      || (kind !== "signature" && kind !== "pod") || !level || !Object.hasOwn(levelLabels, level)) throw new Error("Invalid recipient or request");
   const number = (key: string) => Number(fields.get(key)?.trim() || NaN);
-  return { email, placement: level === "pod" ? placement({ signature_level: level }) : placement({
+  const signer = signerName({
+    signer_firstname: fields.get("signer_firstname") ?? "",
+    signer_lastname: fields.get("signer_lastname") ?? "",
+  });
+  return { email, signer, placement: placement({ document_type: kind,
     signature_level: level as Level, page: number("page"), x: number("x"), y: number("y"),
   }) };
 }
 
 export function workflowStatus(job: Job): string {
-  if (job.document.completed) return job.document.placement.signature_level === "pod" ? "Zustellung bestätigt" : "Unterschrift bestätigt";
+  if (job.document.completed) return isDelivery(job.document.placement) ? "Zustellung bestätigt" : "Unterschrift bestätigt";
   if (job.document.phase.endsWith("_pending_review")) return "Versandstatus unklar. Vorgang in BlockSign prüfen.";
   if (job.stopped) return "Vorgang beendet. Keine Bestätigung.";
   if (job.document.phase === "verify_send") return "Versand unklar. Status aktualisieren oder die Referenz in BlockSign prüfen. Keine neue Einladung starten.";
@@ -39,14 +45,14 @@ export class CrmWorkflow {
 
   async start(
     id: string, user: string, scope: RecordScope, email: string, placement: Placement,
-    source: () => Promise<{ file: FileEntry; pdf: Buffer }>,
+    source: () => Promise<{ file: FileEntry; pdf: Buffer }>, signer?: SignerName,
   ): Promise<Job> {
     const existing = this.store.get(id, user, scope);
     if (existing) return existing;
     const { file, pdf } = await source();
     this.store.insert({
       id, source: file, email,
-      document: { file: String(file.id), hash: sha256(pdf), placement, phase: "upload", completed: false },
+      document: { file: String(file.id), hash: sha256(pdf), placement, signer: signerName(signer), phase: "upload", completed: false },
     }, user, scope, pdf);
     return this.store.get(id, user, scope)!;
   }

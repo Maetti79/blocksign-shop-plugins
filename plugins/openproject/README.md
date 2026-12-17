@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#bau--und-projektmanagement-integrationen) · [English overview](../../README.md#construction-and-project-management-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Node.js-App verbindet BlockSign mit OpenProject 17.9+. Mitarbeitende wählen ein Arbeitspaket aus einem fest konfigurierten Projekt, prüfen eine vorhandene PDF-Anlage, fordern eine EES, FES, QES oder einen elektronischen Zustellnachweis an und legen die bestätigte Fassung anschließend als neue, inhaltlich geprüfte Anlage am selben Arbeitspaket ab. Das passt insbesondere zu Bauabnahmen, Freigaben, Nachträgen und Übergabeprotokollen.
+Die selbst gehostete Node.js-App verbindet BlockSign mit OpenProject 17.9+. Mitarbeitende wählen ein Arbeitspaket aus einem fest konfigurierten Projekt, prüfen eine vorhandene PDF-Anlage, fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES an und legen die bestätigte Fassung anschließend als neue, inhaltlich geprüfte Anlage am selben Arbeitspaket ab. Das passt insbesondere zu Bauabnahmen, Freigaben, Nachträgen und Übergabeprotokollen.
 
 ## Voraussetzungen
 

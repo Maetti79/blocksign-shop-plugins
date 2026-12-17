@@ -16,7 +16,7 @@ final class DatabaseRequestStore implements RequestStoreInterface
         $db->insertOnDuplicate($table, $data, ['updated_at']);
         $select = $db->select()->from($table)->where('invoice_id = ?', $request['invoice_id'])
             ->where('recipient_email = ?', $request['recipient_email'])->where('pdf_hash = ?', $request['pdf_hash'])
-            ->where('level = ?', $request['level']);
+            ->where('document_type = ?', $request['document_type'])->where('level = ?', $request['level']);
         $row = $db->fetchRow($select);
         if (!is_array($row)) { throw new RuntimeException('Could not claim the Magento invoice request.'); }
         return self::decode($row);

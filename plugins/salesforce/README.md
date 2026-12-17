@@ -6,7 +6,7 @@ Self-hosted Node.js integration for sending PDFs from **Salesforce Opportunity F
 
 1. Open `/salesforce?record=<Opportunity-ID>` behind your authenticated team proxy.
 2. Select a current PDF linked to the Opportunity and download the preview.
-3. Confirm recipient, EES/FES/QES or electronic proof of delivery and, for signatures, the PDF position.
+3. Confirm recipient, document type (signature or proof of delivery), level (EES, FES or QES) and, for signatures, the PDF position.
 4. Refresh the individual request until it is complete.
 5. Download the confirmed PDF or signature audit trail and file the confirmed PDF on the same Opportunity.
 

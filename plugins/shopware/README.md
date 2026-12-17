@@ -14,7 +14,7 @@
 
 Aktiviere am Produkt unter **Zusatzfelder → BlockSign eSign** das Feld **BlockSign-Bestätigung erforderlich**. Alternativ verwende die Regeln für Produkt- und Kategorie-IDs oder das globale Profil für alle Produkte. Ohne eigene Regel liefert ein geschütztes Produkt `download.pdf` aus.
 
-Trage zusätzliche Pflichtdokumente zeilenweise ein, etwa `mandate.pdf | FES | 2 | 40 | 50` oder `mitteilung.pdf | POD`. Beim ersten Dokument lässt sich EES, FES, QES oder Zustellnachweis auswählen. Für Signaturen werden PDF-Seite sowie X/Y-Position konfiguriert. Die Shop-Zuordnung verwendet Shopware-UUIDs.
+Trage zusätzliche Pflichtdokumente zeilenweise ein, etwa `mandate.pdf | FES | 2 | 40 | 50` oder `mitteilung.pdf | POD | QES`. Beim ersten Dokument wählst du Signatur oder Zustellnachweis und dann die Stufe EES, FES oder QES. Für Signaturen werden PDF-Seite sowie X/Y-Position konfiguriert. Die Shop-Zuordnung verwendet Shopware-UUIDs.
 
 ```json
 {

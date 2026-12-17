@@ -9,11 +9,11 @@ from odoo.orm.domains import Domain
 from ..client import BlockSign, ServiceError
 from ..connect import ConnectError
 
+DOCUMENT_TYPES = [("signature", "Signature"), ("pod", "Proof of delivery")]
 LEVELS = [
-    ("aes", "Simple electronic signature (SES)"),
-    ("fes", "Advanced electronic signature (AdES)"),
+    ("aes", "Simple electronic signature (EES)"),
+    ("fes", "Advanced electronic signature (FES)"),
     ("qes", "Qualified electronic signature (QES)"),
-    ("pod", "Proof of delivery"),
 ]
 PHASES = [
     ("upload", "Queued for upload"), ("prepare", "Preparing signature"), ("send", "Sending signature invitation"),
@@ -51,7 +51,10 @@ class BlockSignRequest(models.Model):
     company_id = fields.Many2one("res.company", required=True, index=True)
     source_name = fields.Char(required=True)
     recipient = fields.Char(required=True)
-    level = fields.Selection(LEVELS, required=True)
+    signer_firstname = fields.Char(string="Recipient first name")
+    signer_lastname = fields.Char(string="Recipient last name")
+    document_type = fields.Selection(DOCUMENT_TYPES, required=True, default="signature")
+    level = fields.Selection(LEVELS, string="Signature level", required=True)
     page = fields.Integer(default=1, required=True)
     x = fields.Float(default=50, required=True, digits=(16, 5))
     y = fields.Float(default=50, required=True, digits=(16, 5))
@@ -103,7 +106,7 @@ class BlockSignRequest(models.Model):
 
     def _advance(self, service, phase):
         self.ensure_one()
-        delivery = self.level == "pod"
+        delivery = self.document_type == "pod"
         signature = self.signature_id or None
         values = {"last_error": False, "attempts": 0, "next_check": fields.Datetime.now()}
 
@@ -113,12 +116,13 @@ class BlockSignRequest(models.Model):
         elif phase == "prepare":
             values.update(signature_id=service.prepare(
                 self.document_id, self.recipient, self.level, self.page, self.x, self.y,
+                self.signer_firstname, self.signer_lastname,
             ), phase="send")
         elif phase == "send":
             service.send(signature)
             values["phase"] = "waiting"
         elif phase == "invite":
-            service.invite(self.document_id, self.recipient)
+            service.invite(self.document_id, self.recipient, self.signer_firstname, self.signer_lastname, level=self.level)
             values["phase"] = "waiting"
         elif phase in {"waiting", "verify_send"}:
             result = service.status(self.document_id, self.recipient, signature, verify_send=phase == "verify_send")

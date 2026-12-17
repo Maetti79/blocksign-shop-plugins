@@ -16,7 +16,10 @@ final class SignatureWorkflow
     public function advance(array $state, Closure $persist, Closure $readAgreement): bool
     {
         $client = $this->client;
-        $deliveryProof = ($state['placement']['signature_level'] ?? '') === SignatureSettings::DELIVERY_PROOF;
+        $placement = SignatureSettings::validate($state['placement'] ?? SignatureSettings::DEFAULTS);
+        $state['placement'] = $placement;
+        $deliveryProof = SignatureSettings::isDelivery($placement);
+        $recipient = SignatureSettings::recipient($state);
         if ($state['phase'] === 'upload') {
             $pdf = $readAgreement();
             if ($pdf === false || strlen($pdf) > 10 * 1024 * 1024
@@ -24,6 +27,7 @@ final class SignatureWorkflow
                 throw new RuntimeException('Agreement file does not match the order.');
             }
 
+            Client::validatePdf($pdf);
             $state['phase'] = 'upload_pending_review';
             $persist($state);
             $state['document_id'] = $client->upload($pdf, $deliveryProof);
@@ -36,13 +40,12 @@ final class SignatureWorkflow
         }
 
         if ($state['phase'] === 'prepare') {
-            $placement = SignatureSettings::validate($state['placement'] ?? SignatureSettings::DEFAULTS);
             $state['phase'] = 'prepare_pending_review';
             $persist($state);
             try {
                 $state['request_id'] = $client->prepare(
                     $state['document_id'],
-                    ['signer_email' => $state['signer_email']],
+                    $recipient,
                     $placement
                 );
             } catch (RuntimeException $error) {
@@ -105,7 +108,9 @@ final class SignatureWorkflow
             $state['phase'] = 'delivery_invite_pending_review';
             $persist($state);
             try {
-                $this->client->inviteDelivery($state['document_id'], $state['signer_email']);
+                $this->client->inviteDelivery(
+                    $state['document_id'], $state['signer_email'], $state, $state['placement']['signature_level']
+                );
             } catch (RuntimeException $error) {
                 if ($error->getCode() !== 409) {
                     throw $error;

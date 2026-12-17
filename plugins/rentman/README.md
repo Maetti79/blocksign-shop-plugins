@@ -2,7 +2,7 @@
 
 [Deutsche Projektübersicht](../../liesmich.md#vermietungs-integrationen) · [English overview](../../README.md#rental-integrations) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Node.js-App verbindet BlockSign mit Rentman. Mitarbeitende wählen ein Projekt, prüfen eine dort vorhandene PDF-Datei, bestätigen den zugeordneten Kundenkontakt und fordern eine EES, FES, QES oder einen elektronischen Zustellnachweis an. Nach Abschluss bleiben bestätigtes PDF und Signatur-Audit-Trail über BlockSign abrufbar. Die App schreibt zusätzlich einen eindeutigen SHA-256-Nachweis in ein dafür reserviertes Rentman-Projektfeld.
+Die selbst gehostete Node.js-App verbindet BlockSign mit Rentman. Mitarbeitende wählen ein Projekt, prüfen eine dort vorhandene PDF-Datei, bestätigen den zugeordneten Kundenkontakt und fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES an. Nach Abschluss bleiben bestätigtes PDF und Signatur-Audit-Trail über BlockSign abrufbar. Die App schreibt zusätzlich einen eindeutigen SHA-256-Nachweis in ein dafür reserviertes Rentman-Projektfeld.
 
 Das eignet sich für Mietverträge, Übergabeprotokolle, Auftragsbestätigungen und Rückgaben von Veranstaltungstechnik oder anderem Mietinventar.
 

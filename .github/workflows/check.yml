@@ -37,6 +37,8 @@ jobs:
       - run: php tests/gate.php
       - run: php tests/evidence.php
       - run: php tests/delivery.php
+      - run: php tests/local-pdf.php
+      - run: node --test tests/local-pdf.mjs
       - run: npm --prefix packages/typescript ci
       - run: npm --prefix packages/typescript test
       - run: bash scripts/build-sdk.sh
@@ -329,6 +331,7 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install requests
       - run: python3 -B tests/connect-odoo.py
+      - run: python3 -B tests/local-pdf-odoo.py
       - run: scripts/build-odoo.sh
       - run: unzip -q build/blocksign-esign-odoo.zip -d build/odoo-addons && tests/odoo-runtime.sh build/odoo-addons
       - uses: actions/upload-artifact@v4

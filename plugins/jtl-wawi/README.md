@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#erp-integrationen) · [English overview](../../README.md#erp-integrations) · [ZIP im jeweiligen Prüflauf unter blocksign-esign-jtl-wawi](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die Web-App arbeitet mit Verkaufsaufträgen der JTL-Wawi-API v2. Öffne einen Auftrag über seine interne UUID, erzeuge ein PDF aus dem Auftrag oder wähle einen PDF-Anhang. Gib die E-Mail-Adresse des Empfängers ein und wähle EES, FES, QES oder Zustellnachweis. Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
+Die Web-App arbeitet mit Verkaufsaufträgen der JTL-Wawi-API v2. Öffne einen Auftrag über seine interne UUID, erzeuge ein PDF aus dem Auftrag oder wähle einen PDF-Anhang. Gib die E-Mail-Adresse des Empfängers ein und wähle den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES). Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
 
 Öffne den Auftrag später erneut und wähle **Status aktualisieren**. Nach Bestätigung kannst du das PDF herunterladen und direkt am Auftrag ablegen. Bei Signaturen steht außerdem der Audit-Trail als JSON zum Download bereit. Wenn der Ausgang einer Ablage unklar ist, prüft **Ablage prüfen** Dateiname und Inhalt am Auftrag.
 

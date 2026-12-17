@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { FileEntry, Job } from "./crm-store.ts";
+import { placement } from "./blocksign.ts";
 import { type CrmWorkflow, levelLabels, workflowStatus } from "./crm-workflow.ts";
 
 export function escapeHtml(value: string): string {
@@ -35,7 +36,19 @@ details summary{cursor:pointer;color:#173e87;margin-bottom:1rem}main{overflow-wr
 fieldset[hidden],fieldset[hidden]+p{display:none}
 [role=alert]{padding:.75rem 1rem;background:#fff2df;border-left:4px solid #aa5700;color:#6b3600}
 @media(max-width:30rem){body{padding:1rem}h1{font-size:1.55rem}fieldset label{min-width:4rem}.actions form,button{width:100%}}
-</style></head><body><main><h1>${escapeHtml(title)}</h1>${body}</main></body></html>`);
+</style></head><body><main><h1>${escapeHtml(title)}</h1>${body}</main>
+<script nonce="${nonce}">
+  for (const type of document.querySelectorAll('select[name="document_type"]')) {
+    const position = type.form.querySelector('[data-position]');
+    if (!position) continue;
+    function updatePosition() {
+      position.hidden = position.disabled = type.value === "pod";
+    }
+    type.addEventListener("change", updatePosition);
+    window.addEventListener("pageshow", updatePosition);
+    updatePosition();
+  }
+</script></body></html>`);
 }
 
 function hidden(name: string, value: string): string {
@@ -77,12 +90,19 @@ export function inviteForm(
   return form(actionPath, session, "start", `${source}
     ${preview ? '<p><button name="intent" value="preview" formnovalidate>Original-PDF prüfen</button></p>' : ""}
     <label>Empfänger-E-Mail<input name="email" type="email" maxlength="254" ${recipient ? `value="${escapeHtml(recipient)}" ` : ""}required></label>
-    <label>Verfahren<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
-    <fieldset><legend>Signaturposition auf dem PDF</legend>
+    <label>Vorname (optional)<input name="signer_firstname" maxlength="100"></label>
+    <label>Nachname (optional)<input name="signer_lastname" maxlength="100"></label>
+    <label>Dokumenttyp<select name="document_type">
+      <option value="signature">Signatur</option>
+      <option value="pod">Zustellnachweis (PoD)</option>
+    </select></label>
+    <label>Signaturstufe<select name="level">${Object.entries(levelLabels).map(([level, label]) => `<option value="${level}">${label}</option>`).join("")}</select></label>
+    <p>BlockSign prüft vor der Bestätigung, ob für die gewählte Stufe eine Registrierung erforderlich ist.</p>
+    <fieldset data-position><legend>Signaturposition auf dem PDF</legend>
     <label>Seite<input type="number" name="page" min="1" step="1" value="1" required></label>
     <label>X<input type="number" name="x" min="0" step="any" value="50" required></label>
     <label>Y<input type="number" name="y" min="0" step="any" value="50" required></label></fieldset>
-    <p>Die Position gilt bei elektronischen Signaturen.</p>${preview
+    <p>Die Position wird ab der linken oberen Ecke der Seite gemessen. Für PoD ist sie ohne Bedeutung.</p>${preview
       ? '<button name="intent" value="send">BlockSign-Einladung senden</button>' : button("BlockSign-Einladung senden")}`, fields);
 }
 
@@ -93,15 +113,16 @@ export function jobCard(
   const values = { ...fields, job: job.id };
   const action = (name: string, label: string) => form(actionPath, session, name, button(label), values);
   const completed = job.document.completed;
+  const spec = placement(job.document.placement);
   const refresh = completed || job.stopped || job.document.phase.endsWith("_pending_review") ? "" : action("refresh", "Status aktualisieren");
   const download = completed ? action("pdf", "PDF herunterladen") : "";
-  const audit = completed && job.document.placement.signature_level !== "pod" ? action("audit", "Audit-Trail herunterladen") : "";
+  const audit = completed && spec.document_type === "signature" ? action("audit", "Audit-Trail herunterladen") : "";
   const archive = completed && !job.archive && archiveLabel ? action("archive", archiveLabel) : "";
   const checkArchive = canCheckArchive ? action("check-archive", "Ablage prüfen") : "";
   const inReview = job.document.phase.endsWith("_pending_review") || job.document.phase === "verify_send"
     || job.archive === "creating" || job.archive === "attaching";
   const reference = inReview ? `<p>Referenz ${escapeHtml(job.document.requestId ?? job.document.documentId ?? job.id)}</p>` : "";
-  return `<section><p><strong>${escapeHtml(job.source.name)}</strong><br>${escapeHtml(job.email)} · ${levelLabels[job.document.placement.signature_level]}</p>
+  return `<section><p><strong>${escapeHtml(job.source.name)}</strong><br>${escapeHtml(job.email)} · ${spec.document_type === "pod" ? "Zustellnachweis · " : ""}${levelLabels[spec.signature_level]}</p>
     <p>${workflowStatus(job)}</p>${archiveStatus ? `<p>${escapeHtml(archiveStatus)}</p>` : ""}${reference}
     <div class="actions">${refresh}${download}${audit}${archive}${checkArchive}</div></section>`;
 }

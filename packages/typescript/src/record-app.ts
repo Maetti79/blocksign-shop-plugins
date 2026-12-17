@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer, type ServerResponse } from "node:http";
-import { sha256, type Transport } from "./blocksign.ts";
+import { isDelivery, placementIdentity, sha256, type Transport } from "./blocksign.ts";
 import type { FileEntry, Job, RecordScope, Store } from "./crm-store.ts";
 import { escapeHtml, formData, headers, html, inviteForm, jobCard, sendEvidence } from "./crm-ui.ts";
 import { CrmWorkflow, setting } from "./crm-workflow.ts";
@@ -39,7 +39,7 @@ function page(value: string | null): number {
 }
 
 function archiveTitle(job: Job): string {
-  const kind = job.document.placement.signature_level === "pod" ? "Zustellnachweis" : "Signatur";
+  const kind = isDelivery(job.document.placement) ? "Zustellnachweis" : "Signatur";
   return `BlockSign ${kind} ${job.id}.pdf`;
 }
 
@@ -104,17 +104,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
       <h2>Meine Vorgänge</h2>${cards || "<p>Hier sind noch keine Vorgänge vorhanden.</p>"}
       <div class="actions">
       ${jobPage > 1 ? link("Neuere Vorgänge", filePage, jobPage - 1) : ""}
-      ${jobs.length === 20 && jobPage < 9999 ? link("Ältere Vorgänge", filePage, jobPage + 1) : ""}</div>
-      ${config.preview && files.length ? `<script nonce="${nonce}">
-        const level = document.querySelector('select[name="level"]');
-        const position = level.form.querySelector('fieldset');
-        function updatePosition() {
-          position.hidden = position.disabled = level.value === "pod";
-        }
-        level.addEventListener("change", updatePosition);
-        window.addEventListener("pageshow", updatePosition);
-        updatePosition();
-      </script>` : ""}`);
+      ${jobs.length === 20 && jobPage < 9999 ? link("Ältere Vorgänge", filePage, jobPage + 1) : ""}</div>`);
   }
 
   async function archive(job: Job, save: () => void, id: RecordId, checkOnly: boolean) {
@@ -226,7 +216,7 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
                 return;
               }
               if (config.preview && fields.get("intent") !== "send") throw new Error("Missing send confirmation");
-              const { email, placement } = setting(fields);
+              const { email, placement, signer } = setting(fields);
               const preview = previews.get(nonce);
               const loadSource = async () => {
                 const source = await records.source(id, selection, filePage);
@@ -238,10 +228,10 @@ export function createRecordApp(config: Config, store: Store, blocksign: Transpo
               const original = config.stableInvitationKey ? await loadSource() : undefined;
               const jobId = original ? sha256(Buffer.from(JSON.stringify([
                 "record-v1", user, path, String(id), String(original.file.id), sha256(original.pdf),
-                email.toLowerCase(), placement,
+                email.toLowerCase(), placementIdentity(placement),
               ]))) : nonce;
               const start = async () => {
-                const job = await workflow.start(jobId, user, scope, email, placement, original ? async () => original : loadSource);
+                const job = await workflow.start(jobId, user, scope, email, placement, original ? async () => original : loadSource, signer);
                 await workflow.advance(job.id, user, scope);
               };
               if (!config.stableInvitationKey) await start();

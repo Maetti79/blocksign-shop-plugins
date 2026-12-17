@@ -125,7 +125,7 @@ test("Propstack sends signatures and delivery proof, restricts document access a
     if (path === "/api/upload-document") return { uuid: documentId };
     if (path === "/api/invite-for-sign") {
       deliveryInvites++;
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", signature_level: "aes" });
       return { uuid: documentId, email, success: "invitation email sent" };
     }
     if (path.startsWith("/api/documents/signed_status?")) {

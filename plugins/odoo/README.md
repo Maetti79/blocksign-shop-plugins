@@ -2,9 +2,11 @@
 
 [Deutsch](#deutsch) · [ERP overview](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/README.md#erp-integrations) · [Download ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
 
-The native addon adds **Send with BlockSign** to quotations and sales orders. Generate Odoo's quotation or order PDF, or select an existing PDF attached to the record. Choose a recipient and simple, advanced or qualified electronic signature, or electronic proof of delivery. For signatures, set the PDF page and X/Y coordinates. BlockSign emails the invitation.
+The native addon adds **Send with BlockSign** to quotations and sales orders. Generate Odoo's quotation or order PDF, or select an existing PDF attached to the record. Choose a recipient, then select Signature or Proof of Delivery and the level EES, FES or QES. For signatures, set the PDF page and X/Y coordinates. BlockSign emails the invitation.
 
 The scheduled action processes the request, checks its status and attaches the confirmed PDF to the original quotation or sales order. Open **BlockSign** on the order to view requests, trigger the next status check or download evidence. The signature audit trail is stored on the BlockSign request as a JSON attachment. The addon leaves order confirmation, payment and fulfilment to Odoo's existing workflow.
+
+The wizard accepts optional first and last names for both signatures and proof of delivery. Upgrade the existing module to 19.0.1.3.0. The migration keeps old delivery records as PoD with EES. The document source stays in Odoo. BlockSign processes a PDF copy through the company’s API key or Connect profile and bills the corresponding workspace.
 
 ## Installation
 
@@ -24,9 +26,11 @@ Build and test from the GitHub checkout with `scripts/build-odoo.sh`. CI install
 
 ## Deutsch
 
+Aktualisiere ein installiertes Modul auf 19.0.1.3.0, um ältere Zustellnachweise als PoD mit EES zu übernehmen. Der Assistent übernimmt sie für Signaturen und Zustellnachweise. Das Original kommt aus Odoo. Die Abrechnung erfolgt über den Workspace der verbundenen Firma.
+
 [ERP-Übersicht](https://github.com/Maetti79/blocksign-shop-plugins/blob/main/liesmich.md#erp-integrationen) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-odoo.zip)
 
-Öffne in Odoo 19 ein Angebot oder einen Verkaufsauftrag und wähle **Mit BlockSign senden**. Erzeuge das PDF aus dem Datensatz oder wähle einen vorhandenen PDF-Anhang. Gib die Empfängeradresse ein. Für EES, FES und QES stellst du die PDF-Seite und die X/Y-Position ein. Für einen Zustellnachweis genügt die Empfängeradresse. BlockSign verschickt die Einladung per E-Mail.
+Öffne in Odoo 19 ein Angebot oder einen Verkaufsauftrag und wähle **Mit BlockSign senden**. Erzeuge das PDF aus dem Datensatz oder wähle einen vorhandenen PDF-Anhang. Gib die Empfängeradresse ein. Wähle Signatur oder Zustellnachweis und die Stufe EES, FES oder QES. Nur für Signaturen stellst du die PDF-Seite und die X/Y-Position ein. BlockSign verschickt die Einladung per E-Mail.
 
 Die geplante Aktion prüft den Status und legt das bestätigte PDF am selben Angebot oder Auftrag ab. Über **BlockSign** öffnest du die Vorgänge und kannst die Abfrage vorziehen oder die Nachweise herunterladen. Der Signatur-Audit-Trail liegt als JSON am jeweiligen BlockSign-Vorgang. Auftragsbestätigung, Zahlung und Auslieferung bleiben Teil des regulären Odoo-Ablaufs.
 

@@ -8,7 +8,7 @@ Die selbst gehostete Web-App verbindet eine Lexware-Office-Firma mit einem Block
 
 1. Öffne `/lexware-office`. Standardmäßig erscheinen offene, nicht archivierte Belege. Wähle die Belegart und suche bei Bedarf nach der vollständigen Belegnummer.
 2. Wähle einen Beleg. Prüfe Nummer, Kunde und bei Angeboten die Gültigkeit. **In Lexware Office öffnen** zeigt das Original in einem neuen Tab.
-3. Trage die Empfängeradresse ein. Wähle EES, FES, QES oder Zustellnachweis. Lege für Signaturen die PDF-Seite und die X/Y-Position fest. Prüfe die Kosten im BlockSign-Konto. Erst **BlockSign-Einladung senden** löst den Versand aus.
+3. Trage die Empfängeradresse ein. Wähle den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES). Lege für Signaturen die PDF-Seite und die X/Y-Position fest. Prüfe die Kosten im BlockSign-Konto. Erst **BlockSign-Einladung senden** löst den Versand aus.
 4. Klicke beim Vorgang auf **Status aktualisieren**. Nach Bestätigung kannst du das PDF herunterladen, bei Signaturen zusätzlich den Audit-Trail als JSON. Lege die Nachweise in deinem Dokumentenarchiv ab.
 5. Über die Option **Auch abgeschlossene Belege, Entwürfe und Archiv anzeigen** findest du frühere Vorgänge am Beleg wieder. Vorgänge sind pro Teammitglied und Beleg getrennt.
 

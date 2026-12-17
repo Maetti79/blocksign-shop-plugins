@@ -29,7 +29,10 @@ Example input:
 msg.blocksign = {
   idempotencyKey: "contract-2026-000123",
   email: "recipient@example.org",
-  level: "aes", // aes/ees, fes, qes or pod
+  signer_firstname: "Alex",  // optional
+  signer_lastname: "Kim",    // optional
+  document_type: "signature", // signature or pod
+  level: "aes", // aes/ees, fes or qes for either type
   page: 1,
   x: 50,
   y: 50,
@@ -53,7 +56,7 @@ The nodes store only workflow state, hashes and BlockSign identifiers in Node-RE
 
 The PDF input is limited to 10 MiB. JSON responses are limited to 1 MiB and PDF downloads to 16 MiB. The production API origin is fixed to `https://blocksign.io`, redirects are rejected, requests time out after 25 seconds, and API error bodies are not copied into logs.
 
-`pod` creates a delivery-proof invitation. The audit trail is available only for signatures. A PDF or audit artifact is returned only after a fresh BlockSign status check confirms completion for the expected recipient.
+`document_type: "pod"` creates a delivery-proof invitation at the selected level, without page or coordinates. Older `level: "pod"` jobs resume as proof of delivery with EES. The audit trail is available only for signatures. A PDF or audit artifact is returned only after a fresh BlockSign status check confirms completion for the expected recipient.
 
 ## Test and package
 

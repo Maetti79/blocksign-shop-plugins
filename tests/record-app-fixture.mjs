@@ -36,12 +36,12 @@ export async function fixture(t, { createApp, root, config, send, level }) {
       return level === "pod" ? { uuid: documentId } : { document_id: documentId };
     }
     if (path === "/api/v1/signature-requests") {
-      assert.deepEqual(JSON.parse(body), { document_id: documentId, signer_email: email, signature_level: level, page: 2, x: 40, y: 55 });
+      assert.deepEqual(JSON.parse(body), { document_id: documentId, signer_email: email, signer_firstname: "Jörg", signer_lastname: "Ng", signature_level: level, page: 2, x: 40, y: 55 });
       return { request_id: requestId };
     }
     if (path === "/api/invite-for-sign") {
       assert.equal(method, "POST");
-      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod" });
+      assert.deepEqual(JSON.parse(body), { uuid: documentId, email, type: "pod", signature_level: "qes", firstname: "Jörg", lastname: "Ng" });
       sent++;
       return { uuid: documentId, email, success: "invitation email sent" };
     }
@@ -79,7 +79,9 @@ export async function fixture(t, { createApp, root, config, send, level }) {
   const get = (path, user) => fetch(base + path, { headers: headers(user) });
   const post = (session, action, fields = {}, user, requestOrigin = origin) => fetch(base + root + "/action", {
     method: "POST", redirect: "manual", headers: { ...headers(user), Origin: requestOrigin },
-    body: new URLSearchParams({ session, action, ...fields }),
+    body: new URLSearchParams({ session, action,
+      ...(action === "start" && { signer_firstname: " Jörg ", signer_lastname: "Ng" }), ...fields,
+      ...(action === "start" && fields.level === "pod" && { document_type: "pod", level: "qes" }) }),
   });
   const start = (session, file, user, requestOrigin) => post(session, "start", { file, email, level, page: 2, x: 40, y: 55 }, user, requestOrigin);
   return {

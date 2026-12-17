@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#integrationen-und-pakete) · [English overview](../../README.md#integrations-and-packages) · [Bau- und Testartefakt](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml)
 
-Die selbst gehostete Node.js-App verbindet BlockSign mit Jira Cloud. Projektteams öffnen einen Vorgang aus einem fest konfigurierten Projekt, prüfen eine vorhandene PDF-Anlage, fordern EES, FES, QES oder einen elektronischen Zustellnachweis an und legen die bestätigte Fassung anschließend als neue, inhaltlich geprüfte Anlage am selben Vorgang ab. Das passt zu Freigaben, Abnahmen, Leistungsverzeichnissen, Nachträgen und Übergabeprotokollen.
+Die selbst gehostete Node.js-App verbindet BlockSign mit Jira Cloud. Projektteams öffnen einen Vorgang aus einem fest konfigurierten Projekt, prüfen eine vorhandene PDF-Anlage, fordern eine Signatur oder einen Zustellnachweis mit EES, FES oder QES an und legen die bestätigte Fassung anschließend als neue, inhaltlich geprüfte Anlage am selben Vorgang ab. Das passt zu Freigaben, Abnahmen, Leistungsverzeichnissen, Nachträgen und Übergabeprotokollen.
 
 ## Voraussetzungen
 

@@ -125,7 +125,7 @@ namespace {
         rmdir($dir);
     });
     foreach (['agreement.pdf', 'early.pdf', 'late.pdf', 'download.pdf', 'mandate.pdf'] as $file) {
-        file_put_contents("$dir/$file", '%PDF ' . $file);
+        file_put_contents("$dir/$file", "%PDF-1.7\n$file\n%%EOF\n");
     }
     $config = new SystemConfigService([
         'enabled' => true,
@@ -147,7 +147,8 @@ namespace {
     if (strlen($proof) !== 64 || array_column($state['documents'], 'file') !== ['early.pdf']
         || array_column($state['after'], 'file') !== ['late.pdf', 'mandate.pdf'] || $state['shipping'] !== ['early']
         || ($state['downloads']['late']['file'] ?? '') !== 'download.pdf'
-        || $state['after'][1]['placement']['signature_level'] !== 'pod'
+        || $state['after'][1]['placement']['document_type'] !== 'pod'
+        || $state['after'][1]['placement']['signature_level'] !== 'aes'
         || $state['documents'][0]['placement']['signature_level'] !== 'fes') {
         throw new RuntimeException('Product and category rules did not keep the intended document phases.');
     }

@@ -208,12 +208,12 @@ Paperless-ngx-Benutzer prüfen die unveränderte Original-PDF, fordern eine Sign
 
 | Funktion | n8n | Node-RED | OpenAI MCP |
 | --- | --- | --- | --- |
-| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [ZIP · 1.0.1](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
+| ZIP-Paket | [ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-n8n.zip) | [Getestetes CI-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/actions/workflows/check.yml) | [Release-ZIP](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-mcp-openai.zip) |
 | Einrichtung | [Teilworkflows importieren](../../plugins/n8n/README.md) | [Node-Modul installieren](../../plugins/node-red/README.md) | [BlockSign-MCP-Plugin](../../plugins/openai-mcp/README.md) |
-| BlockSign-Anmeldung | API-Key als n8n-Credential | API-Key im Node-RED-Konfigurations-Credential | OAuth |
+| BlockSign-Anmeldung | API-Key oder Connect | API-Key oder Connect | OAuth mit PKCE |
 | PDF hochladen | Ja · Datei aus einem Workflow | Ja · Buffer aus einem Flow | Ja · PDF-Anhang |
 | Signatur vorbereiten und versenden | Ja · EES, FES und QES | Ja · EES, FES und QES | Ja · über MCP |
-| Elektronischer Zustellnachweis | Ja | Ja | Offen · gesondert zu prüfen |
+| Elektronischer Zustellnachweis | Ja | Ja | Bei Server-Unterstützung für `document_type=pod` |
 | Status abrufen | Ja · Signatur und Zustellnachweis | Ja · Signatur und Zustellnachweis | Ja · Signaturstatus |
 | Bestätigtes PDF abrufen | Ja · Datei im Workflow | Ja · Buffer im Flow | Ja · Download-Link |
 | Audit-Trail zu Signaturen abrufen | Ja · JSON | Ja · JSON | Ja · über MCP |

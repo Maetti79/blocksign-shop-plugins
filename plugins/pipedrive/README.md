@@ -2,7 +2,7 @@
 
 [Projektübersicht auf Deutsch](../../liesmich.md#crm-integrationen) · [English overview](../../README.md#crm-integrations) · [ZIP herunterladen](https://github.com/Maetti79/blocksign-shop-plugins/releases/latest/download/blocksign-esign-pipedrive.zip)
 
-Wähle ein PDF aus den Dateien eines Deals. Gib die E-Mail-Adresse des Empfängers ein und wähle EES, FES, QES oder Zustellnachweis. Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
+Wähle ein PDF aus den Dateien eines Deals. Gib die E-Mail-Adresse des Empfängers ein und wähle den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES). Bei Signaturen legst du PDF-Seite, X- und Y-Position fest. BlockSign versendet die Einladung per E-Mail.
 
 Klicke beim Vorgang auf **Status aktualisieren**. Nach der Bestätigung kannst du das PDF herunterladen und im selben Deal ablegen. Bei Signaturen steht der Audit-Trail als JSON zum Download bereit. Wenn der Ausgang einer Ablage unklar ist, prüft **Ablage prüfen** Dateiname und Inhalt am Deal.
 

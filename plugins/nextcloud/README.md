@@ -2,7 +2,7 @@
 
 [Deutsche Projektübersicht](../../liesmich.md#dokumentablage) · [English project overview](../../README.md#document-storage)
 
-Die selbst gehostete Node.js-App liest PDFs aus einem fest konfigurierten Nextcloud-Vertragsordner. Ein Teammitglied wählt ein PDF, Empfänger, EES, FES, QES oder Zustellnachweis sowie bei Signaturen die PDF-Position. Nach der Bestätigung können das signierte PDF und der Audit-Trail beziehungsweise das PDF mit Zustellnachweis heruntergeladen und in einen Unterordner derselben Nextcloud-Ablage geschrieben werden.
+Die selbst gehostete Node.js-App liest PDFs aus einem fest konfigurierten Nextcloud-Vertragsordner. Ein Teammitglied wählt ein PDF, Empfänger, den Dokumenttyp (Signatur oder Zustellnachweis) und die Stufe (EES, FES oder QES) sowie bei Signaturen die PDF-Position. Nach der Bestätigung können das signierte PDF und der Audit-Trail beziehungsweise das PDF mit Zustellnachweis heruntergeladen und in einen Unterordner derselben Nextcloud-Ablage geschrieben werden.
 
 ## Einrichtung
 

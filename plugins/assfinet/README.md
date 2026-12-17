@@ -1,6 +1,6 @@
 # BlockSign eSign für assfinet Cloud
 
-Über die Web-App wählen Mitarbeitende ein PDF aus einer Kunden-, Vertrags- oder Schadenakte in der assfinet Cloud und versenden es zur elektronischen Signatur (EES, FES, QES) oder zum bestätigten Empfang (Zustellnachweis). Typische Dokumente sind Maklervollmachten, Beratungsdokumentation, Vertragsunterlagen und Schadenmitteilungen.
+Über die Web-App wählen Mitarbeitende ein PDF aus einer Kunden-, Vertrags- oder Schadenakte in der assfinet Cloud und versenden es zur elektronischen Signatur oder zum bestätigten Empfang (Zustellnachweis). Für beide Typen stehen EES, FES und QES zur Wahl. Typische Dokumente sind Maklervollmachten, Beratungsdokumentation, Vertragsunterlagen und Schadenmitteilungen.
 
 Die App nutzt die Cloud-API, etwa für ams6 oder mit der Cloud synchronisierte ams.5-Bestände. Sie öffnet sich als eigener Webdienst. Die Anmeldung und die Dateirechte kommen von assfinet. [assfinet Cloud-API](https://assfinet.atlassian.net/wiki/spaces/KNOW/pages/55084541), [Dokumentzugriff](https://assfinet.atlassian.net/wiki/spaces/KNOW/pages/1465483268/)
 

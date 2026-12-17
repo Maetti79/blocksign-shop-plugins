@@ -1,12 +1,18 @@
+import { signerName, type SignerName } from "../../../packages/typescript/src/blocksign.ts";
+import { resolveTemplate, type Source } from "./templates.ts";
+import { selectProduct, settingsQuery, type Selection, type SettingsNode } from "./product.ts";
 import { apiVersion, tagPrefix } from "./commerce.ts";
 import type { DraftJob, Order } from "./commerce.ts";
-import type { Config } from "./config.ts";
+import { shopifyId, type Config } from "./config.ts";
 
 type GraphQLPayload<T> = { data?: T; errors?: unknown[] };
 type Mutation = { userErrors: unknown[] };
 export interface Shopify {
+  productRule(source: Source, purchase?: boolean): Promise<Selection | undefined>;
+  template(source: import("./templates.ts").Source, field: string): ReturnType<typeof resolveTemplate>;
   order(id: string): Promise<Order | null>;
   customerEmail(id: string): Promise<string | null>;
+  customerName(id: string, email: string): Promise<SignerName>;
   draft(job: DraftJob): Promise<{ id: string; invoiceUrl: string }>;
   draftOrder(id: string): Promise<string | null>;
   tagOrder(id: string, add: boolean): Promise<void>;
@@ -48,6 +54,12 @@ export function shopify(config: Config): Shopify & { verifyShop(): Promise<void>
   }
 
   return {
+    async productRule(source, purchase = false) {
+      const id = source.variant ? shopifyId("ProductVariant", source.variant) : shopifyId("Product", source.product ?? "");
+      const { node } = await query<{ node: SettingsNode | null }>(settingsQuery, { id });
+      return selectProduct(config, source, node, purchase);
+    },
+    template: (source, field) => resolveTemplate(query, source, field),
     async verifyShop() {
       const result = await query<{ shop: { myshopifyDomain: string } }>(
         "query BlockSignShop { shop { myshopifyDomain } }", {});
@@ -68,6 +80,21 @@ export function shopify(config: Config): Shopify & { verifyShop(): Promise<void>
       }`, { id });
 
       return result.order;
+    },
+    async customerName(id, email) {
+      if (!config.includeCustomerName) return {};
+      try {
+        const { customer } = await query<{ customer: {
+          id: string; firstName?: string; lastName?: string; defaultEmailAddress?: { emailAddress: string } | null;
+        } | null }>(`query BlockSignCustomerName($id: ID!) {
+          customer(id: $id) { id firstName lastName defaultEmailAddress { emailAddress } }
+        }`, { id });
+        if (customer?.id !== id || customer.defaultEmailAddress?.emailAddress?.toLowerCase() !== email.toLowerCase()) return {};
+        return signerName({ signer_firstname: customer.firstName, signer_lastname: customer.lastName });
+      } catch {
+        // Name access can be unavailable even with a verified recipient email.
+        return {};
+      }
     },
     async customerEmail(id) {
       const result = await query<{ customer: { defaultEmailAddress?: { emailAddress: string } | null } | null }>(`query BlockSignCustomer($id: ID!) {

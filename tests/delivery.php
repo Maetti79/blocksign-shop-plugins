@@ -37,7 +37,7 @@ $client = new Client(static function (string $method, string $path, string $type
     [$expectedMethod, $expectedPath, $response] = array_shift($steps);
     check($method === $expectedMethod && $path === $expectedPath, 'unexpected proof API request');
     if ($path === '/api/invite-for-sign') {
-        check(json_decode($body, true) === ['uuid' => $uuid, 'email' => $email, 'type' => 'pod'],
+        check(json_decode($body, true) === ['uuid' => $uuid, 'email' => $email, 'type' => 'pod', 'signature_level' => 'aes'],
             'delivery request has the wrong recipient or document type');
     }
     if ($path === $downloadPath) {

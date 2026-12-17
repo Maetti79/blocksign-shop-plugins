@@ -103,9 +103,7 @@ final class ConnectGuide
         if (!empty($info['missing_scopes'])) {
             return [$info, null];
         }
-        if ($id === 'shopify') {
-            return [$info, 'use_shop_admin'];
-        }
+        // Direct installations use their workspace. The hosted Shopify app handles App Store plans.
         if (($info['billing_manage_url'] ?? '') !== Connect::BILLING ||
             (!$sameBrowser && !($available ? $available() : self::billingAvailable()))) {
             return [$info, 'billing_page_unavailable'];
