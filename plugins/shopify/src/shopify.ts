@@ -1,12 +1,14 @@
 import { signerName, type SignerName } from "../../../packages/typescript/src/blocksign.ts";
-import { resolveTemplate } from "./templates.ts";
+import { resolveTemplate, type Source } from "./templates.ts";
+import { selectProduct, settingsQuery, type Selection, type SettingsNode } from "./product.ts";
 import { apiVersion, tagPrefix } from "./commerce.ts";
 import type { DraftJob, Order } from "./commerce.ts";
-import type { Config } from "./config.ts";
+import { shopifyId, type Config } from "./config.ts";
 
 type GraphQLPayload<T> = { data?: T; errors?: unknown[] };
 type Mutation = { userErrors: unknown[] };
 export interface Shopify {
+  productRule(source: Source, purchase?: boolean): Promise<Selection | undefined>;
   template(source: import("./templates.ts").Source, field: string): ReturnType<typeof resolveTemplate>;
   order(id: string): Promise<Order | null>;
   customerEmail(id: string): Promise<string | null>;
@@ -52,6 +54,11 @@ export function shopify(config: Config): Shopify & { verifyShop(): Promise<void>
   }
 
   return {
+    async productRule(source, purchase = false) {
+      const id = source.variant ? shopifyId("ProductVariant", source.variant) : shopifyId("Product", source.product ?? "");
+      const { node } = await query<{ node: SettingsNode | null }>(settingsQuery, { id });
+      return selectProduct(config, source, node, purchase);
+    },
     template: (source, field) => resolveTemplate(query, source, field),
     async verifyShop() {
       const result = await query<{ shop: { myshopifyDomain: string } }>(

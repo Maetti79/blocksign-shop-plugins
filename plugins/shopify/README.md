@@ -17,7 +17,36 @@ Eine abgeschlossene elektronische Signatur oder ein bestätigter Zustellnachweis
 
 Der Adapter versendet keine Shopify-Nutzungsereignisse. Installiere für denselben Shop nur eine Variante, damit eine Bestellung nur einmal verarbeitet wird.
 
-## Pflicht-PDF direkt aus Shopify
+### Identifizierung und Kostenübernahme
+
+Für EES fallen keine Identifizierungskosten an. Eine gültige, ausreichende Identifizierung für FES oder QES wird wiederverwendet. Eine erforderliche neue Identifizierung oder ein Upgrade ist eine eigene Leistung. Der Abschluss der Signatur oder des Zustellnachweises wird davon getrennt abgerechnet. Ein Artikelpreis von 0 € bedeutet nur, dass für den Artikel kein Betrag fällig ist.
+
+Die Auswahl und Bestätigung des Zahlers gehört in den autorisierten BlockSign-Ablauf. Das Plugin verarbeitet keine Kartendaten und erlaubt keine Kostenübernahme über Produktfelder, Tags oder Eingaben des Käufers. Für die öffentliche App gilt zusätzlich die [Shopify-Abrechnungsrichtlinie](https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements).
+
+## Einrichten über die sieben Shopify-Felder
+
+1. Lege die folgenden Definitionen in Shopify unter **Einstellungen → Metafelder und Metaobjekte** jeweils bei Produkten und Varianten an. Nutze den Namensraum `custom`, damit auch die eigenständige Integration diese Händlerfelder lesen kann.
+2. Wähle eine neutrale, öffentlich zugängliche PDF-Vorlage aus **Inhalt → Dateien**. Personenbezogene Dokumente und die auszuliefernde Kaufdatei gehören in geschützte Ablagen. Speichere die übrigen Angaben am Produkt oder an der Variante.
+3. Aktiviere in der privaten Konfiguration `"productMetafields": true`. Setze `"rules": []`, wenn alle Vorgaben aus Shopify kommen. Entferne nicht benötigte Beispielpfade und Beispielregeln. In bestehenden Konfigurationen bleibt die Auswertung ohne diese Option ausgeschaltet.
+4. Öffne das Produkt erneut und prüfe die gespeicherten Werte. Jede gesetzte Variante überschreibt das entsprechende Produktfeld. Ein ungültiger Wert hält die Verarbeitung an. Bei einer passenden manuellen Regel hat diese Vorrang vor den sieben Feldern.
+
+| Schlüssel | Shopify-Typ | Werte |
+| --- | --- | --- |
+| `blocksign_pdf` | Datei, einzeln | PDF-Vorlage |
+| `blocksign_type` | Einzeiliger Text | Signatur oder PoD |
+| `blocksign_level` | Einzeiliger Text | EES, FES oder QES |
+| `blocksign_mode` | Einzeiliger Text | Nach Bezahlung oder Vor Bezahlung |
+| `blocksign_page` | Ganze Zahl | Erste Seite ist 1 |
+| `blocksign_x` | Ganze Zahl | Ab 0 |
+| `blocksign_y` | Ganze Zahl | Ab 0 |
+
+Fehlende Angaben bei vorhandener PDF ergeben Signatur, EES, nach Zahlung, Seite 1, X und Y jeweils 50. Bei PoD entfallen die Koordinaten. Ohne BlockSign-Felder bleibt ein Artikel unberührt. Unvollständige Angaben ohne PDF müssen korrigiert werden. Pro Bestellung werden gleiche Vorlagen mit gleicher Platzierung, gleichem Vorgang und gleicher Stufe nur einmal angefordert.
+
+**Vor Bezahlung** benötigt bei aktiven Produkten den separaten Kaufstart `/apps/blocksign/purchase/variant-<numerische Varianten-ID>`. Verwende die Varianten-ID auch bei einem Produkt mit nur einer Variante. Der Link funktioniert für angemeldete Kunden. Der reguläre Shopify-Checkout bleibt eigenständig. Ein Kauf ohne zugeordneten bestätigten Entwurf erscheint als „Bestellung in Prüfung“, ohne neue Zahlung oder Download. Für den bezahlten Entwurf prüft der Adapter die Zuordnung zur Bestellung direkt bei Shopify.
+
+**Nach Bezahlung** nutzt den normalen Bestellablauf. Für geschützte Kaufdateien, Kopien, Versandfreigaben oder mehrere Vorlagen pro Artikel verwende die folgenden manuellen Regeln.
+
+## Manuelle Regel mit PDF aus Shopify
 
 1. Lade eine neutrale, leere Vorlage in Shopify unter **Inhalt → Dateien** hoch. Shopify-Dateien können öffentlich abgerufen werden. Verwende ausschließlich Vorlagen für den öffentlichen Zugriff. Persönliche Vertragsdaten, vertrauliche PDFs und unterschriebene Fassungen gehören in private Ablagen. [Shopify-Hinweise zu Dateien](https://help.shopify.com/de/manual/shopify-admin/productivity-tools/file-uploads)
 2. Erstelle unter **Einstellungen → Metafelder und Metaobjekte → Produkte** die Definition **BlockSign Pflicht-PDF** mit `custom.blocksign_pdf` und dem Typ **Datei · eine Datei** (`file_reference`). Erlaube generische Dateien. Für abweichende Vorlagen an Varianten erstelle dieselbe Definition auch für **Varianten**.
@@ -70,7 +99,7 @@ Im entpackten Paket führt `node --test tests/shopify.mjs` die Tests mit simulie
 1. Lege im Shopify Dev Dashboard eine App für einen Testshop deiner Organisation an. Die App ist auf die Installation in einem eigenen Shopify-Shop ausgelegt. Sie verwendet den Client-Credentials-Grant und benötigt Shopify-Zugriff auf Bestellungen, E-Mail-Adressen von Kunden und Bestellentwürfe. Für geschützte Kundendaten gelten die Freigaben in Shopify. [Shopify Client-Credentials-Grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant)
 2. Kopiere `shopify.app.toml.example` nach `shopify.app.toml`, trage die Client-ID und die öffentlich erreichbare HTTPS-Adresse der App ein und veröffentliche die App-Konfiguration mit Shopify CLI. Sie registriert den App-Proxy unter `/apps/blocksign` und die Bestell- und Rückerstattungs-Webhooks unter `/webhooks`. [Shopify-App-Konfiguration](https://shopify.dev/docs/apps/build/cli-for-apps/app-configuration)
 3. Kopiere die JSON-Beispieldatei in ein privates Serververzeichnis. Passe Shop, Datenbank und Regeln an. Das Verzeichnis `files` wird nur für lokale Vorlagen oder private Downloads benötigt. Lege die privaten Verzeichnisse an, bevor du die App startest. Der optionale Archivpfad bleibt privat und muss beschreibbar sein.
-4. Stelle die Umgebungsvariablen `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `BLOCKSIGN_ESIGN_API_KEY` und `BLOCKSIGN_SHOPIFY_CONFIG` bereit. Die letzte Variable enthält den absoluten Pfad zur JSON-Datei. `PORT` kann optional gesetzt werden und lautet standardmäßig `3000`.
+4. Stelle `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` und `BLOCKSIGN_SHOPIFY_CONFIG` bereit. Die letzte Variable enthält den absoluten Pfad zur JSON-Datei. Verbinde den Workspace mit BlockSign Connect oder hinterlege `BLOCKSIGN_ESIGN_API_KEY` privat. Der Standardwert für `PORT` ist `3000`.
 5. Starte die App mit Node.js 24 und `npm start` im Verzeichnis `plugins/shopify`. Die Shopify-Variante läuft als Server-App mit einem integrierten Hintergrundprozess. Verwende eine dauerhafte, private SQLite-Datendatei und einen App-Prozess pro Installation. Stelle `/health` für die Verfügbarkeitsprüfung bereit.
 
 Die App und die Webhooks verwenden die stabile Shopify Admin API `2026-10`. Der Client-Credentials-Grant liefert kurzlebige Tokens; die App speichert sie nur im Prozess und fordert sie vor Ablauf neu an. [Shopify API-Versionierung](https://shopify.dev/docs/api/usage/versioning), [Client-Credentials-Grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant)

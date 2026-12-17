@@ -50,7 +50,7 @@ Tests use simulated credentials. “Provider” means a read-only check is avail
 | [qonekto](../plugins/qonekto/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-qonekto.zip |
 | [rentman](../plugins/rentman/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-rentman.zip |
 | [salesforce](../plugins/salesforce/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-salesforce.zip |
-| [shopify](../plugins/shopify/README.md) | 0.3.0 | ZIP · npm run connect | One store per process / private Node file | S | Node + provider | blocksign-esign-shopify.zip |
+| [shopify](../plugins/shopify/README.md) | 0.4.0 | ZIP · npm run connect | One store per process / private Node file | S | Node + provider | blocksign-esign-shopify.zip |
 | [sharepoint](../plugins/sharepoint/README.md) | 0.1.0 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-sharepoint.zip |
 | [shopware](../plugins/shopware/README.md) | main | PHP CLI | Shop / private PHP file | S | PHP | blocksign-esign-shopware.zip |
 | [smartrecruiters](../plugins/smartrecruiters/README.md) | 0.2.2 | ZIP · npm run connect | Deployment / private Node file | S | Node + provider | blocksign-esign-smartrecruiters.zip |

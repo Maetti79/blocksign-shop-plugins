@@ -81,7 +81,7 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
       issuedDraft = job.id;
       return { id: "gid://shopify/DraftOrder/510", invoiceUrl: "https://" + shop + "/invoices/example" };
     },
-    draftOrder: async () => null,
+    draftOrder: async () => manualOrder.tags.includes("blocksign-pre-" + issuedDraft) ? manualOrder.id : null,
     tagOrder: async (id, add) => {
       assert.equal(id, shipmentOrderId);
       shipmentOrder.tags = add ? ["blocksign-ready"] : [];
@@ -175,6 +175,7 @@ test("Shopify verifies the checkout identity, waits for payment, releases downlo
   assert.equal((await webhook("orders/paid", draftOrderId)).status, 204);
   await runtime.tick();
   assert.equal((await forBuyer("/proxy/order/411", { download: "0" })).status, 404, "standard checkout cannot unlock an unsigned draft-only product");
+  assert.match(await (await forBuyer("/proxy/order/411")).text(), /Bestelle nicht erneut/);
 
   confirmed = false;
   const start = "/proxy/purchase/private-access";
@@ -429,7 +430,7 @@ function scenario(t, copies, options = {}) {
       return generic().reference;
     },
     draft: async () => ({ id: "gid://shopify/DraftOrder/9", invoiceUrl: "https://" + shop + "/invoices/test" }),
-    draftOrder: async () => null,
+    draftOrder: async () => current.tags.some((tag) => tag.startsWith("blocksign-pre-")) ? current.id : null,
   };
   t.mock.method(globalThis, "fetch", async (url) => {
     assert.equal(url, cdn);
@@ -689,4 +690,190 @@ test("Shopify imports names only on opt-in for the same customer and recipient a
   profile = null;
   assert.deepEqual(await api.customerName(customer, email), {});
   assert.equal(queries, 4);
+});
+
+import { selectProduct, settingsQuery } from "../plugins/shopify/src/product.ts";
+const choice = (value) => ({ type: "single_line_text_field", value });
+const numberField = (value) => ({ type: "number_integer", value: String(value) });
+const noFields = () => ({ pdf: null, level: null, kind: null, mode: null, page: null, x: null, y: null });
+function productFields() {
+  return {
+    id: variantId, ...noFields(),
+    product: {
+      id: productId, tags: [], status: "ACTIVE", pdf: generic(2), kind: choice("Signatur"),
+      level: choice("EES"), mode: choice("Nach Bezahlung"), page: numberField(1), x: numberField(130), y: numberField(560),
+    },
+  };
+}
+
+test("Product metafields are optional, strictly typed and resolved independently per variant", async (t) => {
+  const config = { shop, rules: [], productMetafields: true };
+  const n = productFields();
+  const lookup = (purchase = false) => selectProduct(config, { variant: variantId, product: productId }, n, purchase);
+  const api = shopify(config);
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (url.endsWith("/admin/oauth/access_token")) return Response.json({ access_token: "offline", expires_in: 3600 });
+    const body = JSON.parse(opts.body);
+    assert.equal(body.query, settingsQuery);
+    assert.deepEqual(body.variables, { id: variantId });
+    return Response.json({ data: { node: n } });
+  });
+  assert.equal((await api.productRule({ variant: variantId })).pdf.id, generic(2).reference.id);
+  assert.equal(lookup(true), undefined);
+  n.x = numberField(0);
+  n.pdf = generic(3);
+  assert.deepEqual(lookup().rule.documents[0].placement,
+    { document_type: "signature", signature_level: "aes", page: 1, x: 0, y: 560 });
+  assert.equal(lookup().pdf.id, generic(3).reference.id);
+  for (const [key, bad] of [["pdf", { type: "file_reference", reference: null }], ["kind", choice("wrong")],
+    ["level", choice("pod")], ["level", choice(" ")], ["mode", choice("delayed")], ["page", numberField(0)],
+    ["y", numberField(-1)], ["x", choice("10")]]) {
+    const prev = n[key];
+    n[key] = bad;
+    assert.throws(lookup, /Invalid|missing/);
+    n[key] = prev;
+  }
+  n.mode = choice("before_payment");
+  assert.equal(lookup(true).rule.slug, "variant-120");
+  config.rules = [{ tag: "manual" }];
+  n.product.tags.push("manual");
+  assert.equal(lookup(true), undefined);
+  config.rules = [];
+  n.product.status = "DRAFT";
+  assert.equal(lookup(true), undefined);
+  n.pdf = null;
+  n.product.pdf = null;
+  assert.throws(lookup, /missing/);
+  Object.assign(n, noFields()); Object.assign(n.product, noFields());
+  assert.equal(lookup(), undefined);
+  n.product.id = "gid://shopify/Product/555";
+  assert.throws(lookup, /Unexpected/);
+});
+
+for (const timing of ["Vor Bezahlung", "Nach Bezahlung"]) {
+  for (const kind of ["Signatur", "PoD"]) {
+    for (const level of ["EES", "FES", "QES"]) {
+      test("Shopify fields to invitation and completion: " + [timing, kind, level].join(", "), async (t) => {
+        t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+        const db = queue(":memory:");
+        t.after(() => db.close());
+        const node = productFields();
+        node.kind = choice(kind); node.mode = choice(timing); node.level = choice(level);
+        const before = timing === "Vor Bezahlung";
+        const isPod = kind === "PoD";
+        const current = order(orderId, variantId);
+        const cfg = { rules: [], shop, productMetafields: true, workspaceStatus };
+        let invoiceCount = 0, uploadCount = 0, inviteCount = 0, confirmed = false, linked = false;
+        const api = {
+          productRule: async (source, purchase) => selectProduct(cfg, source, node, purchase),
+          order: async () => current, customerEmail: async () => email,
+          draft: async () => {
+            invoiceCount++;
+            return { id: "gid://shopify/DraftOrder/20", invoiceUrl: "https://" + shop + "/invoices/test" };
+          },
+          draftOrder: async () => linked ? orderId : null,
+        };
+        t.mock.method(globalThis, "fetch", async (url) => {
+          assert.equal(url, cdn);
+          return pdfResponse();
+        });
+        const transport = async (method, path, _, body) => {
+          if (path === (isPod ? "/api/upload-document" : "/api/v1/documents")) {
+            uploadCount++;
+            return isPod ? { uuid: documentId } : { document_id: documentId };
+          }
+          if (path === (isPod ? "/api/invite-for-sign" : "/api/v1/signature-requests")) {
+            const data = JSON.parse(body);
+            assert.equal(data.signature_level, level === "EES" ? "aes" : level.toLowerCase());
+            assert.equal(data.signer_email ?? data.email, email);
+            if (isPod) {
+              assert.equal(data.type, "pod");
+              for (const k of ["page", "x", "y"]) assert.equal(data[k], undefined);
+              inviteCount++;
+              return { uuid: documentId, email, success: "invitation email sent" };
+            }
+            assert.deepEqual([data.page, data.x, data.y], [1, 130, 560]);
+            return { request_id: requestId };
+          }
+          if (path.endsWith("/send")) { inviteCount++; return { sent_at: "2026-01-01" }; }
+          assert.equal(method, "GET");
+          if (isPod) return { success: confirmed ? "Document is signed" : "pending" };
+          return { completed: confirmed, document_id: documentId, request_id: requestId, signers: [{ email, signed_at: "2026-01-02" }] };
+        };
+        const flow = service(cfg, db, api, transport);
+        const selection = await flow.purchaseRule("variant-120");
+        let draft;
+        if (before) {
+          draft = await flow.startDraft(customer, selection.rule, selection.pdf);
+          assert.equal((await flow.startDraft(customer, selection.rule, selection.pdf)).id, draft.id);
+        } else {
+          assert.equal(selection, undefined);
+          db.event(orderId); await flow.tick();
+          assert.equal(uploadCount, 0);
+          current.displayFinancialStatus = "PAID";
+          current.totalOutstandingSet = amount("0.00");
+          db.event(orderId);
+        }
+        await flow.tick();
+        assert.deepEqual([uploadCount, inviteCount, invoiceCount], [1, 1, 0]);
+        confirmed = true;
+        t.mock.timers.setTime(Date.now() + 121000); await flow.tick();
+        assert.equal(invoiceCount, before ? 1 : 0);
+        if (before) {
+          current.tags = ["blocksign-pre-" + draft.id];
+          current.displayFinancialStatus = "PAID"; current.totalOutstandingSet = amount("0.00");
+          db.event(orderId); await flow.tick();
+          assert.equal(db.load(orderId).phase, "needs_draft", "a matching tag alone cannot release an order");
+          linked = true;
+        }
+        db.event(orderId); await flow.tick(); db.event(orderId); await flow.tick();
+        assert.equal(db.load(orderId).phase, "ready");
+        assert.deepEqual([uploadCount, inviteCount, invoiceCount], [1, 1, before ? 1 : 0]);
+      });
+    }
+  }
+}
+
+test("Mixed-order release waits for both a tag rule and the variant PDF without duplicate invitations", async (t) => {
+  const s = scenario(t, []);
+  s.config.productMetafields = true;
+  s.rule.tag = "download";
+  delete s.rule.variant;
+  s.current.lineItems.nodes[0].product.tags = ["download"];
+  const second = structuredClone(s.current.lineItems.nodes[0]);
+  second.id = "gid://shopify/LineItem/552";
+  second.variant.id = onlyDraftVariant;
+  second.product.tags = [];
+  s.current.lineItems.nodes.push(second);
+  const n = productFields(); n.id = onlyDraftVariant; n.level = choice("FES");
+  s.api.productRule = async (source) => selectProduct(s.config, source, n);
+  s.sign(); s.pay(); await s.tick();
+  assert.equal(s.job().documents.length, 2);
+  assert.equal(s.job().phase, "waiting");
+  assert.deepEqual(s.job().documents.map((d) => d.completed), [true, false]);
+  s.event(); await s.tick(1500);
+  assert.equal(s.job().phase, "ready");
+  s.event(); await s.tick(2000);
+  assert.equal(s.paths.filter((path) => path.endsWith("/send")).length, 2);
+});
+
+test("Buyer sees the requested type and enrollment notice before starting the generated flow", async (t) => {
+  const cfg = { rules: [], appSecret: secret, shop, productMetafields: true, workspaceStatus, db: ":memory:" };
+  const n = productFields();
+  n.mode = choice("Vor Bezahlung");
+  const runtime = app(cfg, { productRule: async (source, purchase) => selectProduct(cfg, source, n, purchase) },
+    async () => assert.fail("A preview must not start a signature or charge"));
+  runtime.server.listen(0, "127.0.0.1");
+  await once(runtime.server, "listening");
+  t.after(() => { runtime.server.close(); runtime.close(); });
+  const url = "http://127.0.0.1:" + runtime.server.address().port + "/proxy/purchase/variant-120?" + proxy(210);
+  const ees = await (await fetch(url)).text();
+  assert.match(ees, /Unterschrift · EES/);
+  assert.match(ees, /keine Identifizierungskosten/);
+  n.level = choice("QES"); n.kind = choice("PoD");
+  const qes = await (await fetch(url)).text();
+  assert.match(qes, /Zustellnachweis · QES/);
+  assert.match(qes, /wer sie übernimmt/);
+  n.product.status = "DRAFT";
+  assert.equal((await fetch(url)).status, 404);
 });

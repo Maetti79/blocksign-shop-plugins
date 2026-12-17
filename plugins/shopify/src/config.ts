@@ -21,6 +21,7 @@ export interface Rule {
 }
 export interface Config {
   shop: string;
+  productMetafields?: boolean;
   includeCustomerName?: boolean;
   appSecret: string;
   appId: string;
@@ -64,6 +65,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!appId || !appSecret || !blocksignKey || (typeof blocksignKey === "string" && !/^[!-~]{1,512}$/.test(blocksignKey))
     || !local.shop || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(local.shop)
     || (local.includeCustomerName !== undefined && typeof local.includeCustomerName !== "boolean")
+    || (local.productMetafields !== undefined && typeof local.productMetafields !== "boolean")
     || !local.db || !isAbsolute(local.db) || !Array.isArray(local.rules)) {
     throw new Error("Configure the Shopify store, app credentials, private database and BlockSign connection.");
   }
@@ -87,6 +89,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     if (rule.flow === "before_payment") {
       if (!rule.variant || !rule.slug || !/^[a-z0-9][a-z0-9-]{0,70}$/.test(rule.slug) || slugs.has(rule.slug)) {
         throw new Error("Each before-payment rule needs one unique variant and purchase slug.");
+      }
+      if (local.productMetafields && /^variant-[0-9]+$/.test(rule.slug)) {
+        throw new Error("The variant-ID purchase link is reserved for product metafields.");
       }
       slugs.add(rule.slug);
     }
@@ -135,7 +140,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
   const client = connect("shopify", typeof blocksignKey === "string" ? keyOnly : fileStore(env.BLOCKSIGN_CONNECT_FILE!));
   const workspaceStatus = () => typeof blocksignKey === "string" ? client.testKey(blocksignKey) : client.status();
-  return { shop: local.shop, includeCustomerName: local.includeCustomerName === true, mail, appSecret, appId, blocksignKey, workspaceStatus, files, archive, rules,
+  return { shop: local.shop, includeCustomerName: local.includeCustomerName === true,
+    productMetafields: local.productMetafields === true, mail, appSecret, appId, blocksignKey, workspaceStatus, files, archive, rules,
     db: resolve(directory(dirname(local.db)), local.db), port };
 }
 

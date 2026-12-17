@@ -5,7 +5,7 @@ import type { JobDocument } from "./commerce.ts";
 import type { Shopify } from "./shopify.ts";
 
 const maxPDF = 10 * 1024 * 1024;
-type FileRef = { __typename: string; id: string; fileStatus: string; mimeType: string; url: string };
+export type FileRef = { __typename: string; id: string; fileStatus: string; mimeType: string; url: string };
 type Owner = { id: string; metafield: { type: string; reference: FileRef | null } | null };
 type Query = <T>(source: string, variables: object) => Promise<T>;
 export type Source = { variant?: string; product?: string };
@@ -36,8 +36,12 @@ export async function resolveTemplate(query: Query, source: Source, field: strin
     if (!product || product.id !== id) throw new Error("Unexpected Shopify product.");
     owner = product;
   }
-  const file = owner.metafield?.reference;
-  if (owner.metafield?.type !== "file_reference" || file?.__typename !== "GenericFile"
+  return requiredFile(owner.metafield);
+}
+
+export function requiredFile(field: Owner["metafield"]): FileRef {
+  const file = field?.reference;
+  if (field?.type !== "file_reference" || file?.__typename !== "GenericFile"
       || !/^gid:\/\/shopify\/GenericFile\/[1-9]\d{0,19}$/.test(file.id)
       || file.fileStatus !== "READY" || file.mimeType !== "application/pdf" || !file.url) {
     throw new Error("A required Shopify PDF is missing or unavailable.");
@@ -85,14 +89,17 @@ export function templates(config: Config, api: Shopify) {
   const blobs = new Map<string, Buffer>();
   const byId = new Map<string, string>();
   let total = 0;
-  async function snapshot(rule: Rule, source: Source) {
+  async function snapshot(rule: Rule, source: Source, selected?: FileRef) {
+    if (selected && (rule.documents.length !== 1 || rule.documents[0].metafield !== "custom.blocksign_pdf")) {
+      throw new Error("Unexpected product template.");
+    }
     const documents: JobDocument[] = [];
     for (const template of rule.documents) {
       const document: JobDocument = {
         file: "", hash: "", phase: "upload", completed: false, placement: placement(template.placement),
       };
       if (template.metafield !== undefined) {
-        const { id, url } = await api.template(source, template.metafield);
+        const { id, url } = selected ?? await api.template(source, template.metafield);
         let hash = byId.get(id);
         if (!hash) {
           const data = await downloadTemplate(url);

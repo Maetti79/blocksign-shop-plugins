@@ -48,7 +48,7 @@ export interface DraftJob extends ConfirmationJob {
 }
 export interface OrderJob extends ConfirmationJob {
   kind: "order";
-  phase: "waiting" | "ready" | "excluded";
+  phase: "waiting" | "ready" | "excluded" | "needs_draft";
   amount: string;
   currency: string;
   lines: { id: string; quantity: number; variant: string | null }[];
